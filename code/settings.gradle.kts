@@ -21,3 +21,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "Tunify"
 include(":app")
+include(":features:radio")
+include(":core:presentation:designsystem")
+include(":core:presentation:ui")
+include(":core:domain")
+include(":core:data")
+include(":core:database")
+include(":core:location")
