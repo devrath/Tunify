@@ -20,6 +20,14 @@ mapsUtils = "5.0.0"
 ksp = "1.9.22-1.0.17"
 org-jetbrains-kotlin-jvm = "1.9.22"
 secretsPlugin = "2.0.1"
+coreSplashscreen = "1.0.1"
+coilCompose = "2.6.0"
+gmsLocation = "21.2.0"
+maps = "4.3.3"
+playCore = "1.10.3"
+kotlinx-serialization = "1.6.3"
+coroutines = "1.8.0"
+desugar_jdk_libs = "2.0.4"
 
 # Project versions
 projectApplicationId = "com.istudio.tunify"
@@ -54,6 +62,16 @@ timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
 google-maps-android-utils-ktx = { module = "com.google.maps.android:maps-utils-ktx", version.ref = "mapsUtils"}
 annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }
+androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
+coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
+google-maps-android-compose = { module = "com.google.maps.android:maps-compose", version.ref = "maps" }
+google-android-gms-play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "gmsLocation"}
+core = { module = "com.google.android.play:core", version.ref = "playCore" }
+core-testing = { module = "com.google.android.play:core-testing", version.ref = "playCore" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization"}
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines"}
+kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines"}
+desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

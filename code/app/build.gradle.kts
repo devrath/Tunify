@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.mapsplatform.secrets.plugin)
 }
 
 android {
@@ -40,6 +41,17 @@ android {
 }
 
 dependencies {
+
+    api(libs.core)
+
+    // Coil
+    implementation(libs.coil.compose)
+    // Location
+    implementation(libs.google.android.gms.play.services.location)
+    // Splash screen
+    implementation(libs.androidx.core.splashscreen)
+    // Timber
+    implementation(libs.timber)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
