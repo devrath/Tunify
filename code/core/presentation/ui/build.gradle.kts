@@ -44,6 +44,6 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
-    implementation(":core:domain")
-    implementation(":core:presentation:designsystem")
+    implementation(project(":core:domain"))
+    implementation(project(":core:presentation:designsystem"))
 }
