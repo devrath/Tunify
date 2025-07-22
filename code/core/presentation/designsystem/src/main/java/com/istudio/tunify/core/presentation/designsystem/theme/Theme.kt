@@ -13,8 +13,223 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import com.istudio.tunify.core.presentation.designsystem.theme.color.backgroundDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.backgroundDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.backgroundDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.backgroundLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.backgroundLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.backgroundLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.errorContainerDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.errorContainerDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.errorContainerDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.errorContainerLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.errorContainerLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.errorContainerLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.errorDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.errorDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.errorDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.errorLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.errorLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.errorLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inverseOnSurfaceDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inverseOnSurfaceDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inverseOnSurfaceDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inverseOnSurfaceLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inverseOnSurfaceLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inverseOnSurfaceLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inversePrimaryDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inversePrimaryDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inversePrimaryDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inversePrimaryLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inversePrimaryLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inversePrimaryLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inverseSurfaceDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inverseSurfaceDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inverseSurfaceDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inverseSurfaceLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inverseSurfaceLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.inverseSurfaceLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onBackgroundDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onBackgroundDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onBackgroundDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onBackgroundLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onBackgroundLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onBackgroundLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onErrorContainerDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onErrorContainerDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onErrorContainerDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onErrorContainerLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onErrorContainerLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onErrorContainerLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onErrorDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onErrorDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onErrorDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onErrorLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onErrorLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onErrorLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onPrimaryContainerDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onPrimaryContainerDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onPrimaryContainerDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onPrimaryContainerLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onPrimaryContainerLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onPrimaryContainerLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onPrimaryDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onPrimaryDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onPrimaryDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onPrimaryLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onPrimaryLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onPrimaryLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSecondaryContainerDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSecondaryContainerDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSecondaryContainerDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSecondaryContainerLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSecondaryContainerLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSecondaryContainerLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSecondaryDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSecondaryDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSecondaryDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSecondaryLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSecondaryLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSecondaryLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSurfaceDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSurfaceDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSurfaceDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSurfaceLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSurfaceLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSurfaceLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSurfaceVariantDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSurfaceVariantDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSurfaceVariantDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSurfaceVariantLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSurfaceVariantLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onSurfaceVariantLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onTertiaryContainerDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onTertiaryContainerDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onTertiaryContainerDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onTertiaryContainerLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onTertiaryContainerLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onTertiaryContainerLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onTertiaryDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onTertiaryDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onTertiaryDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onTertiaryLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onTertiaryLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.onTertiaryLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.outlineDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.outlineDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.outlineDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.outlineLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.outlineLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.outlineLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.outlineVariantDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.outlineVariantDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.outlineVariantDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.outlineVariantLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.outlineVariantLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.outlineVariantLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.primaryContainerDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.primaryContainerDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.primaryContainerDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.primaryContainerLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.primaryContainerLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.primaryContainerLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.primaryDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.primaryDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.primaryDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.primaryLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.primaryLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.primaryLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.scrimDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.scrimDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.scrimDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.scrimLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.scrimLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.scrimLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.secondaryContainerDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.secondaryContainerDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.secondaryContainerDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.secondaryContainerLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.secondaryContainerLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.secondaryContainerLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.secondaryDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.secondaryDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.secondaryDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.secondaryLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.secondaryLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.secondaryLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceBrightDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceBrightDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceBrightDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceBrightLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceBrightLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceBrightLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerHighDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerHighDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerHighDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerHighLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerHighLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerHighLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerHighestDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerHighestDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerHighestDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerHighestLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerHighestLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerHighestLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLowDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLowDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLowDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLowLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLowLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLowLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLowestDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLowestDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLowestDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLowestLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLowestLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceContainerLowestLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceDimDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceDimDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceDimDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceDimLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceDimLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceDimLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceVariantDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceVariantDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceVariantDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceVariantLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceVariantLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.surfaceVariantLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryContainerDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryContainerDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryContainerDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryContainerLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryContainerLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryContainerLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryDark
+import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryDarkHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryDarkMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryLight
+import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryLightHighContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryLightMediumContrast
+
+enum class ContrastLevel {
+    STANDARD,
+    MEDIUM,
+    HIGH
+}
 
 private val lightScheme = lightColorScheme(
     primary = primaryLight,
@@ -250,6 +465,7 @@ fun MaterialAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
+    contrastLevel: ContrastLevel = ContrastLevel.STANDARD,
     // Parent most top level composable
     content: @Composable () -> Unit
 ) {
@@ -275,12 +491,20 @@ fun MaterialAppTheme(
         darkTheme -> {
             // CONDITION-1:-> If the user is running on below android-12, We need to use material-2 colors.
             // CONDITION-3:-> If the user again is using dark theme, then we use dark colors.
-            darkColorScheme()
+            when (contrastLevel) {
+                ContrastLevel.STANDARD -> darkScheme
+                ContrastLevel.MEDIUM -> mediumContrastDarkColorScheme
+                ContrastLevel.HIGH -> highContrastDarkColorScheme
+            }
         }
         else -> {
             // CONDITION-1:-> If the user is running on below android-12, We need to use material-2 colors.
             // CONDITION-3:-> If the user again is using light theme, then we use light colors.
-            lightColorScheme()
+            when (contrastLevel) {
+                ContrastLevel.STANDARD -> lightScheme
+                ContrastLevel.MEDIUM -> mediumContrastLightColorScheme
+                ContrastLevel.HIGH -> highContrastLightColorScheme
+            }
         }
     }
 

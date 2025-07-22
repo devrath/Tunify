@@ -1,4 +1,4 @@
-package com.istudio.tunify.core.presentation.designsystem.theme
+package com.istudio.tunify.core.presentation.designsystem.theme.color
 
 import androidx.compose.ui.graphics.Color
 
