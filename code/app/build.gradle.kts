@@ -70,5 +70,5 @@ dependencies {
     //implementation(projects.core.presentation)
     // Project modules
     //implementation(projects.core.presentation.ui)
-    implementation(projects.core.presentation.ui)
+    implementation(projects.core.presentation.designsystem)
 }
