@@ -11,10 +11,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.istudio.tunify.core.presentation.designsystem.theme.MaterialAppTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Install SplashScreen and set custom exit animation
+        splashAnimation()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -26,6 +29,22 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    private fun splashAnimation() {
+        installSplashScreen().setOnExitAnimationListener { splashViewProvider ->
+            // Custom animation: scale + fade out
+            val splashIcon = splashViewProvider.iconView
+
+            splashIcon.animate()
+                .scaleX(2f)
+                .scaleY(2f)
+                .alpha(0f)
+                .setDuration(500)
+                .withEndAction {
+                    splashViewProvider.remove() // Must remove to continue to MainActivity content
+                }.start()
         }
     }
 }
