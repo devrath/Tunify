@@ -33,15 +33,20 @@ android {
 }
 
 dependencies {
+    // Compose BOM
+    implementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(platform(libs.androidx.compose.bom))
 
+    // Compose-related dependencies (UI, graphics, material3, icons, etc.)
+    implementation(libs.bundles.compose)
+
+    // Core KTX
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
 
+    // Testing
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.bundles.testing)
+
+    // If you explicitly need to expose material3 APIs to consumers
     api(libs.androidx.material3)
 }

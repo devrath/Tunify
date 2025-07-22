@@ -33,18 +33,24 @@ android {
 }
 
 dependencies {
+    // Compose BOM
+    implementation(platform(libs.androidx.compose.bom))
 
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.material3)
+    // Compose + Material3 + Icons (via bundle)
+    implementation(libs.bundles.compose)
+
+    // Lifecycle (ViewModel Compose)
+    implementation(libs.bundles.lifecycle)
+
+    // Google Material Components (non-Compose)
     implementation(libs.material)
-    implementation(libs.androidx.material.icons.extended)
+
+    // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
+    // Project modules
     implementation(project(":core:domain"))
     implementation(project(":core:presentation:designsystem"))
 }
