@@ -51,6 +51,6 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
 
     // Project modules
-    implementation(project(":core:domain"))
-    implementation(project(":core:presentation:designsystem"))
+    implementation(projects.core.presentation.designsystem)
+
 }
