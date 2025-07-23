@@ -45,6 +45,7 @@ android {
 dependencies {
     // Modules attached
     implementation(projects.core.presentation.designsystem)
+    implementation(projects.features.radio)
 
     api(libs.core)
 

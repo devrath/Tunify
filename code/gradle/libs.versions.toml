@@ -215,6 +215,11 @@ navigation3 = [
     "androidx-lifecycle-viewmodel-navigation3"
 ]
 
+adaptivenavigation = [
+    "androidx-compose-material3-adaptive-navigation-suite",
+    "androidx-compose-material3-adaptive-navigation",
+]
+
 serialization = [
     "kotlinx-serialization-core",
     "kotlinx-serialization-json",
