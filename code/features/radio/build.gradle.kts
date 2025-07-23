@@ -41,6 +41,7 @@ android {
 dependencies {
     // Module - Dependency
     implementation(projects.core.presentation.designsystem)
+    implementation(projects.core.presentation.ui)
 
     // Other Dependencies
     implementation(libs.bundles.adaptivenavigation)

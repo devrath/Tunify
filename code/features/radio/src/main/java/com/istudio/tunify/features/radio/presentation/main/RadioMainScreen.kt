@@ -1,14 +1,14 @@
 package com.istudio.tunify.features.radio.presentation.main
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
@@ -16,13 +16,16 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.AnnotatedString
 import androidx.window.core.layout.WindowWidthSizeClass
+import com.istudio.tunify.core.presentation.ui.TunifyText
+import com.istudio.tunify.features.radio.presentation.screens.home.HomeScreen
+import com.istudio.tunify.features.radio.presentation.screens.profile.ProfileScreen
+import com.istudio.tunify.features.radio.presentation.screens.search.SearchScreen
 
 @Composable
 fun RadioMainScreen(
@@ -46,24 +49,32 @@ fun RadioMainScreen(
                         )
                     },
                     label = {
-                        Text(text = screen.title)
+                        TunifyText(
+                            text = AnnotatedString(screen.title),
+                            style =  MaterialTheme.typography.titleMedium
+                        )
                     }
                 )
             }
         },
-        layoutType = if (windowWidthClass == WindowWidthSizeClass.EXPANDED) {
-            NavigationSuiteType.NavigationDrawer
-        } else {
-            NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
-        }
+        layoutType = layoutType(windowWidthClass, adaptiveInfo)
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(text = Screen.entries[selectedItemIndex].title)
+        when (Screen.entries[selectedItemIndex]) {
+            Screen.HOME -> HomeScreen()
+            Screen.SEARCH -> SearchScreen()
+            Screen.PROFILE -> ProfileScreen()
         }
     }
+}
+
+@Composable
+private fun layoutType(
+    windowWidthClass: WindowWidthSizeClass,
+    adaptiveInfo: WindowAdaptiveInfo
+) = if (windowWidthClass == WindowWidthSizeClass.EXPANDED) {
+    NavigationSuiteType.NavigationDrawer
+} else {
+    NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
 }
 
 enum class Screen(val title: String, val icon: ImageVector) {
