@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.mapsplatform.secrets.plugin)
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -44,6 +46,10 @@ dependencies {
 
     api(libs.core)
 
+    // Hilt
+    implementation(libs.dagger.hilt)
+    ksp(libs.dagger.hilt.compiler)
+
     // Coil
     implementation(libs.coil.compose)
     // Location
@@ -72,3 +78,7 @@ dependencies {
     //implementation(projects.core.presentation.ui)
     implementation(projects.core.presentation.designsystem)
 }
+
+/**
+ * Hilt Integration : https://stackoverflow.com/a/79413445/1083093
+ */
