@@ -4,6 +4,7 @@ package com.istudio.tunify.core.presentation.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -26,7 +27,7 @@ fun TunifyText(
     style: TextStyle,
     // Optional
     modifier: Modifier = Modifier,
-    color: Color = LocalTextStyle.current.color,
+    color: Color = MaterialTheme.colorScheme.onBackground,
     textAlign: TextAlign? = null,
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
