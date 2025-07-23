@@ -235,6 +235,7 @@ import com.istudio.tunify.core.presentation.designsystem.theme.dimen.CompactDime
 import com.istudio.tunify.core.presentation.designsystem.theme.dimen.ExpandedDimens
 import com.istudio.tunify.core.presentation.designsystem.theme.dimen.LocalTunifyDimens
 import com.istudio.tunify.core.presentation.designsystem.theme.dimen.MediumDimens
+import com.istudio.tunify.core.presentation.designsystem.theme.typography.TunifyTypography
 
 enum class ContrastLevel {
     STANDARD,
@@ -547,7 +548,7 @@ fun MaterialAppTheme(
     CompositionLocalProvider(LocalTunifyDimens provides dimens) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = Typography,
+            typography = TunifyTypography,
             content = content
         )
     }
