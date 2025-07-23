@@ -43,8 +43,10 @@ android {
 }
 
 dependencies {
-    api(libs.core)
+    // Modules attached
     implementation(projects.core.presentation.designsystem)
+
+    api(libs.core)
 
     // Core dependencies
     implementation(libs.bundles.activitycore)
