@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.istudio.tunify.core.presentation.designsystem.theme.MaterialAppTheme
+import com.istudio.tunify.core.presentation.designsystem.theme.previews.WindowSizeClassPreviews
 
 @Composable
 fun TypographyShowcase() {
@@ -35,7 +36,7 @@ fun TypographyShowcase() {
     }
 }
 
-@Preview(showBackground = true)
+@WindowSizeClassPreviews
 @Composable
 fun TypographyShowcasePreview() {
     MaterialAppTheme {
