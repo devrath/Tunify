@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,50 +28,40 @@ import androidx.window.core.layout.WindowWidthSizeClass
 fun RadioMainScreen(
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxSize()
-    ) {
-        var selectedItemIndex by remember { mutableIntStateOf(0) }
-        val windowWidthClass = currentWindowAdaptiveInfo().windowSizeClass.windowWidthSizeClass
-        NavigationSuiteScaffold(
-            navigationSuiteItems = {
-                Screen.entries.forEachIndexed { index, screen ->
-                    item(
-                        selected = index == selectedItemIndex,
-                        onClick = {
-                            selectedItemIndex = index
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = screen.icon,
-                                contentDescription = screen.title
-                            )
-                        },
-                        label = {
-                            Text(text = screen.title)
-                        }
-                    )
-                }
-            },
-            layoutType = if(windowWidthClass == WindowWidthSizeClass.EXPANDED) {
-                NavigationSuiteType.NavigationDrawer
-            } else {
-                NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(
-                    currentWindowAdaptiveInfo()
+    var selectedItemIndex by rememberSaveable { mutableIntStateOf(0) }
+    val adaptiveInfo = currentWindowAdaptiveInfo()
+    val windowWidthClass = adaptiveInfo.windowSizeClass.windowWidthSizeClass
+
+    NavigationSuiteScaffold(
+        modifier = modifier.fillMaxSize(),
+        navigationSuiteItems = {
+            Screen.entries.forEachIndexed { index, screen ->
+                item(
+                    selected = index == selectedItemIndex,
+                    onClick = { selectedItemIndex = index },
+                    icon = {
+                        Icon(
+                            imageVector = screen.icon,
+                            contentDescription = screen.title
+                        )
+                    },
+                    label = {
+                        Text(text = screen.title)
+                    }
                 )
             }
+        },
+        layoutType = if (windowWidthClass == WindowWidthSizeClass.EXPANDED) {
+            NavigationSuiteType.NavigationDrawer
+        } else {
+            NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
+        }
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Screen.entries.forEachIndexed { index, screen ->
-                    if(selectedItemIndex == index) {
-                        Text(text = Screen.entries[index].title)
-                    }
-                }
-            }
+            Text(text = Screen.entries[selectedItemIndex].title)
         }
     }
 }
