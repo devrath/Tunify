@@ -42,8 +42,15 @@ gmsLocation = "21.2.0"
 playCore = "1.10.3"
 
 # Serialization and Coroutines
-kotlinx-serialization = "1.6.3"
+kotlinx-serialization = "1.8.1"
+kotlinSerialization = "2.1.21"
+
+# Coroutines
 coroutines = "1.8.0"
+
+# Navigation 3
+navigation3 = "1.0.0-alpha03"
+navigation3-lifecycleViewmodel = "1.0.0-SNAPSHOT"
 
 # Image loading
 coilCompose = "2.6.0"
@@ -103,8 +110,11 @@ google-android-gms-play-services-location = { module = "com.google.android.gms:p
 core = { module = "com.google.android.play:core", version.ref = "playCore" }
 core-testing = { module = "com.google.android.play:core-testing", version.ref = "playCore" }
 
-# Serialization & Coroutines
+# Serialization
+kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinx-serialization" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+
+# Coroutines
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
 
@@ -123,6 +133,10 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 dagger-hilt = { group= "com.google.dagger", name = "hilt-android", version.ref = "hilt"}
 dagger-hilt-compiler = { group= "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt"}
 
+# Navigation3
+androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
+androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "navigation3-lifecycleViewmodel" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -136,6 +150,7 @@ room = { id = "androidx.room", version.ref = "room" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 mapsplatform-secrets-plugin = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secretsPlugin" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+jetbrains-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinSerialization"}
 
 [bundles]
 activitycore = [
@@ -184,4 +199,15 @@ kotlinx = [
     "kotlinx-coroutines-core",
     "kotlinx-coroutines-play-services",
     "kotlinx-serialization-json"
+]
+
+navigation3 = [
+    "androidx-navigation3-runtime",
+    "androidx-navigation3-ui",
+    "androidx-lifecycle-viewmodel-navigation3"
+]
+
+serialization = [
+    "kotlinx-serialization-core",
+    "kotlinx-serialization-json",
 ]
