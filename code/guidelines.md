@@ -1,14 +1,14 @@
-## 🧩 How to Use TunifyDimens
+# 🧩 How to Use TunifyDimens
 
-Access your responsive dimensions like this:
+## Access your responsive dimensions like this:
 
+**With Helper:**
 ```kotlin
-@Composable
-fun ExampleCard() {
-    Card(
-        modifier = Modifier.padding(TunifyDimenHelper.current.spacing16)
-    ) {
-        Text("Hello Tunify")
-    }
-}
+Modifier.padding(TunifyDimenHelper.current[16])
+```
+
+**Without Helper:**
+```kotlin
+val dimens = LocalTunifyDimens.current
+Modifier.padding(dimens[16])
 ```
