@@ -1,6 +1,8 @@
 package com.istudio.tunify.core.presentation.designsystem.theme
 
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -8,7 +10,12 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -224,6 +231,10 @@ import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryDar
 import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryLight
 import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryLightHighContrast
 import com.istudio.tunify.core.presentation.designsystem.theme.color.tertiaryLightMediumContrast
+import com.istudio.tunify.core.presentation.designsystem.theme.dimen.CompactDimens
+import com.istudio.tunify.core.presentation.designsystem.theme.dimen.ExpandedDimens
+import com.istudio.tunify.core.presentation.designsystem.theme.dimen.LocalTunifyDimens
+import com.istudio.tunify.core.presentation.designsystem.theme.dimen.MediumDimens
 
 enum class ContrastLevel {
     STANDARD,
@@ -463,6 +474,8 @@ private val highContrastDarkColorScheme = darkColorScheme(
 fun MaterialAppTheme(
     // Flag to determine the dark/light theme
     darkTheme: Boolean = isSystemInDarkTheme(),
+    // Window Size class to determine the screen size
+    windowClassSize: WindowSizeClass? = loadLocalWindowSizeClass(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
     contrastLevel: ContrastLevel = ContrastLevel.STANDARD,
@@ -472,6 +485,14 @@ fun MaterialAppTheme(
     // We need context here because the support for dynamic colors comes from android system
     val context = LocalContext.current
     val view = LocalView.current
+
+    val dimens = when (windowClassSize?.widthSizeClass) {
+        WindowWidthSizeClass.Compact -> CompactDimens
+        WindowWidthSizeClass.Medium -> MediumDimens
+        WindowWidthSizeClass.Expanded -> ExpandedDimens
+        else -> MediumDimens
+    }
+
 
     // We can apply one of four different color scheme's depending on what type of device the user has.
     // CONDITION-1:-> If the user is running on android-12 and above, We need to use dynamic colors.
@@ -523,9 +544,30 @@ fun MaterialAppTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(LocalTunifyDimens provides dimens) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }
+
+/** *************************** Window Size Helper Classes *************************** **/
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
+@Composable
+fun loadLocalWindowSizeClass(): WindowSizeClass? {
+    return LocalContext.current.findActivity()?.let { activity ->
+        calculateWindowSizeClass(activity)
+    }
+}
+
+private fun Context.findActivity(): Activity? {
+    var context = this
+    while (context is ContextWrapper) {
+        if (context is Activity) return context
+        context = context.baseContext
+    }
+    return null
+}
+/** *************************** Window Size Helper Classes *************************** **/
