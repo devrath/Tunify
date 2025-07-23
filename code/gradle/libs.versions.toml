@@ -138,6 +138,11 @@ mapsplatform-secrets-plugin = { id = "com.google.android.libraries.mapsplatform.
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 
 [bundles]
+activitycore = [
+    "androidx-core-ktx",
+    "androidx-activity-compose"
+]
+
 compose = [
     "androidx-compose-bom",
     "androidx-ui",

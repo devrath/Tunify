@@ -37,24 +37,16 @@ android {
 }
 
 dependencies {
-
     // Splash screen
-    implementation(libs.androidx.core.splashscreen)
+    api(libs.androidx.core.splashscreen)
 
     // Compose BOM
-    implementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(platform(libs.androidx.compose.bom))
+    api(platform(libs.androidx.compose.bom))
+    api(libs.bundles.compose)
 
-    // Compose-related dependencies (UI, graphics, material3, icons, etc.)
-    implementation(libs.bundles.compose)
-
-    // Core KTX
+    // Core KTX - For Window classes
     implementation(libs.androidx.core.ktx)
 
     // Testing
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.bundles.testing)
-
-    // If you explicitly need to expose material3 APIs to consumers
-    api(libs.androidx.material3)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
 }

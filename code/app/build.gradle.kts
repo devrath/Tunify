@@ -43,27 +43,21 @@ android {
 }
 
 dependencies {
-
     api(libs.core)
+    implementation(projects.core.presentation.designsystem)
+
+    // Core dependencies
+    implementation(libs.bundles.activitycore)
 
     // Hilt
     implementation(libs.dagger.hilt)
     ksp(libs.dagger.hilt.compiler)
 
-    // Coil
-    implementation(libs.coil.compose)
     // Location
     implementation(libs.google.android.gms.play.services.location)
-    // Splash screen
-    implementation(libs.androidx.core.splashscreen)
+
     // Timber
     implementation(libs.timber)
-
-    // Compose BOM
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.bundles.compose)
-    implementation(libs.androidx.activity.compose)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
 
     // Testing
     testImplementation(libs.junit)
@@ -71,12 +65,6 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-
-    // Project modules
-    //implementation(projects.core.presentation)
-    // Project modules
-    //implementation(projects.core.presentation.ui)
-    implementation(projects.core.presentation.designsystem)
 }
 
 /**
