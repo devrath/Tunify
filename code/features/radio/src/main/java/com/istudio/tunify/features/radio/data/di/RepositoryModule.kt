@@ -1,7 +1,7 @@
-package com.istudio.tunify.core.data.di
+package com.istudio.tunify.features.radio.data.di
 
-import com.istudio.tunify.core.data.repository.RadioRepository
-import com.istudio.tunify.core.data.repository.RadioRepositoryImpl
+import com.istudio.tunify.features.radio.data.repository.RadioRepository
+import com.istudio.tunify.features.radio.data.repository.RadioRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
