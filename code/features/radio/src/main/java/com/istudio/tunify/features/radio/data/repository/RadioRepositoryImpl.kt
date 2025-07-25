@@ -1,15 +1,22 @@
 package com.istudio.tunify.features.radio.data.repository
 
+import com.istudio.tunify.core.domain.util.DataError
 import com.istudio.tunify.features.radio.data.mappers.toDomain
 import com.istudio.tunify.core.model.Country
 import com.istudio.tunify.core.network.services.RadioService
+import com.istudio.tunify.core.domain.util.Result
+import com.istudio.tunify.core.network.helpers.NetworkErrorMapper
 
 class RadioRepositoryImpl(
     private val radioService: RadioService
 ) : RadioRepository {
 
-    override suspend fun fetchCountries(): List<Country> {
-        return radioService.fetchCountries().map { it.toDomain() }
+    override suspend fun fetchCountries(): Result<List<Country>, DataError> {
+        return try {
+            val countries = radioService.fetchCountries().map { it.toDomain() }
+            Result.Success(countries)
+        } catch (e: Exception) {
+            Result.Error(NetworkErrorMapper.mapException(e))
+        }
     }
-
 }

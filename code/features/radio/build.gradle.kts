@@ -45,6 +45,7 @@ dependencies {
     implementation(projects.core.presentation.ui)
     implementation(projects.core.network)
     implementation(projects.core.model)
+    implementation(projects.core.domain)
 
     // Other Dependencies
     implementation(libs.bundles.adaptivenavigation)

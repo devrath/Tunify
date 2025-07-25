@@ -36,6 +36,9 @@ android {
 }
 
 dependencies {
+    // Project
+    implementation(projects.core.domain)
+
     // Ktor
     implementation(libs.bundles.ktorlibraries)
 
