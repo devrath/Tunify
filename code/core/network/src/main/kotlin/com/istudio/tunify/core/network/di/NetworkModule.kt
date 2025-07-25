@@ -1,0 +1,31 @@
+package com.istudio.tunify.core.network.di
+
+import com.istudio.tunify.core.network.client.KtorHttpClient
+import com.istudio.tunify.core.network.providers.route.RouteProvider
+import com.istudio.tunify.core.network.providers.route.RouteProviderImpl
+import com.istudio.tunify.core.network.providers.url.BaseUrlProvider
+import com.istudio.tunify.core.network.providers.url.BaseUrlProviderImpl
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import io.ktor.client.HttpClient
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+
+    @Provides
+    @Singleton
+    fun provideKtorClient(): HttpClient = KtorHttpClient.create()
+
+    @Provides
+    @Singleton
+    fun provideBaseUrlProvider(): BaseUrlProvider = BaseUrlProviderImpl()
+
+    @Provides
+    @Singleton
+    fun provideRouteProvider(): RouteProvider = RouteProviderImpl()
+
+}

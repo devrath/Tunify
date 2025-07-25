@@ -34,6 +34,8 @@ android {
 
 dependencies {
     implementation(libs.timber)
+    implementation(projects.core.network)
+
 
     /*implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
