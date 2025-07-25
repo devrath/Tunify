@@ -1,6 +1,9 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -33,8 +36,17 @@ android {
 }
 
 dependencies {
-    implementation(libs.timber)
+
+    implementation(projects.core.model)
     implementation(projects.core.network)
+
+    implementation(libs.timber)
+    // Serialization
+    implementation(libs.bundles.serialization)
+
+    // Hilt
+    implementation(libs.dagger.hilt)
+    ksp(libs.dagger.hilt.compiler)
 
 
     /*implementation(libs.androidx.core.ktx)
