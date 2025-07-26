@@ -119,7 +119,6 @@ google-maps-android-compose = { module = "com.google.maps.android:maps-compose",
 google-maps-android-utils-ktx = { module = "com.google.maps.android:maps-utils-ktx", version.ref = "mapsUtils" }
 google-android-gms-play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "gmsLocation" }
 core = { module = "com.google.android.play:core", version.ref = "playCore" }
-core-testing = { module = "com.google.android.play:core-testing", version.ref = "playCore" }
 
 # Serialization
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinx-serialization" }
@@ -258,6 +257,5 @@ google-maps-location = [
     "google-maps-android-compose",
     "google-maps-android-utils-ktx",
     "google-android-gms-play-services-location",
-    "core",
-    "core-testing"
+    "core"
 ]
