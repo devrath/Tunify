@@ -38,6 +38,7 @@ android {
 dependencies {
     // Project
     implementation(projects.core.domain)
+    implementation(projects.core.preferences)
 
     // Ktor
     implementation(libs.bundles.ktorlibraries)

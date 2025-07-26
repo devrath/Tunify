@@ -7,6 +7,7 @@ import com.istudio.tunify.core.network.providers.url.BaseUrlProvider
 import com.istudio.tunify.core.network.providers.url.BaseUrlProviderImpl
 import com.istudio.tunify.core.network.services.RadioService
 import com.istudio.tunify.core.network.services.RadioServiceImpl
+import com.istudio.tunify.core.preferences.service.UserPreferences
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -35,7 +36,8 @@ object NetworkModule {
     fun provideRadioService(
         client: HttpClient,
         baseUrlProvider: BaseUrlProvider,
-        routeProvider: RouteProvider
-    ): RadioService = RadioServiceImpl(client, baseUrlProvider, routeProvider)
+        routeProvider: RouteProvider,
+        userPreferences: UserPreferences,
+    ): RadioService = RadioServiceImpl(client, baseUrlProvider, routeProvider, userPreferences)
 
 }
