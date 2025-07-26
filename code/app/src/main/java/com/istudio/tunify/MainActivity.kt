@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.istudio.tunify.core.presentation.designsystem.theme.MaterialAppTheme
-import com.istudio.tunify.features.radio.presentation.main.RadioMainScreen
+import com.istudio.tunify.features.radio.presentation.main.RadioListScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
                     Box(
                         Modifier.padding(innerPadding)
                     ) {
-                        RadioMainScreen()
+                        RadioListScreen()
                     }
                 }
             }
@@ -57,6 +57,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun GreetingPreview() {
     MaterialAppTheme {
-        RadioMainScreen()
+        RadioListScreen()
     }
 }

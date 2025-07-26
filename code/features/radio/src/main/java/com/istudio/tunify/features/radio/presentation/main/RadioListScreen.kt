@@ -2,9 +2,6 @@
 
 package com.istudio.tunify.features.radio.presentation.main
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -13,24 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.istudio.tunify.features.radio.presentation.composables.RadioStationCard
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetScaffoldState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
-import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
 import com.istudio.tunify.core.presentation.ui.TunifyLoader
-import com.istudio.tunify.features.radio.presentation.composables.CompactPlayerBar
-import com.istudio.tunify.features.radio.presentation.composables.FullPlayerContent
-import kotlinx.coroutines.launch
 
 @Composable
-fun RadioMainScreen(
+fun RadioListScreen(
     modifier: Modifier = Modifier,
 ) {
     val viewModel: RadioMainScreenVm = hiltViewModel()

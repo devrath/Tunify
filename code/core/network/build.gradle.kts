@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "com.istudio.tunify.core.network"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 24

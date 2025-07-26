@@ -9,7 +9,7 @@ plugins {
 
 android {
     namespace = "com.istudio.tunify.features.radio"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 24
@@ -58,6 +58,9 @@ dependencies {
 
     // Coil
     implementation(libs.coil.compose)
+
+    // Navigation-3
+    implementation(libs.bundles.navigation3)
 
     // Testing
     testImplementation(libs.junit)
