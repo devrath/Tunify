@@ -42,23 +42,13 @@ fun RadioListScreen(
         is UiState.Success -> {
             val stations = (uiState as UiState.Success).countries
             LazyVerticalGrid(
-                // Defines the grid structure. It will create as many columns as can fit,
-                // ensuring each column is at least 160.dp wide. This makes it responsive.
                 columns = GridCells.Adaptive(minSize = 160.dp),
-
-                // Optional: Add padding around the entire grid.
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-
-                // Optional: Add spacing between grid items vertically.
                 verticalArrangement = Arrangement.spacedBy(16.dp),
-
-                // Optional: Add spacing between grid items horizontally.
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
-
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(stations) { station ->
-                    // Use the immersive grid card for a better visual fit in a grid.
                     RadioStationGridCard(
                         stationName = station.name,
                         stationIconUrl = station.favicon,
