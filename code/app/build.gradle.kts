@@ -46,6 +46,8 @@ dependencies {
     // Modules attached
     implementation(projects.core.presentation.designsystem)
     implementation(projects.features.radio)
+    implementation(projects.core.preferences)
+    implementation(projects.core.location)
 
     api(libs.core)
 

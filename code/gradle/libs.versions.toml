@@ -50,6 +50,9 @@ kotlinSerialization = "2.1.21"
 # Coroutines
 coroutines = "1.8.0"
 
+# Datastore
+datastore = "1.1.7"
+
 # Navigation 3
 navigation3 = "1.0.0-alpha05"
 navigation3-lifecycleViewmodel = "1.0.0-alpha03"
@@ -162,6 +165,9 @@ ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "kto
 ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "ktorClientLogging" }
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 ktor-server-call-logging = { module = "io.ktor:ktor-server-call-logging", version.ref = "ktorServerCallLogging" }
+
+# Ktor
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
