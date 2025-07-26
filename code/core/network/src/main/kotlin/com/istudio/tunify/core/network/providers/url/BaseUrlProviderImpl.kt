@@ -4,5 +4,5 @@ import javax.inject.Inject
 
 class BaseUrlProviderImpl @Inject constructor() : BaseUrlProvider {
     override fun getRadioBaseUrl() = "https://fi1.api.radio-browser.info/json"
-    override fun getFlagBaseUrl() = "https://flagcdn.com/w320"
+    override fun getFlagBaseUrl() = "https://flagcdn.com"
 }

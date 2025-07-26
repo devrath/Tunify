@@ -5,10 +5,8 @@ import javax.inject.Inject
 class RouteProviderImpl @Inject constructor() : RouteProvider {
 
     override fun getCountriesRoute() = "/countries"
-    override fun getFlagRoute(countryCode: String) = "/${countryCode.lowercase()}.png"
-    override fun getStationsByCountryCodeRoute(countryCode: String): String {
-        return "/stations/search?countrycode=$countryCode&hidebroken=true&reverse=true"
-    }
+    override fun getFlagRoute(width: String, countryCode: String) = "/$width/${countryCode.lowercase()}.png"
+    override fun getStationsByCountryCodeRoute(countryCode: String) = "/stations/search"
 
 
 }
