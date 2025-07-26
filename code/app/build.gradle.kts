@@ -62,6 +62,9 @@ dependencies {
     // Timber
     implementation(libs.timber)
 
+    // Coil
+    implementation(libs.coil.compose)
+
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.bundles.testing)
