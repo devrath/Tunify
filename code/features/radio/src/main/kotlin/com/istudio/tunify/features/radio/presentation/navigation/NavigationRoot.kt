@@ -10,7 +10,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSavedStateNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.rememberSceneSetupNavEntryDecorator
-import com.istudio.tunify.features.radio.presentation.main.RadioListScreen
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreen
 
 @Composable
 fun NavigationRoot(

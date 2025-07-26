@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.istudio.tunify.features.radio.presentation.player
+package com.istudio.tunify.features.radio.presentation.screens.player
 
 import androidx.compose.foundation.background
 import androidx.compose.material3.ExperimentalMaterial3Api

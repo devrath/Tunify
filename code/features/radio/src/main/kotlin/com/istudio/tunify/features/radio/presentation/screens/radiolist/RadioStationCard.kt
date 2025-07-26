@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalFoundationApi::class)
 
-package com.istudio.tunify.features.radio.presentation.composables
+package com.istudio.tunify.features.radio.presentation.screens.radiolist
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi

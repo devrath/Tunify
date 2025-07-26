@@ -1,4 +1,4 @@
-package com.istudio.tunify.features.radio.presentation.main
+package com.istudio.tunify.features.radio.presentation.screens.radiolist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
