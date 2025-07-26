@@ -1,11 +1,8 @@
 package com.istudio.tunify.features.radio.presentation.main
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.istudio.tunify.core.domain.util.DataError
-import com.istudio.tunify.core.model.Country
-import com.istudio.tunify.features.radio.domain.FetchCountriesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +21,10 @@ class RadioMainScreenVm @Inject constructor(
     val uiState: StateFlow<UiState> = _uiState
 
     init {
+        initialize()
+    }
+
+    fun initialize() {
         viewModelScope.launch {
             when (val result = fetchAllStationsUseCase()) {
                 is Result.Success -> {
