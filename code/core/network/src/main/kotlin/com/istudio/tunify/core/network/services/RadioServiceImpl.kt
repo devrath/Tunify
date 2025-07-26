@@ -25,7 +25,6 @@ class RadioServiceImpl @Inject constructor(
         const val PARAM_COUNTRY_CODE = "countrycode"
         const val PARAM_HIDE_BROKEN = "hidebroken"
         const val PARAM_REVERSE = "reverse"
-        const val FLAG_SIZE_PATH = "/w320"
     }
 
     override suspend fun getCountries(): List<CountryDto> {
@@ -43,7 +42,7 @@ class RadioServiceImpl @Inject constructor(
         return client.get(url).body()
     }
 
-    override suspend fun getAllStationsByCountryCode(countryCode: String): List<RadioStationDto> {
+    override suspend fun getAllStationsByYourCountry(countryCode: String): List<RadioStationDto> {
         // Ex: https://fi1.api.radio-browser.info/json/stations/search?countrycode=IN&hidebroken=true&reverse=true
         val baseUrl = baseUrlProvider.getRadioBaseUrl()
         val route = routeProvider.getStationsByCountryCodeRoute(countryCode)

@@ -11,10 +11,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.istudio.tunify.core.domain.util.Result
+import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.features.radio.domain.FetchAllStationsUseCase
 
 @HiltViewModel
 class RadioMainScreenVm @Inject constructor(
-    private val fetchCountriesUseCase: FetchCountriesUseCase
+    private val fetchAllStationsUseCase: FetchAllStationsUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState>(UiState.Loading)
@@ -22,7 +24,7 @@ class RadioMainScreenVm @Inject constructor(
 
     init {
         viewModelScope.launch {
-            when (val result = fetchCountriesUseCase()) {
+            when (val result = fetchAllStationsUseCase()) {
                 is Result.Success -> _uiState.value = UiState.Success(result.data)
                 is Result.Error -> _uiState.value = UiState.Error(result.error)
             }
@@ -32,6 +34,6 @@ class RadioMainScreenVm @Inject constructor(
 
 sealed class UiState {
     data object Loading : UiState()
-    data class Success(val countries: List<Country>) : UiState()
+    data class Success(val countries: List<RadioStation>) : UiState()
     data class Error(val error: DataError) : UiState()
 }
