@@ -52,6 +52,6 @@ class RadioServiceImpl @Inject constructor(
             parameter(PARAM_COUNTRY_CODE, countryCode)
             parameter(PARAM_HIDE_BROKEN, true)
             parameter(PARAM_REVERSE, true)
-        }.body()
+        }.body<List<RadioStationDto>>().filter { it.url.endsWith(".m3u8", ignoreCase = true) }
     }
 }
