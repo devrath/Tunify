@@ -251,3 +251,13 @@ ktorlibraries = [
     "ktor-server-call-logging",
     "ktor-client-okhttp"
 ]
+
+# Bundle for Google Maps & Location
+google-maps-location = [
+    "play-services-maps",
+    "google-maps-android-compose",
+    "google-maps-android-utils-ktx",
+    "google-android-gms-play-services-location",
+    "core",
+    "core-testing"
+]

@@ -43,6 +43,8 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
+    // Location
+    implementation(libs.bundles.google.maps.location)
 
     // Hilt
     implementation(libs.dagger.hilt)
