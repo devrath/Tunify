@@ -8,6 +8,8 @@ org-jetbrains-kotlin-jvm = "1.9.22"
 
 # Hilt
 hilt = "2.51.1"
+lifecycleViewmodelCompose = "2.8.0"
+hiltNavigationComposeVersion = "1.2.0"
 
 # AndroidX Core & Lifecycle
 coreKtx = "1.16.0"
@@ -141,6 +143,7 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 # Hilt
 dagger-hilt = { group= "com.google.dagger", name = "hilt-android", version.ref = "hilt"}
 dagger-hilt-compiler = { group= "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt"}
+hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigationComposeVersion" }
 
 # Navigation3
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }

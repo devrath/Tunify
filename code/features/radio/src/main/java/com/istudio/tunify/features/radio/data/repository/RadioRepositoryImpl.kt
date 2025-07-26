@@ -6,8 +6,9 @@ import com.istudio.tunify.core.model.Country
 import com.istudio.tunify.core.network.services.RadioService
 import com.istudio.tunify.core.domain.util.Result
 import com.istudio.tunify.core.network.helpers.NetworkErrorMapper
+import javax.inject.Inject
 
-class RadioRepositoryImpl(
+class RadioRepositoryImpl @Inject constructor(
     private val radioService: RadioService
 ) : RadioRepository {
 

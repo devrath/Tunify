@@ -14,7 +14,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.istudio.tunify.core.presentation.designsystem.theme.MaterialAppTheme
 import com.istudio.tunify.features.radio.presentation.main.RadioMainScreen
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // Install SplashScreen and set custom exit animation

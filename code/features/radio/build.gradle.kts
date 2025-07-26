@@ -49,10 +49,12 @@ dependencies {
 
     // Other Dependencies
     implementation(libs.bundles.adaptivenavigation)
+    implementation(libs.bundles.lifecycle)
 
     // Hilt
     implementation(libs.dagger.hilt)
     ksp(libs.dagger.hilt.compiler)
+    implementation(libs.hilt.navigation.compose)
 
     // Testing
     testImplementation(libs.junit)

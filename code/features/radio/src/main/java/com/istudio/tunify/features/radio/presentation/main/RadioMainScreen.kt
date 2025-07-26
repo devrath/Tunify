@@ -14,6 +14,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -21,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.istudio.tunify.core.presentation.ui.TunifyText
 import com.istudio.tunify.features.radio.presentation.screens.home.HomeScreen
@@ -31,6 +33,9 @@ import com.istudio.tunify.features.radio.presentation.screens.search.SearchScree
 fun RadioMainScreen(
     modifier: Modifier = Modifier,
 ) {
+    val viewModel: RadioMainScreenVm = hiltViewModel()
+    val uiState by viewModel.uiState.collectAsState()
+
     var selectedItemIndex by rememberSaveable { mutableIntStateOf(0) }
     val adaptiveInfo = currentWindowAdaptiveInfo()
     val windowWidthClass = adaptiveInfo.windowSizeClass.windowWidthSizeClass
