@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 data class RadioStationDto(
     @SerialName("changeuuid") val changeUuid: String,
     @SerialName("stationuuid") val stationUuid: String,
-    @SerialName("serveruuid") val serverUuid: String,
+    @SerialName("serveruuid") val serverUuid: String?,
     val name: String,
     val url: String,
     @SerialName("url_resolved") val resolvedUrl: String,
@@ -34,7 +34,7 @@ data class RadioStationDto(
     @SerialName("lastlocalchecktime") val lastLocalCheckTime: String,
     @SerialName("lastlocalchecktime_iso8601") val lastLocalCheckTimeIso8601: String,
     @SerialName("clicktimestamp") val clickTimestamp: String,
-    @SerialName("clicktimestamp_iso8601") val clickTimestampIso8601: String,
+    @SerialName("clicktimestamp_iso8601") val clickTimestampIso8601: String?,
     @SerialName("clickcount") val clickCount: Int,
     @SerialName("clicktrend") val clickTrend: Int,
     @SerialName("ssl_error") val sslError: Int,
