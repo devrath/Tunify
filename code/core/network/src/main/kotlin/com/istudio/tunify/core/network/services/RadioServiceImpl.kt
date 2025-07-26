@@ -18,11 +18,14 @@ class RadioServiceImpl @Inject constructor(
     private val routeProvider: RouteProvider
 ): RadioService {
     override suspend fun fetchCountries(): List<CountryDto> {
+        // Ex: https://fi1.api.radio-browser.info/json/countries
         val url = baseUrlProvider.getRadioBaseUrl() + routeProvider.getCountriesRoute()
-        return client.get(url) {
-            headers {
-                append(HttpHeaders.Accept, ContentType.Application.Json)
-            }
-        }.body()
+        return client.get(url).body()
+    }
+
+    override suspend fun fetchFlagUrl(countryCode: String): String {
+        // Ex: https://flagcdn.com/w320/in.png
+        val url = baseUrlProvider.getFlagBaseUrl() + routeProvider.getFlagRoute(countryCode)
+        return client.get(url).body()
     }
 }
