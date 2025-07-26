@@ -35,75 +35,30 @@ fun RadioMainScreen(
 ) {
     val viewModel: RadioMainScreenVm = hiltViewModel()
     val uiState by viewModel.uiState.collectAsState()
-    val sheetState = rememberBottomSheetScaffoldState()
-    val coroutineScope = rememberCoroutineScope()
-    var selectedStation by remember { mutableStateOf<RadioStation?>(null) }
 
-    BottomSheetScaffold(
-        scaffoldState = sheetState,
-        sheetPeekHeight = if (selectedStation != null) 64.dp else 0.dp,
-        sheetContent = {
-            selectedStation?.let { station ->
-                FullPlayerContent(
-                    station = station,
-                    onClose = {
-                        coroutineScope.launch {
-                            selectedStation = null
-                            sheetState.bottomSheetState.partialExpand()
-                        }
-                    }
-                )
+    when (uiState) {
+        is UiState.Loading -> TunifyLoader()
+
+        is UiState.Error -> {
+            val error = (uiState as UiState.Error).error.toString()
+            TunifyErrorScreen(message = error) {
+                viewModel.initialize()
             }
-        },
-        modifier = modifier
-    ) { innerPadding ->
+        }
 
-        Box(modifier = Modifier.padding(innerPadding)) {
-            when (uiState) {
-                is UiState.Loading -> TunifyLoader()
+        is UiState.Success -> {
+            val stations = (uiState as UiState.Success).countries
+            LazyColumn {
+                items(stations) { station ->
+                    RadioStationCard(
+                        stationName = station.name,
+                        countryName = station.country,
+                        stationIconUrl = station.favicon,
+                        onClick = {
 
-                is UiState.Error -> {
-                    val error = (uiState as UiState.Error).error.toString()
-                    TunifyErrorScreen(message = error) {
-                        viewModel.initialize()
-                    }
-                }
-
-                is UiState.Success -> {
-                    val stations = (uiState as UiState.Success).countries
-                    LazyColumn {
-                        items(stations) { station ->
-                            RadioStationCard(
-                                stationName = station.name,
-                                countryName = station.country,
-                                stationIconUrl = station.favicon,
-                                onClick = {
-                                    selectedStation = station
-                                    coroutineScope.launch {
-                                        sheetState.bottomSheetState.expand()
-                                    }
-                                }
-                            )
                         }
-                    }
+                    )
                 }
-            }
-
-            // Compact mini player
-            if ( selectedStation != null &&
-                sheetState.bottomSheetState.currentValue == SheetValue.PartiallyExpanded) {
-                CompactPlayerBar(
-                    station = selectedStation!!,
-                    onExpand = {
-                        coroutineScope.launch { sheetState.bottomSheetState.expand() }
-                    },
-                    onClose = {
-                        coroutineScope.launch {
-                            selectedStation = null
-                            sheetState.bottomSheetState.partialExpand()
-                        }
-                    }
-                )
             }
         }
     }
