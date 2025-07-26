@@ -1,5 +1,8 @@
 package com.istudio.tunify.core.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class RadioStation(
     val id: String,
     val name: String,
