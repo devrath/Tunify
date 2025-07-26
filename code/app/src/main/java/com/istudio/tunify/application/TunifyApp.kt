@@ -1,4 +1,4 @@
-package com.istudio.tunify
+package com.istudio.tunify.application
 
 import android.app.Application
 import coil.ImageLoader

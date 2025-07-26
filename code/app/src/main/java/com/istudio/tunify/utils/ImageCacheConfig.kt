@@ -4,7 +4,7 @@ import android.content.Context
 import coil.ImageLoader
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
-import com.istudio.tunify.TunifyApp
+import com.istudio.tunify.application.TunifyApp
 import java.io.File
 
 object ImageCacheConfig {

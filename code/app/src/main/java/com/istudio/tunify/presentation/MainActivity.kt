@@ -1,9 +1,11 @@
-package com.istudio.tunify
+package com.istudio.tunify.presentation
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -17,19 +19,18 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private val viewModel: MainActivityVM by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Install SplashScreen and set custom exit animation
         splashAnimation()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             MaterialAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    NavigationRoot(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
-                    )
+                    Box(modifier = Modifier.padding(innerPadding)) {
+                        MainScreen(viewModel)
+                    }
                 }
             }
         }
@@ -37,17 +38,14 @@ class MainActivity : ComponentActivity() {
 
     private fun splashAnimation() {
         installSplashScreen().setOnExitAnimationListener { splashViewProvider ->
-            // Custom animation: scale + fade out
             val splashIcon = splashViewProvider.iconView
-
             splashIcon.animate()
                 .scaleX(2f)
                 .scaleY(2f)
                 .alpha(0f)
                 .setDuration(500)
-                .withEndAction {
-                    splashViewProvider.remove() // Must remove to continue to MainActivity content
-                }.start()
+                .withEndAction { splashViewProvider.remove() }
+                .start()
         }
     }
 }
