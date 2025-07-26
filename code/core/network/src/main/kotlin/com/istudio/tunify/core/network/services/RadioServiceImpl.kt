@@ -25,6 +25,7 @@ class RadioServiceImpl @Inject constructor(
         const val PARAM_COUNTRY_CODE = "countrycode"
         const val PARAM_HIDE_BROKEN = "hidebroken"
         const val PARAM_REVERSE = "reverse"
+        const val PARAM_HLS = "hls"
     }
 
     override suspend fun getCountries(): List<CountryDto> {
@@ -52,6 +53,7 @@ class RadioServiceImpl @Inject constructor(
             parameter(PARAM_COUNTRY_CODE, countryCode)
             parameter(PARAM_HIDE_BROKEN, true)
             parameter(PARAM_REVERSE, true)
+            parameter(PARAM_HLS, 1)
         }.body<List<RadioStationDto>>().filter { it.url.endsWith(".m3u8", ignoreCase = true) }
     }
 }

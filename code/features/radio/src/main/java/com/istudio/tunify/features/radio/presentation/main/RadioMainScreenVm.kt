@@ -1,5 +1,6 @@
 package com.istudio.tunify.features.radio.presentation.main
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.istudio.tunify.core.domain.util.DataError
@@ -25,7 +26,9 @@ class RadioMainScreenVm @Inject constructor(
     init {
         viewModelScope.launch {
             when (val result = fetchAllStationsUseCase()) {
-                is Result.Success -> _uiState.value = UiState.Success(result.data)
+                is Result.Success -> {
+                    _uiState.value = UiState.Success(result.data)
+                }
                 is Result.Error -> _uiState.value = UiState.Error(result.error)
             }
         }
