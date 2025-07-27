@@ -2,6 +2,7 @@ package com.istudio.tunify.features.radio.presentation.screens.player
 
 import android.content.Context
 import androidx.annotation.OptIn
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
@@ -56,9 +57,6 @@ class PlayerViewModel @Inject constructor(
         super.onCleared()
     }
 
-    /**
-     * We set the radio Station here
-     */
     fun setRadioStation(radioStation: RadioStation) {
         _uiState.update { state -> state.copy(radioStation = radioStation) }
     }
@@ -122,7 +120,7 @@ class PlayerViewModel @Inject constructor(
             //val source = radioStation.streamUrl
             _uiState.value.radioStation?.streamUrl?.let {
                 val videoUrl = it
-                val artworkUrl = "Constants.ART_WORK_URL"
+                val artworkUrl = uiState.value.radioStation?.favicon
                 val title = "Title"
                 val artist = "Artist"
 
@@ -138,7 +136,7 @@ class PlayerViewModel @Inject constructor(
                     .setMediaMetadata(
                         MediaMetadata.Builder()
                             .setTitle(title)
-                            //.setArtworkUri(artworkUrl.toUri())
+                            .setArtworkUri(artworkUrl?.toUri())
                             .setArtist(artist)
                             .build()
                     )

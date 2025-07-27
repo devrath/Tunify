@@ -44,6 +44,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.PremiumVolumeSlider
 import kotlinx.coroutines.delay
 
 @Composable
@@ -74,14 +75,22 @@ fun PlayerScreen(
         }
     }
 
+    val randomGradient = remember {
+        val randomColors = List(2) {
+            Color(
+                red = (100..255).random(),
+                green = (100..255).random(),
+                blue = (100..255).random(),
+                alpha = 255
+            )
+        }
+        Brush.verticalGradient(colors = randomColors)
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color(0xFF93291E), Color(0xFFD8A217))
-                )
-            )
+            .background(randomGradient)
             .padding(24.dp)
     ) {
         Column(
@@ -176,20 +185,10 @@ fun PlayerScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Volume Slider
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Default.VolumeDown, contentDescription = null, tint = Color.White)
-                Slider(
-                    value = volume,
-                    onValueChange = onVolumeChange,
-                    valueRange = 0f..1f,
-                    modifier = Modifier.weight(1f)
-                )
-                Icon(Icons.Default.VolumeUp, contentDescription = null, tint = Color.White)
-            }
+            PremiumVolumeSlider(
+                volume = volume,
+                onVolumeChange = onVolumeChange
+            )
         }
     }
 }
