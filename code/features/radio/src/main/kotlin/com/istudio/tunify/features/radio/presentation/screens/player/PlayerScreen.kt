@@ -3,7 +3,6 @@
 package com.istudio.tunify.features.radio.presentation.screens.player
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,11 +10,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -23,17 +20,13 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.VolumeDown
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,8 +37,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.istudio.tunify.core.model.RadioStation
-import com.istudio.tunify.features.radio.presentation.screens.player.composables.PremiumVolumeSlider
-import kotlinx.coroutines.delay
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.AudioVisualizer
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.VolumeSlider
 
 @Composable
 fun PlayerScreen(
@@ -59,21 +52,6 @@ fun PlayerScreen(
     onPlayPauseToggle: () -> Unit,
 ) {
     val animatedBars = remember { List(5) { Animatable(0f) } }
-
-    // Simulate visualizer animation
-    LaunchedEffect(isPlaying) {
-        if (isPlaying) {
-            while (true) {
-                animatedBars.forEach { bar ->
-                    bar.animateTo(
-                        targetValue = (20..80).random().toFloat(),
-                        animationSpec = tween(300)
-                    )
-                }
-                delay(300)
-            }
-        }
-    }
 
     val randomGradient = remember {
         val randomColors = List(2) {
@@ -136,22 +114,16 @@ fun PlayerScreen(
                 color = Color.White
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.height(30.dp)
+            Box(
+                modifier = Modifier.height(64.dp),
+                contentAlignment = Alignment.BottomCenter
             ) {
-                animatedBars.forEach { bar ->
-                    Box(
-                        modifier = Modifier
-                            .width(6.dp)
-                            .height(bar.value.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(Color.White)
-                    )
+                if (isPlaying) {
+                    // The visualizer will only be composed and drawn when playing
+                    AudioVisualizer()
                 }
             }
+
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -185,7 +157,7 @@ fun PlayerScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Volume Slider
-            PremiumVolumeSlider(
+            VolumeSlider(
                 volume = volume,
                 onVolumeChange = onVolumeChange
             )

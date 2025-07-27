@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun PremiumVolumeSlider(
+fun VolumeSlider(
     volume: Float,
     onVolumeChange: (Float) -> Unit,
     modifier: Modifier = Modifier
