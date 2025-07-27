@@ -57,7 +57,7 @@ fun RadioStationGridCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxSize()
-                        .blur(radius = 6.dp)
+                        /*.blur(radius = 6.dp)*/
                 )
             } else {
                 // If URL is present, use AsyncImage to load it from the network
@@ -67,7 +67,7 @@ fun RadioStationGridCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxSize()
-                        .blur(radius = 6.dp)
+                        /*.blur(radius = 6.dp)*/
                 )
             }
 
@@ -97,7 +97,7 @@ fun RadioStationGridCard(
                     Image(
                         painter = painterResource(id = com.istudio.tunify.core.presentation.designsystem.R.mipmap.ic_launcher),
                         contentDescription = "$stationName icon",
-                        contentScale = ContentScale.Crop,
+                        contentScale = ContentScale.FillBounds,
                         modifier = Modifier
                             .size(48.dp)
                             .clip(RoundedCornerShape(8.dp))
@@ -108,7 +108,7 @@ fun RadioStationGridCard(
                         contentDescription = "$stationName icon",
                         placeholder = painterResource(com.istudio.tunify.core.presentation.designsystem.R.mipmap.ic_launcher),
                         error = painterResource(com.istudio.tunify.core.presentation.designsystem.R.mipmap.ic_launcher),
-                        contentScale = ContentScale.Crop,
+                        contentScale = ContentScale.FillBounds,
                         modifier = Modifier
                             .size(48.dp)
                             .clip(RoundedCornerShape(8.dp))
