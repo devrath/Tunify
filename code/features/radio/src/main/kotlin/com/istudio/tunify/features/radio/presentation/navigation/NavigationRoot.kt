@@ -13,6 +13,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSavedStateNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.rememberSceneSetupNavEntryDecorator
+import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.features.radio.presentation.screens.player.PlayerScreen
 import com.istudio.tunify.features.radio.presentation.screens.player.PlayerViewModel
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreen
@@ -48,10 +49,12 @@ private fun RadioPlayerEntry(key: Screen.RadioPlayer) {
     val viewModel: PlayerViewModel = hiltViewModel()
     viewModel.setRadioStation(data)
     val uiState = viewModel.uiState.collectAsState()
+    val isBuffering = uiState.value.playerState is PlayerState.PlayerBuffering
     PlayerScreen(
         data = data,
         viewModel = viewModel,
         isPlaying = uiState.value.isPlaying,
+        isBuffering = isBuffering,
         volume = uiState.value.volume,
         onVolumeChange = viewModel::onVolumeChange,
         onPlayPauseToggle = viewModel::onPlayPauseToggle
