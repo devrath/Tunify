@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSavedStateNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.rememberSceneSetupNavEntryDecorator
+import com.istudio.tunify.features.radio.presentation.screens.player.PlayerScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreen
 
 @Composable
@@ -36,7 +37,7 @@ private fun entryProvider(
     }
 
     is PlayerScreenNavKey -> {
-        NavEntry(key = key) { PlayerScreenNavKey(key.radioStation) }
+        NavEntry(key = key) { PlayerScreen(radioStation = key.radioStation) }
     }
 
     else -> throw RuntimeException("Invalid NavKey.")
