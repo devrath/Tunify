@@ -13,7 +13,7 @@ import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.domain.FetchAllStationsUseCase
 
 @HiltViewModel
-class RadioMainScreenVm @Inject constructor(
+class RadioListScreenVm @Inject constructor(
     private val fetchAllStationsUseCase: FetchAllStationsUseCase
 ) : ViewModel() {
 

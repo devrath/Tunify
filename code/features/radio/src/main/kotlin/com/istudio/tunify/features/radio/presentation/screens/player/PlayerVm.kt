@@ -10,5 +10,13 @@ class PlayerViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
+    init {
+        println("INITIALIZING Player VIEWMODEL")
+    }
 
+
+    override fun onCleared() {
+        super.onCleared()
+        println("CLEARING Player VIEWMODEL")
+    }
 }
