@@ -38,7 +38,9 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.AudioVisualizer
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.VinylRecordDisc
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.VolumeSlider
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.randomGradientBackground
 
 @Composable
 fun PlayerScreen(
@@ -51,24 +53,11 @@ fun PlayerScreen(
     onVolumeChange: (Float) -> Unit = {},
     onPlayPauseToggle: () -> Unit,
 ) {
-    val animatedBars = remember { List(5) { Animatable(0f) } }
-
-    val randomGradient = remember {
-        val randomColors = List(2) {
-            Color(
-                red = (100..255).random(),
-                green = (100..255).random(),
-                blue = (100..255).random(),
-                alpha = 255
-            )
-        }
-        Brush.verticalGradient(colors = randomColors)
-    }
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(randomGradient)
+            .background(randomGradientBackground())
             .padding(24.dp)
     ) {
         Column(
@@ -79,10 +68,12 @@ fun PlayerScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                text = "(${data.bitrate})",
-                style = MaterialTheme.typography.bodySmall.copy(color = Color.White)
-            )
+            if(data.bitrate!=0){
+                Text(
+                    text = "(${data.bitrate})",
+                    style = MaterialTheme.typography.bodySmall.copy(color = Color.White)
+                )
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -97,14 +88,20 @@ fun PlayerScreen(
                 Spacer(modifier = Modifier.height(32.dp))
             }
 
-            AsyncImage(
-                model = data.favicon,
-                contentDescription = "Album Art",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
+            if(data.favicon.isEmpty()){
+                VinylRecordDisc(Modifier
                     .size(300.dp)
-                    .clip(RoundedCornerShape(24.dp))
-            )
+                    .clip(RoundedCornerShape(24.dp)))
+            }else{
+                AsyncImage(
+                    model = data.favicon,
+                    contentDescription = "Album Art",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(300.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                )
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
