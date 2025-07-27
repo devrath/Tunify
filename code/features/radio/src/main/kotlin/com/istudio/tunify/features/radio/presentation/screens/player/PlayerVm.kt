@@ -1,20 +1,14 @@
 package com.istudio.tunify.features.radio.presentation.screens.player
 
 import android.content.Context
-import android.util.Log
 import androidx.annotation.OptIn
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
-import androidx.media3.common.PlaybackException
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.viewModelScope
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlaybackErrorHandler
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
@@ -44,8 +38,6 @@ class PlayerViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(PlayerUiState())
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
 
-    lateinit var radioStation: RadioStation
-
     init {
         errorHandler.apply {
             onMaxRetryReached = {
@@ -64,6 +56,13 @@ class PlayerViewModel @Inject constructor(
         super.onCleared()
     }
 
+    /**
+     * We set the radio Station here
+     */
+    fun setRadioStation(radioStation: RadioStation) {
+        _uiState.update { state -> state.copy(radioStation = radioStation) }
+    }
+
     fun onPlayPauseToggle() {
         _uiState.value.controller?.let {
             if (it.isPlaying) {
@@ -76,54 +75,8 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    fun showSpeedDialog(show: Boolean) {
-        _uiState.update { it.copy(showSpeedDialog = show) }
-    }
-
-    fun showSubtitleDialog(show: Boolean) {
-        _uiState.update { it.copy(showSubtitleDialog = show) }
-    }
-
-    fun showAudioDialog(show: Boolean) {
-        _uiState.update { it.copy(showAudioDialog = show) }
-    }
-
-    fun onSeekBack() {
-        _uiState.value.controller?.seekBack()
-    }
-
-    fun onSeekForward() {
-        _uiState.value.controller?.seekForward()
-    }
-
-    fun showResolutionDialog(show: Boolean) {
-        _uiState.update { it.copy(showResolutionDialog = show) }
-    }
-
-    /*fun onSourceSelected(source: VideoSourceType) {
-        _uiState.update { it.copy(selectedSource = source) }
-        startNewMedia() // reload with new source
-    }*/
-
     fun noConnectivityRetry() {
         startNewMedia()
-    }
-
-    fun onToggleCaptions() {
-        _uiState.value.controller?.let { controller ->
-            val newValue = !_uiState.value.captionsEnabled
-            _uiState.update { it.copy(captionsEnabled = newValue) }
-
-            controller.trackSelectionParameters = controller.trackSelectionParameters
-                .buildUpon()
-                .setPreferredTextLanguage("en")
-                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !newValue)
-                .build()
-        }
-    }
-
-    fun onPlaybackSpeedSelected(speed: Float) {
-        _uiState.value.controller?.setPlaybackSpeed(speed)
     }
 
     @OptIn(UnstableApi::class)
@@ -135,9 +88,6 @@ class PlayerViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         playerState = state,
-                        subtitleLanguages = if (state is PlayerState.PlayerReady) listAvailableSubtitleLanguages() else it.subtitleLanguages,
-                        audioLanguages = if (state is PlayerState.PlayerReady) listAvailableAudioLanguages() else it.audioLanguages,
-                        availableResolutions = if (state is PlayerState.PlayerReady) listAvailableResolutions() else it.availableResolutions,
                         isPlaying = controller.isPlaying,
                         isLiveStream = isLive
                     )
@@ -165,38 +115,40 @@ class PlayerViewModel @Inject constructor(
             }
 
             //val source = radioStation.streamUrl
-            val videoUrl = radioStation.streamUrl
-            val artworkUrl = "Constants.ART_WORK_URL"
-            val title = "Title"
-            val artist = "Artist"
+            _uiState.value.radioStation?.streamUrl?.let {
+                val videoUrl = it
+                val artworkUrl = "Constants.ART_WORK_URL"
+                val title = "Title"
+                val artist = "Artist"
 
-            val mimeType = when {
-                videoUrl.endsWith(".m3u8", ignoreCase = true) -> MimeTypes.APPLICATION_M3U8
-                videoUrl.endsWith(".mp4", ignoreCase = true) -> MimeTypes.VIDEO_MP4
-                else -> MimeTypes.VIDEO_UNKNOWN
-            }
+                val mimeType = when {
+                    videoUrl.endsWith(".m3u8", ignoreCase = true) -> MimeTypes.APPLICATION_M3U8
+                    videoUrl.endsWith(".mp4", ignoreCase = true) -> MimeTypes.VIDEO_MP4
+                    else -> MimeTypes.VIDEO_UNKNOWN
+                }
 
-            val mediaItem = MediaItem.Builder()
-                .setUri(videoUrl)
-                .setMimeType(mimeType)
-                .setMediaMetadata(
-                    MediaMetadata.Builder()
-                        .setTitle(title)
-                        //.setArtworkUri(artworkUrl.toUri())
-                        .setArtist(artist)
-                        .build()
-                )
-                .build()
+                val mediaItem = MediaItem.Builder()
+                    .setUri(videoUrl)
+                    .setMimeType(mimeType)
+                    .setMediaMetadata(
+                        MediaMetadata.Builder()
+                            .setTitle(title)
+                            //.setArtworkUri(artworkUrl.toUri())
+                            .setArtist(artist)
+                            .build()
+                    )
+                    .build()
 
-            delay(200) // Optional small buffer
+                delay(200) // Optional small buffer
 
-            _uiState.value.controller?.apply {
-                setMediaItem(mediaItem)
-                prepare()
-                play()
-            }
-            if(uiState.value.isLiveStream){
-                _uiState.value.controller?.seekToDefaultPosition()
+                _uiState.value.controller?.apply {
+                    setMediaItem(mediaItem)
+                    prepare()
+                    play()
+                }
+                if(uiState.value.isLiveStream){
+                    _uiState.value.controller?.seekToDefaultPosition()
+                }
             }
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -214,13 +166,6 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    /*private fun fallbackToNextSource() {
-        Log.e(APP_TAG, "Max retries reached. Switching to fallback stream.")
-        // Switch to fallback source
-        _uiState.update { it.copy(selectedSource = VideoSourceType.MP4) }
-        startNewMedia()
-    }*/
-
     private fun noConnectivityEnvironment() {
         _uiState.update {
             it.copy(
@@ -228,80 +173,12 @@ class PlayerViewModel @Inject constructor(
             )
         }
     }
-
-    fun onSubtitleLanguageSelected(language: String) {
-        _uiState.update { it.copy(captionsEnabled = true) }
-        _uiState.value.controller?.let { controller ->
-            controller.trackSelectionParameters = controller.trackSelectionParameters
-                .buildUpon()
-                .setPreferredTextLanguage(language)
-                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-                .build()
-        }
-    }
-
-    @OptIn(UnstableApi::class)
-    fun listAvailableSubtitleLanguages(): List<String> {
-        val controller = _uiState.value.controller ?: return emptyList()
-        return controller.currentTracks.groups
-            .filter { it.type == C.TRACK_TYPE_TEXT }
-            .flatMap { group ->
-                (0 until group.length)
-                    .mapNotNull { index -> group.getTrackFormat(index).language }
-            }
-            .distinct()
-    }
-
-    @OptIn(UnstableApi::class)
-    fun listAvailableAudioLanguages(): List<String> {
-        val controller = _uiState.value.controller ?: return emptyList()
-        return controller.currentTracks.groups
-            .filter { it.type == C.TRACK_TYPE_AUDIO }
-            .flatMap { group ->
-                (0 until group.length)
-                    .mapNotNull { index -> group.getTrackFormat(index).language }
-            }
-            .distinct()
-    }
-
-    fun onAudioLanguageSelected(language: String) {
-        _uiState.value.controller?.let { controller ->
-            controller.trackSelectionParameters = controller.trackSelectionParameters
-                .buildUpon()
-                .setPreferredAudioLanguage(language)
-                .build()
-        }
-    }
-
-    fun onResolutionSelected(height: Int) {
-        _uiState.value.controller?.let { controller ->
-            controller.trackSelectionParameters = controller.trackSelectionParameters
-                .buildUpon()
-                .setMaxVideoSize(Integer.MAX_VALUE, height)
-                .build()
-        }
-    }
-
-    @OptIn(UnstableApi::class)
-    fun listAvailableResolutions(): List<Int> {
-        val controller = _uiState.value.controller ?: return emptyList()
-        return controller.currentTracks.groups
-            .filter { it.type == C.TRACK_TYPE_VIDEO }
-            .flatMap { group ->
-                (0 until group.length)
-                    .mapNotNull { index -> group.getTrackFormat(index).height }
-            }
-            .distinct()
-            .sortedDescending()
-    }
 }
 
 data class PlayerUiState(
+    var radioStation: RadioStation? = null,
     val controller: MediaController? = null,
     val playerState: PlayerState = PlayerState.PlayerIdle,
-    val subtitleLanguages: List<String> = emptyList(),
-    val audioLanguages: List<String> = emptyList(),
-    val availableResolutions: List<Int> = emptyList(),
     val isServiceRunning: Boolean = false,
     val captionsEnabled: Boolean = false,
     val isPlaying: Boolean = false,
