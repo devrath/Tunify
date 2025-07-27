@@ -1,12 +1,13 @@
 package com.istudio.tunify.features.radio.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSavedStateNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.rememberSceneSetupNavEntryDecorator
@@ -17,30 +18,24 @@ import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioLis
 fun NavigationRoot(
     modifier: Modifier = Modifier
 ) {
-    val backStack = rememberNavBackStack(RadioListScreenNavKey)
+    val backStack = remember{ mutableStateListOf<Screen>(Screen.RadioList) }
 
     NavDisplay(
         modifier = modifier,
         backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
         entryDecorators = decorators(),
-        entryProvider = { key -> entryProvider(key, backStack) },
+        entryProvider = { key ->
+            when (key) {
+                is Screen.RadioList -> NavEntry(key) {
+                    RadioListScreen { backStack.add(Screen.RadioPlayer(it)) }
+                }
+                is Screen.RadioPlayer -> NavEntry(key) {
+                    PlayerScreen(radioStation = key.radioStation)
+                }
+            }
+        },
     )
-}
-
-
-private fun entryProvider(
-    key: NavKey,
-    backStack: NavBackStack
-): NavEntry<NavKey> = when (key) {
-    is RadioListScreenNavKey -> {
-        NavEntry(key = key) { RadioListScreen { backStack.add(PlayerScreenNavKey(it)) } }
-    }
-
-    is PlayerScreenNavKey -> {
-        NavEntry(key = key) { PlayerScreen(radioStation = key.radioStation) }
-    }
-
-    else -> throw RuntimeException("Invalid NavKey.")
 }
 
 @Composable

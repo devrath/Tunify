@@ -17,9 +17,12 @@ fun PlayerScreen(
     radioStation: RadioStation
 ) {
 
+    //val viewModel: PlayerViewModel = hiltViewModel()
+
     Column(
         modifier = modifier.fillMaxSize().background(color = Color.Cyan)
     ) {
-
+        // You can now access viewModel.radioStation
+        //Log.d("DEVRATH",viewModel.radioStation.name)
     }
 }
