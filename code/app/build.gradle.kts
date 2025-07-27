@@ -48,6 +48,7 @@ dependencies {
     implementation(projects.features.radio)
     implementation(projects.core.preferences)
     implementation(projects.core.location)
+    implementation(projects.core.common)
 
     api(libs.core)
 

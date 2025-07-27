@@ -62,6 +62,9 @@ dependencies {
     // Navigation-3
     implementation(libs.bundles.navigation3)
 
+    // Media3
+    implementation(projects.core.player)
+
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
