@@ -8,6 +8,8 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entry
+import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSavedStateNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.rememberSceneSetupNavEntryDecorator
@@ -25,14 +27,12 @@ fun NavigationRoot(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
         entryDecorators = decorators(),
-        entryProvider = { key ->
-            when (key) {
-                is Screen.RadioList -> NavEntry(key) {
-                    RadioListScreen { backStack.add(Screen.RadioPlayer(it)) }
-                }
-                is Screen.RadioPlayer -> NavEntry(key) {
-                    PlayerScreen(radioStation = key.radioStation)
-                }
+        entryProvider = entryProvider {
+            entry<Screen.RadioList> {
+                RadioListScreen { backStack.add(Screen.RadioPlayer(it)) }
+            }
+            entry<Screen.RadioPlayer> { key ->
+                PlayerScreen(radioStation = key.radioStation)
             }
         },
     )
