@@ -20,7 +20,7 @@ class PlayerMediaSessionCallback(
         const val CUSTOM_FORWARD = "custom_forward_10"
     }
 
-    override fun onConnect(
+   /* override fun onConnect(
         session: MediaSession,
         controller: MediaSession.ControllerInfo
     ): MediaSession.ConnectionResult {
@@ -40,9 +40,9 @@ class PlayerMediaSessionCallback(
             .setAvailableSessionCommands(sessionCommands)
             .setAvailablePlayerCommands(playerCommands)
             .build()
-    }
+    }*/
 
-    override fun onCustomCommand(
+   /* override fun onCustomCommand(
         session: MediaSession,
         controller: MediaSession.ControllerInfo,
         customCommand: SessionCommand,
@@ -64,6 +64,6 @@ class PlayerMediaSessionCallback(
 
             else -> return super.onCustomCommand(session, controller, customCommand, args)
         }
-    }
+    }*/
 }
 

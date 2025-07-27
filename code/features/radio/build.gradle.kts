@@ -64,6 +64,7 @@ dependencies {
 
     // Media3
     implementation(projects.core.player)
+    implementation(libs.bundles.androidx.media3)
 
     // Testing
     testImplementation(libs.junit)

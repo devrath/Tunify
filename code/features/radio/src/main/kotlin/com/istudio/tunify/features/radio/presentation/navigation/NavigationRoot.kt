@@ -37,6 +37,7 @@ fun NavigationRoot(
             entry<Screen.RadioPlayer>() { key ->
                 val data = key.radioStation
                 val playerViewModel : PlayerViewModel = hiltViewModel()
+                playerViewModel.radioStation = data
                 PlayerScreen(
                     data = data,
                     viewModel = playerViewModel
