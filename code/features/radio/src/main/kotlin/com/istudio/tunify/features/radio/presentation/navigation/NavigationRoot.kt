@@ -1,6 +1,7 @@
 package com.istudio.tunify.features.radio.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -35,15 +36,25 @@ fun NavigationRoot(
                 ) { backStack.add(Screen.RadioPlayer(it)) }
             }
             entry<Screen.RadioPlayer>() { key ->
-                val data = key.radioStation
-                val playerViewModel : PlayerViewModel = hiltViewModel()
-                playerViewModel.setRadioStation(data)
-                PlayerScreen(
-                    data = data,
-                    viewModel = playerViewModel
-                )
+                RadioPlayerEntry(key)
             }
         },
+    )
+}
+
+@Composable
+private fun RadioPlayerEntry(key: Screen.RadioPlayer) {
+    val data = key.radioStation
+    val viewModel: PlayerViewModel = hiltViewModel()
+    viewModel.setRadioStation(data)
+    val uiState = viewModel.uiState.collectAsState()
+    PlayerScreen(
+        data = data,
+        viewModel = viewModel,
+        isPlaying = uiState.value.isPlaying,
+        onPlayPauseToggle = {
+            viewModel.onPlayPauseToggle()
+        }
     )
 }
 
