@@ -52,9 +52,9 @@ private fun RadioPlayerEntry(key: Screen.RadioPlayer) {
         data = data,
         viewModel = viewModel,
         isPlaying = uiState.value.isPlaying,
-        onPlayPauseToggle = {
-            viewModel.onPlayPauseToggle()
-        }
+        volume = uiState.value.volume,
+        onVolumeChange = viewModel::onVolumeChange,
+        onPlayPauseToggle = viewModel::onPlayPauseToggle
     )
 }
 

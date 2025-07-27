@@ -75,6 +75,11 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    fun onVolumeChange(volume: Float) {
+        _uiState.update { it.copy(volume = volume) }
+        _uiState.value.controller?.volume = volume
+    }
+
     fun noConnectivityRetry() {
         startNewMedia()
     }
@@ -186,5 +191,6 @@ data class PlayerUiState(
     val showSpeedDialog: Boolean = false,
     val showSubtitleDialog: Boolean = false,
     val showAudioDialog: Boolean = false,
-    val showResolutionDialog: Boolean = false
+    val showResolutionDialog: Boolean = false,
+    val volume: Float = 0.7f
 )
