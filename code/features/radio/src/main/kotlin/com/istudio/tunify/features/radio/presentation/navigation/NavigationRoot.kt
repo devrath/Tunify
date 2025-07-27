@@ -22,7 +22,6 @@ fun NavigationRoot(
     modifier: Modifier = Modifier
 ) {
     val backStack = remember{ mutableStateListOf<Screen>(Screen.RadioList) }
-
     NavDisplay(
         modifier = modifier,
         backStack = backStack,
@@ -37,9 +36,10 @@ fun NavigationRoot(
             }
             entry<Screen.RadioPlayer>() { key ->
                 val data = key.radioStation
-                val viewModel: PlayerViewModel = hiltViewModel()
+                val playerViewModel : PlayerViewModel = hiltViewModel()
                 PlayerScreen(
-                    viewModel = viewModel
+                    data = data,
+                    viewModel = playerViewModel
                 )
             }
         },

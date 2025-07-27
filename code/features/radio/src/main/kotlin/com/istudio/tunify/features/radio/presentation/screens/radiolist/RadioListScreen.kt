@@ -25,7 +25,6 @@ fun RadioListScreen(
     viewModel: RadioListScreenVm,
     onStationClick : (RadioStation) -> Unit
 ) {
-    val viewModel: RadioListScreenVm = hiltViewModel()
     val uiState by viewModel.uiState.collectAsState()
 
     when (uiState) {
