@@ -65,21 +65,7 @@ fun PlayerScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Box(
-                modifier = Modifier.height(50.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                if (isBuffering) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        modifier = Modifier.size(32.dp),
-                        strokeWidth = 2.dp
-                    )
-                    Spacer(modifier = Modifier.height(32.dp))
-                }
-            }
+            Spacer(modifier = Modifier.height(24.dp))
 
             PlayerCoverArt(data)
 
@@ -101,13 +87,13 @@ fun PlayerScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             VolumeSlider(volume = volume, onVolumeChange = onVolumeChange)
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            PlayerControls(onPlayPauseToggle, isPlaying)
+            PlayerControls(onPlayPauseToggle, isPlaying, isBuffering)
         }
     }
 }
