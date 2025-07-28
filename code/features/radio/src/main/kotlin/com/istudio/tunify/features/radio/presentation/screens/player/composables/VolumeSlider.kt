@@ -89,14 +89,6 @@ fun VolumeSlider(
                 tint = Color.White
             )
         }
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Text(
-            text = "${(volume * 100).toInt()}%",
-            color = Color.White.copy(alpha = 0.8f),
-            style = MaterialTheme.typography.labelSmall
-        )
     }
 
 }

@@ -53,23 +53,32 @@ fun PlayerScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            if(data.bitrate!=0){
-                Text(
-                    text = "(${data.bitrate})",
-                    style = MaterialTheme.typography.bodySmall.copy(color = Color.White)
-                )
+            Box(
+                modifier = Modifier.height(64.dp),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                if(data.bitrate!=0){
+                    Text(
+                        text = "(${data.bitrate})",
+                        style = MaterialTheme.typography.bodySmall.copy(color = Color.White)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Buffering Indicator
-            if (isBuffering) {
-                CircularProgressIndicator(
-                    color = Color.White,
-                    modifier = Modifier.size(32.dp),
-                    strokeWidth = 2.dp
-                )
-                Spacer(modifier = Modifier.height(32.dp))
+            Box(
+                modifier = Modifier.height(64.dp),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                if (isBuffering) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        modifier = Modifier.size(32.dp),
+                        strokeWidth = 2.dp
+                    )
+                    Spacer(modifier = Modifier.height(32.dp))
+                }
             }
 
             PlayerCoverArt(data)
@@ -92,14 +101,13 @@ fun PlayerScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(16.dp))
+
+            VolumeSlider(volume = volume, onVolumeChange = onVolumeChange)
 
             Spacer(modifier = Modifier.height(24.dp))
 
             PlayerControls(onPlayPauseToggle, isPlaying)
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            VolumeSlider(volume = volume, onVolumeChange = onVolumeChange)
         }
     }
 }

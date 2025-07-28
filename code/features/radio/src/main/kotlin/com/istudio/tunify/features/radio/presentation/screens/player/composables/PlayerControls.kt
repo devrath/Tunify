@@ -8,8 +8,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -24,10 +22,6 @@ fun PlayerControls(onPlayPauseToggle: () -> Unit, isPlaying: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        IconButton(onClick = { }) {
-            Icon(Icons.Default.SkipPrevious, contentDescription = null, tint = Color.White)
-        }
-
         IconButton(
             onClick = onPlayPauseToggle,
             modifier = Modifier
@@ -40,10 +34,6 @@ fun PlayerControls(onPlayPauseToggle: () -> Unit, isPlaying: Boolean) {
                 tint = Color.Black,
                 modifier = Modifier.size(36.dp)
             )
-        }
-
-        IconButton(onClick = { }) {
-            Icon(Icons.Default.SkipNext, contentDescription = null, tint = Color.White)
         }
     }
 }
