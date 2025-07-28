@@ -50,11 +50,13 @@ private fun RadioPlayerEntry(key: Screen.RadioPlayer) {
     viewModel.setRadioStation(data)
     val uiState = viewModel.uiState.collectAsState()
     val isBuffering = uiState.value.playerState is PlayerState.PlayerBuffering
+    val isLive = uiState.value.isLiveStream
     PlayerScreen(
         data = data,
         viewModel = viewModel,
         isPlaying = uiState.value.isPlaying,
         isBuffering = isBuffering,
+        isLiveStream = isLive,
         volume = uiState.value.volume,
         onVolumeChange = viewModel::onVolumeChange,
         onPlayPauseToggle = viewModel::onPlayPauseToggle

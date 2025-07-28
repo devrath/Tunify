@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.AudioVisualizer
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.LiveAntennaIndicator
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerControls
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerCoverArt
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.VolumeSlider
@@ -34,6 +35,7 @@ fun PlayerScreen(
     viewModel: PlayerViewModel,
     isPlaying: Boolean = true,
     isBuffering: Boolean = false,
+    isLiveStream: Boolean = false,
     volume: Float = 0.7f,
     onVolumeChange: (Float) -> Unit = {},
     onPlayPauseToggle: () -> Unit,
@@ -53,19 +55,9 @@ fun PlayerScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Box(
-                modifier = Modifier.height(20.dp),
-                contentAlignment = Alignment.BottomCenter
-            ) {
-                if(data.bitrate!=0){
-                    Text(
-                        text = "(${data.bitrate})",
-                        style = MaterialTheme.typography.bodySmall.copy(color = Color.White)
-                    )
-                }
-            }
+            LiveAntennaIndicator(isLive = isLiveStream, isBuffering = isBuffering)
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             PlayerCoverArt(data)
 
