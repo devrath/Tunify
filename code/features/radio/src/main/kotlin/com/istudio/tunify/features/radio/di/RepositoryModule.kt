@@ -1,4 +1,4 @@
-package com.istudio.tunify.features.radio.data.di
+package com.istudio.tunify.features.radio.di
 
 import com.istudio.tunify.features.radio.data.repository.RadioRepository
 import com.istudio.tunify.features.radio.data.repository.RadioRepositoryImpl
