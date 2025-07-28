@@ -54,7 +54,7 @@ fun PlayerScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Box(
-                modifier = Modifier.height(64.dp),
+                modifier = Modifier.height(20.dp),
                 contentAlignment = Alignment.BottomCenter
             ) {
                 if(data.bitrate!=0){
@@ -68,8 +68,8 @@ fun PlayerScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Box(
-                modifier = Modifier.height(64.dp),
-                contentAlignment = Alignment.BottomCenter
+                modifier = Modifier.height(50.dp),
+                contentAlignment = Alignment.Center
             ) {
                 if (isBuffering) {
                     CircularProgressIndicator(
@@ -92,7 +92,7 @@ fun PlayerScreen(
             )
 
             Box(
-                modifier = Modifier.height(64.dp),
+                modifier = Modifier.height(50.dp),
                 contentAlignment = Alignment.BottomCenter
             ) {
                 if (isPlaying) {
