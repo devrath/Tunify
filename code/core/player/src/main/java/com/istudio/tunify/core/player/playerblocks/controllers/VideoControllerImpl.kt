@@ -13,9 +13,7 @@ import javax.inject.Inject
 
 class VideoControllerImpl @Inject constructor(
     @ApplicationContext private val context: Context
-): VideoMediaController, VideoPlaybackController {
-
-    private var mediaController: MediaController? = null
+): VideoMediaController {
 
     override suspend fun initialize(): MediaController {
         val sessionToken = SessionToken(context, ComponentName(context, PlayerMediaSessionService::class.java))
@@ -23,17 +21,5 @@ class VideoControllerImpl @Inject constructor(
         return MediaController.Builder(context, sessionToken).buildAsync().await()
     }
 
-    override fun getController(): MediaController? = mediaController
-
-    override fun play() { mediaController?.play() }
-
-    override fun pause() { mediaController?.pause() }
-
-    override fun seekTo(positionMs: Long) { mediaController?.seekTo(positionMs) }
-
-    override fun release() {
-        mediaController?.release()
-        mediaController = null
-    }
 }
 
