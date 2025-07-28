@@ -50,6 +50,7 @@ dependencies {
     // Other Dependencies
     implementation(libs.bundles.adaptivenavigation)
     implementation(libs.bundles.lifecycle)
+    implementation(libs.androidx.appcompat)
 
     // Hilt
     implementation(libs.dagger.hilt)
@@ -65,6 +66,9 @@ dependencies {
     // Media3
     implementation(projects.core.player)
     implementation(libs.bundles.androidx.media3)
+
+    // Media Casting
+    implementation(libs.bundles.media.casting)
 
     // Testing
     testImplementation(libs.junit)

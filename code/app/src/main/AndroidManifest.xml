@@ -20,6 +20,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Tunify.Splash"
         tools:targetApi="31">
+        <!-- CASTING -->
+        <meta-data
+            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="com.istudio.tunify.utils.CastOptionsProvider" />
+        <!-- CASTING -->
         <activity
             android:name=".presentation.MainActivity"
             android:exported="true"

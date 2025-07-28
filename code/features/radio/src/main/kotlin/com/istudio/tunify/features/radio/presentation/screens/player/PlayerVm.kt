@@ -5,11 +5,14 @@ import androidx.annotation.OptIn
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.media3.cast.CastPlayer
+import androidx.media3.cast.SessionAvailabilityListener
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
+import com.google.android.gms.cast.framework.CastContext
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlaybackErrorHandler
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
@@ -27,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@UnstableApi
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
     private val sessionController: VideoMediaController,
@@ -38,6 +42,23 @@ class PlayerViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(PlayerUiState())
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
+
+    private val castPlayer: CastPlayer by lazy {
+        CastPlayer(CastContext.getSharedInstance(context)).apply {
+            setSessionAvailabilityListener(object : SessionAvailabilityListener {
+                override fun onCastSessionAvailable() {
+                    _uiState.value.radioStation?.let {
+                        // castRadioStation(it)
+                    }
+                }
+
+                override fun onCastSessionUnavailable() {
+                    //_uiState.update { it.copy(isCasting = false) }
+                }
+            })
+        }
+    }
+
 
     init {
         errorHandler.apply {

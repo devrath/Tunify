@@ -20,15 +20,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.util.UnstableApi
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.AudioVisualizer
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.CastButton
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.LiveAntennaIndicator
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerControls
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerCoverArt
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.VolumeSlider
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.randomGradientBackground
 
+@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 fun PlayerScreen(
     modifier: Modifier = Modifier,
@@ -59,6 +63,12 @@ fun PlayerScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             LiveAntennaIndicator(isLive = isLiveStream, isBuffering = isBuffering)
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            CastButton(
+                modifier = Modifier.size(32.dp)
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 

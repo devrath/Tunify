@@ -81,6 +81,11 @@ ktorServerCallLogging = "2.3.7"
 # Media3
 media3Exoplayer = "1.7.1"
 
+# Media Casting
+mediarouter = "1.6.0"
+cast-framework = "21.4.0"
+media3Cast = "1.7.1"
+
 # Project info
 projectApplicationId = "com.istudio.tunify"
 projectVersionName = "1.0"
@@ -189,6 +194,11 @@ androidx-media3-ui = { module = "androidx.media3:media3-ui", version.ref = "medi
 androidx-media3-compose = { module = "androidx.media3:media3-ui-compose", version.ref = "media3Exoplayer" }
 androidx-media3-exoplayer-hls = { module = "androidx.media3:media3-exoplayer-hls", version.ref = "media3Exoplayer" }
 
+# Media Casting
+androidx-mediarouter = { group = "androidx.mediarouter", name = "mediarouter", version.ref = "mediarouter" }
+google-cast-framework = { group = "com.google.android.gms", name = "play-services-cast-framework", version.ref = "cast-framework" }
+androidx-media3-cast = { group = "androidx.media3", name = "media3-cast", version.ref = "media3Cast" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
@@ -216,7 +226,8 @@ compose = [
     "androidx-ui-tooling-preview",
     "androidx-material3",
     "androidx-material-icons-extended",
-    "androidx-material3-window-size"
+    "androidx-material3-window-size",
+    "material"
 ]
 
 lifecycle = [
@@ -294,4 +305,11 @@ androidx-media3 = [
     "androidx-media3-ui",
     "androidx-media3-compose",
     "androidx-media3-exoplayer-hls"
+]
+
+# Media Casting
+media-casting = [
+    "androidx-mediarouter",
+    "google-cast-framework",
+    "androidx-media3-cast"
 ]

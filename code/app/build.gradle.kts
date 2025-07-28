@@ -50,10 +50,15 @@ dependencies {
     implementation(projects.core.location)
     implementation(projects.core.common)
 
+    implementation(libs.androidx.appcompat)
+
     api(libs.core)
 
     // Core dependencies
     implementation(libs.bundles.activitycore)
+
+    // Media Casting
+    implementation(libs.bundles.media.casting)
 
     // Hilt
     implementation(libs.dagger.hilt)
