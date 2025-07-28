@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import com.istudio.tunify.core.model.RadioStation
@@ -37,7 +38,6 @@ import com.istudio.tunify.features.radio.presentation.screens.player.composables
 fun PlayerScreen(
     modifier: Modifier = Modifier,
     data: RadioStation,
-    viewModel: PlayerViewModel,
     isPlaying: Boolean = true,
     isBuffering: Boolean = false,
     isLiveStream: Boolean = false,
@@ -92,5 +92,39 @@ fun PlayerScreen(
 
             PlayerControls(onPlayPauseToggle, isPlaying, isBuffering)
         }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF101010)
+@Composable
+fun PlayerScreenPreview() {
+    val mockStation = RadioStation(
+        id = "1",
+        name = "WION Live",
+        streamUrl = "https://example.com/stream",
+        homepage = "https://example.com",
+        favicon = "https://example.com/favicon.ico",
+        country = "India",
+        countryCode = "IN",
+        state = "Delhi",
+        language = "English",
+        tags = "news",
+        codec = "MP3",
+        bitrate = 128,
+        votes = 500,
+        latitude = 28.61,
+        longitude = 77.20
+    )
+
+    MaterialTheme {
+        PlayerScreen(
+            data = mockStation,
+            isPlaying = true,
+            isBuffering = false,
+            isLiveStream = true,
+            volume = 0.7f,
+            onVolumeChange = {},
+            onPlayPauseToggle = {}
+        )
     }
 }

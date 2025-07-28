@@ -1,5 +1,6 @@
 package com.istudio.tunify.features.radio.presentation.navigation
 
+import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateListOf
@@ -7,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.media3.common.util.UnstableApi
 import androidx.navigation3.runtime.entry
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSavedStateNavEntryDecorator
@@ -45,6 +47,7 @@ fun NavigationRoot(
     )
 }
 
+@OptIn(UnstableApi::class)
 @Composable
 private fun RadioPlayerEntry(
     key: Screen.RadioPlayer,
@@ -69,7 +72,6 @@ private fun RadioPlayerEntry(
 
     PlayerScreen(
         data = data,
-        viewModel = viewModel,
         isPlaying = uiState.value.isPlaying,
         isBuffering = isBuffering,
         isLiveStream = isLive,

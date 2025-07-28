@@ -12,6 +12,7 @@ class TunifyApp : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        // Casting Functionality
         CastContext.getSharedInstance(this)
     }
 
