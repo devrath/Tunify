@@ -76,10 +76,9 @@ class PlayerViewModel @Inject constructor(
 
     // Register state listener on the MediaController to reflect player state in UI
     private suspend fun initializeDeviceController() {
-        devicePlayerManager.initializeController { controller, isPlaying, isLive ->
+        devicePlayerManager.initializeController { isPlaying, isLive ->
             _uiState.update {
                 it.copy(
-                    controller = controller,
                     isPlaying = isPlaying,
                     isLiveStream = isLive
                 )
@@ -207,7 +206,6 @@ class PlayerViewModel @Inject constructor(
 
 data class PlayerUiState(
     var radioStation: RadioStation? = null,
-    val controller: MediaController? = null,
     val playerState: PlayerState = PlayerState.PlayerIdle,
     val isServiceRunning: Boolean = false,
     val captionsEnabled: Boolean = false,

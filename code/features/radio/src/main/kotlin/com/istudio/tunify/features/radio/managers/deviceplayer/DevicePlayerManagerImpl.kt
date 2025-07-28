@@ -18,7 +18,7 @@ class DevicePlayerManagerImpl @Inject constructor(
     private var mediaController: MediaController? = null
 
     override suspend fun initializeController(
-        onStateChanged: (MediaController, Boolean, Boolean) -> Unit
+        onStateChanged: (Boolean, Boolean) -> Unit
     ): MediaController {
         return withContext(Dispatchers.Main) {
             // Called the session controller to initialise the session and return the media controller
@@ -65,11 +65,11 @@ class DevicePlayerManagerImpl @Inject constructor(
 
     private fun playerStateListener(
         controller: MediaController,
-        onStateChanged: (MediaController, Boolean, Boolean) -> Unit
+        onStateChanged: (Boolean, Boolean) -> Unit
     ) = PlayerStateListener(controller) { _ ->
         // Check if the current media item is live and dynamic
         val isLive = controller.isCurrentMediaItemLive && controller.isCurrentMediaItemDynamic
         // Notify the caller of the current state
-        onStateChanged(controller, controller.isPlaying, isLive)
+        onStateChanged(controller.isPlaying, isLive)
     }
 }
