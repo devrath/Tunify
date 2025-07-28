@@ -39,6 +39,7 @@ dependencies {
     // Project
     implementation(projects.core.domain)
     implementation(projects.core.preferences)
+    implementation(projects.core.common)
 
     // Ktor
     implementation(libs.bundles.ktorlibraries)

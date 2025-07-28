@@ -1,5 +1,6 @@
 package com.istudio.tunify.core.network.services
 
+import com.istudio.tunify.core.common.MimeTypeUtils
 import com.istudio.tunify.core.network.models.CountryDto
 import com.istudio.tunify.core.network.models.RadioStationDto
 import com.istudio.tunify.core.network.providers.route.RouteProvider
@@ -31,6 +32,7 @@ class RadioServiceImpl @Inject constructor(
         const val PARAM_REVERSE = "reverse"
         const val PARAM_HAS_GEO_INFO = "has_geo_info"
         const val PARAM_HLS = "hls"
+        val SUPPORTED_FORMATS = MimeTypeUtils.SUPPORTED_FORMATS
     }
 
     override suspend fun getCountries(): List<CountryDto> {
@@ -61,7 +63,13 @@ class RadioServiceImpl @Inject constructor(
             parameter(PARAM_HAS_GEO_INFO, true)
             parameter(PARAM_HLS, 1)
         }.body<List<RadioStationDto>>()
-            .filter { it.url.endsWith(".m3u8", ignoreCase = true) && it.latitude != null && it.longitude != null }
+            .filter { radioStation ->
+                val hasSupportedFormat = SUPPORTED_FORMATS.any { format ->
+                    radioStation.url.endsWith(format, ignoreCase = true)
+                }
+                // Return true if the format is supported AND geo info is present
+                hasSupportedFormat && radioStation.latitude != null && radioStation.longitude != null
+            }
 
         // Assuming you already have user's current location:
         val currentLat = userPreferences.latitude.first()
