@@ -23,151 +23,161 @@ import javax.inject.Inject
 @UnstableApi
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
-    private val devicePlayerManager: DevicePlayerManager,
-    private val castPlayerManager: CastPlayerManager,
-    private val errorHandler: PlaybackErrorHandler,
-    private val networkMonitor: NetworkMonitor,
-    @ApplicationContext private val context: Context
+    private val devicePlayerManager: DevicePlayerManager,   // Handles local ExoPlayer audio playback
+    private val castPlayerManager: CastPlayerManager,       // Handles Google Cast playback
+    private val errorHandler: PlaybackErrorHandler,         // Provides error handling hooks (e.g., no connectivity)
+    private val networkMonitor: NetworkMonitor,             // Checks online status before playing
+    @ApplicationContext private val context: Context        // Required for Media3 or CastPlayer initialization
 ) : ViewModel() {
 
+    // Holds the entire player screen UI state
     private val _uiState = MutableStateFlow(PlayerUiState())
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
 
-    init {
-        errorHandler.apply {
-            onMaxRetryReached = {
-                // fallbackToNextSource()
-            }
-            noConnectivity = {
-                noConnectivityEnvironment()
-            }
-        }
+    /*---------------------------------------------------------------------------------------------
+     * Lifecycle
+     *--------------------------------------------------------------------------------------------*/
 
-        initializeCastManager()
-        initializePlayer()
+    init {
+        setupErrorHandlers()       // Configure error response callbacks
+        initializeCastCallbacks()  // Set Cast session lifecycle listeners
+        initializePlayer()         // Initialise the player controller and start playback
     }
 
     override fun onCleared() {
-        stopDevicePlayer()
-        castPlayerManager.release()
+        stopDevicePlayer()         // Ensure ExoPlayer is stopped and released
+        castPlayerManager.release()// Clean up Cast resources
         super.onCleared()
     }
 
-    // region UI Events
+    /*---------------------------------------------------------------------------------------------
+     * Initialization
+     *--------------------------------------------------------------------------------------------*/
 
-    fun setRadioStation(radioStation: RadioStation) {
-        _uiState.update { state -> state.copy(radioStation = radioStation) }
-        castPlayerManager.setRadioStation(radioStation)
-    }
-
-    fun onPlayPauseToggle() {
-        if (_uiState.value.isCasting) {
-            toggleCastPlayback()
-        } else {
-            toggleDevicePlayback()
+    // Hook custom logic to handle playback errors
+    private fun setupErrorHandlers() {
+        errorHandler.apply {
+            onMaxRetryReached = { /* fallbackToNextSource() */ }
+            noConnectivity = { noConnectivityEnvironment() }
         }
     }
 
-    fun onVolumeChange(volume: Float) {
-        if (_uiState.value.isCasting) {
-            castPlayerManager.setVolume(volume)
-        } else {
-            devicePlayerManager.setVolume(volume)
-        }
-        _uiState.update { it.copy(volume = volume) }
-    }
-
-    // endregion
-
-    // region Cast Player
-
-    private fun initializeCastManager() {
-        castPlayerManager.apply {
-            onCastAvailable = { station ->
-                _uiState.update { it.copy(isCasting = true) }
-                playInCastingRadioStation(station)
-            }
-            onCastUnavailable = {
-                _uiState.update { it.copy(isCasting = false) }
-            }
-        }
-    }
-
-    private fun toggleCastPlayback() {
-        if (castPlayerManager.isPlaying) {
-            castPlayerManager.pause()
-            _uiState.update { s -> s.copy(isPlaying = false) }
-        } else {
-            castPlayerManager.resume()
-            _uiState.update { s -> s.copy(isPlaying = true) }
-        }
-    }
-
-    private fun playInCastingRadioStation(radioStation: RadioStation) {
-        _uiState.update { it.copy(isCasting = true, isPlaying = true) }
-        castPlayerManager.play(radioStation)
-    }
-
-    // endregion
-
-    // region Device Player
-
+    // Initialize the local (device) player and auto-start playback
     private fun initializePlayer() {
         viewModelScope.launch {
             try {
                 initializeDeviceController()
                 startNewMedia()
-                startDevicePlayback()
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
     }
 
+    // Register state listener on the MediaController to reflect player state in UI
     private suspend fun initializeDeviceController() {
-        val controller = devicePlayerManager.initializeController { ctrl, isPlaying, isLive ->
+        devicePlayerManager.initializeController { controller, isPlaying, isLive ->
             _uiState.update {
                 it.copy(
-                    controller = ctrl,
+                    controller = controller,
                     isPlaying = isPlaying,
                     isLiveStream = isLive
                 )
             }
         }
-        _uiState.update { it.copy(controller = controller) }
     }
 
+    // Sets up Cast session events for availability and unavailability
+    private fun initializeCastCallbacks() {
+        castPlayerManager.onCastAvailable = { station ->
+            _uiState.update { it.copy(isCasting = true) }
+            playInCastingRadioStation(station)
+        }
+        castPlayerManager.onCastUnavailable = {
+            _uiState.update { it.copy(isCasting = false) }
+        }
+    }
+
+    /*---------------------------------------------------------------------------------------------
+     * UI Event Handlers
+     *--------------------------------------------------------------------------------------------*/
+
+    // Called when user selects a new station to play
+    fun setRadioStation(radioStation: RadioStation) {
+        _uiState.update { it.copy(radioStation = radioStation) }
+        castPlayerManager.setRadioStation(radioStation)
+    }
+
+    // Called when user toggles the play/pause button
+    fun onPlayPauseToggle() {
+        when (_uiState.value.isCasting) {
+            true -> toggleCastPlayback()
+            false -> toggleDevicePlayback()
+        }
+    }
+
+    // Called when user adjusts volume slider
+    fun onVolumeChange(volume: Float) {
+        when (_uiState.value.isCasting) {
+            true -> castPlayerManager.setVolume(volume)
+            false -> devicePlayerManager.setVolume(volume)
+        }
+        _uiState.update { it.copy(volume = volume) }
+    }
+
+    /*---------------------------------------------------------------------------------------------
+     * Cast Player Logic
+     *--------------------------------------------------------------------------------------------*/
+
+    // Toggles Cast playback state (play/pause)
+    private fun toggleCastPlayback() {
+        val isPlaying = castPlayerManager.isPlaying
+        if (isPlaying) castPlayerManager.pause() else castPlayerManager.resume()
+        _uiState.update { it.copy(isPlaying = !isPlaying) }
+    }
+
+    // Starts playback on Cast device
+    private fun playInCastingRadioStation(station: RadioStation) {
+        _uiState.update { it.copy(isCasting = true, isPlaying = true) }
+        castPlayerManager.play(station)
+    }
+
+    /*---------------------------------------------------------------------------------------------
+     * Device Player Logic (ExoPlayer)
+     *--------------------------------------------------------------------------------------------*/
+
+    // Toggle play/pause for local ExoPlayer
     private fun toggleDevicePlayback() {
+        val station = _uiState.value.radioStation ?: return
+        val url = station.streamUrl
+        val isLive = _uiState.value.isLiveStream
+
         if (devicePlayerManager.isPlaying()) {
             devicePlayerManager.pause()
-            _uiState.update { s -> s.copy(isPlaying = false) }
-        } else {
-            _uiState.value.radioStation?.let {
-                devicePlayerManager.play(it.streamUrl, _uiState.value.isLiveStream)
-                _uiState.update { s -> s.copy(isPlaying = true) }
-            }
+            _uiState.update { it.copy(isPlaying = false) }
+            return
         }
+
+        devicePlayerManager.play(url, isLive)
+        _uiState.update { it.copy(isPlaying = true) }
     }
 
-    private fun startDevicePlayback() {
-        _uiState.value.radioStation?.let {
-            devicePlayerManager.play(it.streamUrl, _uiState.value.isLiveStream)
-        }
+    // Direct playback call for local player
+    private fun playInDeviceRadioStation(radioStation: RadioStation) {
+        devicePlayerManager.play(radioStation.streamUrl, _uiState.value.isLiveStream)
     }
 
+    // Releases local player when ViewModel is cleared
     private fun stopDevicePlayer() {
         devicePlayerManager.pause()
         devicePlayerManager.stop()
     }
 
-    private fun playInDeviceRadioStation(radioStation: RadioStation) {
-        devicePlayerManager.play(radioStation.streamUrl, _uiState.value.isLiveStream)
-    }
+    /*---------------------------------------------------------------------------------------------
+     * Playback Routing
+     *--------------------------------------------------------------------------------------------*/
 
-    // endregion
-
-    // region Playback Delegation
-
+    // Starts playback based on current connectivity and casting state
     private fun startNewMedia() = viewModelScope.launch {
         try {
             if (!networkMonitor.isConnected()) {
@@ -175,25 +185,24 @@ class PlayerViewModel @Inject constructor(
                 return@launch
             }
 
-            _uiState.value.radioStation?.let { radioStation ->
-                if (castPlayerManager.isAvailable) {
-                    playInCastingRadioStation(radioStation)
-                } else {
-                    playInDeviceRadioStation(radioStation)
-                }
+            val station = _uiState.value.radioStation ?: return@launch
+
+            when {
+                castPlayerManager.isAvailable -> playInCastingRadioStation(station)
+                else -> playInDeviceRadioStation(station)
             }
         } catch (ex: Exception) {
             ex.printStackTrace()
         }
     }
 
+    // Called when there's no internet connection
     private fun noConnectivityEnvironment() {
         _uiState.update {
             it.copy(playerState = PlayerState.NoConnectivity)
         }
     }
 
-    // endregion
 }
 
 data class PlayerUiState(

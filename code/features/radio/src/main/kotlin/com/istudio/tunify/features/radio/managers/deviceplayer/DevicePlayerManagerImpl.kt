@@ -21,14 +21,13 @@ class DevicePlayerManagerImpl @Inject constructor(
         onStateChanged: (MediaController, Boolean, Boolean) -> Unit
     ): MediaController {
         return withContext(Dispatchers.Main) {
+            // Called the session controller to initialise the session and return the media controller
             val controller = sessionController.initialize()
-            controller.addListener(
-                PlayerStateListener(controller) { _ ->
-                    val isLive = controller.isCurrentMediaItemLive && controller.isCurrentMediaItemDynamic
-                    onStateChanged(controller, controller.isPlaying, isLive)
-                }
-            )
+            // Set a listener and pass the controller to the variable along with the onStateChanged callback
+            controller.addListener(playerStateListener(controller, onStateChanged))
+            // Save the controller reference locally to manipulate it
             mediaController = controller
+            // Return the controller reference to the caller
             controller
         }
     }
@@ -62,5 +61,15 @@ class DevicePlayerManagerImpl @Inject constructor(
 
     override fun isPlaying(): Boolean {
         return mediaController?.isPlaying == true
+    }
+
+    private fun playerStateListener(
+        controller: MediaController,
+        onStateChanged: (MediaController, Boolean, Boolean) -> Unit
+    ) = PlayerStateListener(controller) { _ ->
+        // Check if the current media item is live and dynamic
+        val isLive = controller.isCurrentMediaItemLive && controller.isCurrentMediaItemDynamic
+        // Notify the caller of the current state
+        onStateChanged(controller, controller.isPlaying, isLive)
     }
 }
