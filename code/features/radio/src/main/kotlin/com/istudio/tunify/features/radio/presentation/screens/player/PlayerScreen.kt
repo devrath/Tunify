@@ -69,15 +69,7 @@ fun PlayerScreen(
                 color = Color.White
             )
 
-            Box(
-                modifier = Modifier.height(50.dp),
-                contentAlignment = Alignment.BottomCenter
-            ) {
-                if (isPlaying) {
-                    // The visualizer will only be composed and drawn when playing
-                    AudioVisualizer()
-                }
-            }
+            AudioVisualizer(isPlaying = isPlaying)
 
             Spacer(modifier = Modifier.height(24.dp))
 

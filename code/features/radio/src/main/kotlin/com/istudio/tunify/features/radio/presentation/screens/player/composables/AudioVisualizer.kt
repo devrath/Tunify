@@ -42,94 +42,102 @@ fun AudioVisualizer(
     barCount: Int = 10,
     barWidth: Dp = 8.dp,
     barMaxHeight: Dp = 40.dp,
-    barCornerRadius: Dp = 4.dp
+    barCornerRadius: Dp = 4.dp,
+    isPlaying: Boolean = false
 ) {
-    val animatedHeights = remember { mutableStateListOf<Animatable<Float, *>>() }
-    val density = LocalDensity.current
+    Box(
+        modifier = Modifier.height(50.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        if (isPlaying) {
+            val animatedHeights = remember { mutableStateListOf<Animatable<Float, *>>() }
+            val density = LocalDensity.current
 
-    // Initialize Animatable holders for each bar once.
-    LaunchedEffect(Unit) {
-        repeat(barCount) {
-            animatedHeights.add(Animatable(0f))
-        }
-    }
-
-    // This LaunchedEffect will endlessly animate the bars to random heights.
-    LaunchedEffect(animatedHeights) {
-        if (animatedHeights.isEmpty()) return@LaunchedEffect
-        while (true) {
-            animatedHeights.forEachIndexed { index, animatable ->
-                launch {
-                    // Stagger the animation start for a more organic, wave-like feel.
-                    delay(index * 50L)
-                    animatable.animateTo(
-                        targetValue = Random.nextFloat(), // Animate to a random fraction of max height.
-                        animationSpec = spring(dampingRatio = 0.4f, stiffness = 200f)
-                    )
+            // Initialize Animatable holders for each bar once.
+            LaunchedEffect(Unit) {
+                repeat(barCount) {
+                    animatedHeights.add(Animatable(0f))
                 }
             }
-            // Wait before starting the next wave of animations.
-            delay(800)
-        }
-    }
 
-    Row(
-        modifier = modifier.height(barMaxHeight),
-        horizontalArrangement = Arrangement.spacedBy(barWidth / 2)
-    ) {
-        if (animatedHeights.isNotEmpty()) {
-            animatedHeights.forEach { animatable ->
-                val heightFraction = animatable.value
-                val barHeight = barMaxHeight * heightFraction
-
-                // Convert Dp to Px for Canvas drawing
-                val barWidthPx = with(density) { barWidth.toPx() }
-                val barHeightPx = with(density) { barHeight.toPx() }
-                val cornerRadiusPx = with(density) { barCornerRadius.toPx() }
-
-                Canvas(
-                    modifier = Modifier
-                        .width(barWidth)
-                        .fillMaxHeight()
-                ) {
-                    // Draw the glow and the bar in one step
-                    drawContext.canvas.nativeCanvas.apply {
-                        val nativePaint = android.graphics.Paint().apply {
-                            isAntiAlias = true
-                            // Set the glow color and shadow layer
-                            setShadowLayer(
-                                cornerRadiusPx * 2,
-                                0f,
-                                0f,
-                                vibrantMagenta.copy(alpha = 0.4f).toArgb()
+            // This LaunchedEffect will endlessly animate the bars to random heights.
+            LaunchedEffect(animatedHeights) {
+                if (animatedHeights.isEmpty()) return@LaunchedEffect
+                while (true) {
+                    animatedHeights.forEachIndexed { index, animatable ->
+                        launch {
+                            // Stagger the animation start for a more organic, wave-like feel.
+                            delay(index * 50L)
+                            animatable.animateTo(
+                                targetValue = Random.nextFloat(), // Animate to a random fraction of max height.
+                                animationSpec = spring(dampingRatio = 0.4f, stiffness = 200f)
                             )
                         }
+                    }
+                    // Wait before starting the next wave of animations.
+                    delay(800)
+                }
+            }
 
-                        val brush = Brush.verticalGradient(
-                            colors = listOf(vibrantMagenta, calmBlue),
-                            startY = size.height - barHeightPx,
-                            endY = size.height
-                        )
+            Row(
+                modifier = modifier.height(barMaxHeight),
+                horizontalArrangement = Arrangement.spacedBy(barWidth / 2)
+            ) {
+                if (animatedHeights.isNotEmpty()) {
+                    animatedHeights.forEach { animatable ->
+                        val heightFraction = animatable.value
+                        val barHeight = barMaxHeight * heightFraction
 
-                        // First, draw the main bar shape using the brush
-                        drawRoundRect(
-                            brush = brush,
-                            topLeft = Offset(x = 0f, y = size.height - barHeightPx),
-                            size = Size(width = barWidthPx, height = barHeightPx),
-                            cornerRadius = CornerRadius(cornerRadiusPx)
-                        )
+                        // Convert Dp to Px for Canvas drawing
+                        val barWidthPx = with(density) { barWidth.toPx() }
+                        val barHeightPx = with(density) { barHeight.toPx() }
+                        val cornerRadiusPx = with(density) { barCornerRadius.toPx() }
 
-                        // Then, draw the same shape again using the native paint to create the glow
-                        if (barHeightPx > 0) {
-                            drawRoundRect(
-                                0f,                         // left
-                                size.height-barHeightPx,  // top
-                                barWidthPx,                 // right
-                                size.height,                // bottom
-                                cornerRadiusPx,             // rx
-                                cornerRadiusPx,             // ry
-                                nativePaint
-                            )
+                        Canvas(
+                            modifier = Modifier
+                                .width(barWidth)
+                                .fillMaxHeight()
+                        ) {
+                            // Draw the glow and the bar in one step
+                            drawContext.canvas.nativeCanvas.apply {
+                                val nativePaint = android.graphics.Paint().apply {
+                                    isAntiAlias = true
+                                    // Set the glow color and shadow layer
+                                    setShadowLayer(
+                                        cornerRadiusPx * 2,
+                                        0f,
+                                        0f,
+                                        vibrantMagenta.copy(alpha = 0.4f).toArgb()
+                                    )
+                                }
+
+                                val brush = Brush.verticalGradient(
+                                    colors = listOf(vibrantMagenta, calmBlue),
+                                    startY = size.height - barHeightPx,
+                                    endY = size.height
+                                )
+
+                                // First, draw the main bar shape using the brush
+                                drawRoundRect(
+                                    brush = brush,
+                                    topLeft = Offset(x = 0f, y = size.height - barHeightPx),
+                                    size = Size(width = barWidthPx, height = barHeightPx),
+                                    cornerRadius = CornerRadius(cornerRadiusPx)
+                                )
+
+                                // Then, draw the same shape again using the native paint to create the glow
+                                if (barHeightPx > 0) {
+                                    drawRoundRect(
+                                        0f,                         // left
+                                        size.height-barHeightPx,  // top
+                                        barWidthPx,                 // right
+                                        size.height,                // bottom
+                                        cornerRadiusPx,             // rx
+                                        cornerRadiusPx,             // ry
+                                        nativePaint
+                                    )
+                                }
+                            }
                         }
                     }
                 }
