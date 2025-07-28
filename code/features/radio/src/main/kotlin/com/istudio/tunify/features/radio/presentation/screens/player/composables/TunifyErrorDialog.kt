@@ -26,6 +26,7 @@ fun TunifyErrorDialog(
     isPlayerError: Boolean,
     errorMessage: String?,
     nextActionMessage: String?,
+    onDismiss: () -> Unit
 ) {
     var showErrorDialog by remember(errorMessage) {
         mutableStateOf(isPlayerError && errorMessage != null)
@@ -35,11 +36,13 @@ fun TunifyErrorDialog(
         AlertDialog(
             onDismissRequest = {
                 showErrorDialog = false
+                onDismiss() // Notify parent
             },
             confirmButton = {
                 TextButton(
                     onClick = {
                         showErrorDialog = false
+                        onDismiss() // Notify parent
                     }
                 ) {
                     Text("OK", color = MaterialTheme.colorScheme.error)

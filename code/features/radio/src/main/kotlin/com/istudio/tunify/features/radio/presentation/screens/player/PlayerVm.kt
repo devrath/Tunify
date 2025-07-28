@@ -127,7 +127,7 @@ class PlayerViewModel @Inject constructor(
                 val mimeType = when {
                     videoUrl.endsWith(".m3u8", ignoreCase = true) -> MimeTypes.APPLICATION_M3U8
                     videoUrl.endsWith(".mp4", ignoreCase = true) -> MimeTypes.VIDEO_MP4
-                    else -> MimeTypes.VIDEO_UNKNOWN
+                    else -> MimeTypes.AUDIO_MPEG
                 }
 
                 val mediaItem = MediaItem.Builder()
