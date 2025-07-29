@@ -77,7 +77,10 @@ private fun RadioPlayerEntry(
         isLiveStream = isLive,
         volume = uiState.value.volume,
         onVolumeChange = viewModel::onVolumeChange,
-        onPlayPauseToggle = viewModel::onPlayPauseToggle
+        onPlayPauseToggle = viewModel::onPlayPauseToggle,
+        onClickCarPlay = {
+
+        }
     )
 }
 

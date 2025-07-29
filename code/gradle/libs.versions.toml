@@ -80,6 +80,7 @@ ktorServerCallLogging = "2.3.7"
 
 # Media3
 media3Exoplayer = "1.7.1"
+androidxMedia = "1.6.0"
 
 # Media Casting
 mediarouter = "1.6.0"
@@ -193,6 +194,7 @@ androidx-media3-session = { module = "androidx.media3:media3-session", version.r
 androidx-media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3Exoplayer" }
 androidx-media3-compose = { module = "androidx.media3:media3-ui-compose", version.ref = "media3Exoplayer" }
 androidx-media3-exoplayer-hls = { module = "androidx.media3:media3-exoplayer-hls", version.ref = "media3Exoplayer" }
+androidx-media = { module = "androidx.media:media", version.ref = "androidxMedia" }
 
 # Media Casting
 androidx-mediarouter = { group = "androidx.mediarouter", name = "mediarouter", version.ref = "mediarouter" }
@@ -304,7 +306,8 @@ androidx-media3 = [
     "androidx-media3-session",
     "androidx-media3-ui",
     "androidx-media3-compose",
-    "androidx-media3-exoplayer-hls"
+    "androidx-media3-exoplayer-hls",
+    "androidx-media"
 ]
 
 # Media Casting
