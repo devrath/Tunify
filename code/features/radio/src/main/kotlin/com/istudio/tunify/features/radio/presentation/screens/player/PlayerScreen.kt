@@ -104,6 +104,7 @@ fun PlayerScreenPreview() {
         streamUrl = "https://example.com/stream",
         homepage = "https://example.com",
         favicon = "https://example.com/favicon.ico",
+        countryFlag = "https://example.com/favicon.ico",
         country = "India",
         countryCode = "IN",
         state = "Delhi",

@@ -50,6 +50,8 @@ fun RadioListScreen(
                     RadioStationGridCard(
                         stationName = station.name,
                         stationIconUrl = station.favicon,
+                        countryName = station.country,
+                        countryFlag = station.countryFlag,
                         onClick = { onStationClick(station) }
                     )
                 }

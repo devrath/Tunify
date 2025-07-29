@@ -27,6 +27,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
@@ -34,6 +35,8 @@ import coil.compose.AsyncImage
 fun RadioStationGridCard(
     stationName: String,
     stationIconUrl: String?,
+    countryFlag: String?,
+    countryName: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -93,7 +96,7 @@ fun RadioStationGridCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Apply the same logic for the foreground icon
-                if (stationIconUrl.isNullOrBlank()) {
+                if (countryFlag.isNullOrBlank()) {
                     Image(
                         painter = painterResource(id = com.istudio.tunify.core.presentation.designsystem.R.mipmap.ic_launcher),
                         contentDescription = "$stationName icon",
@@ -104,8 +107,8 @@ fun RadioStationGridCard(
                     )
                 } else {
                     AsyncImage(
-                        model = stationIconUrl,
-                        contentDescription = "$stationName icon",
+                        model = countryFlag,
+                        contentDescription = "$countryName icon",
                         placeholder = painterResource(com.istudio.tunify.core.presentation.designsystem.R.mipmap.ic_launcher),
                         error = painterResource(com.istudio.tunify.core.presentation.designsystem.R.mipmap.ic_launcher),
                         contentScale = ContentScale.FillBounds,
@@ -127,5 +130,22 @@ fun RadioStationGridCard(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun RadioStationGridCardPreview() {
+    MaterialTheme {
+        RadioStationGridCard(
+            stationName = "BBC World Service",
+            stationIconUrl = null, // or provide a sample image URL
+            countryFlag = null, // or provide a sample image URL
+            countryName = "USA", // or provide a sample image URL
+            onClick = {},
+            modifier = Modifier
+                .padding(8.dp)
+                .size(180.dp)
+        )
     }
 }

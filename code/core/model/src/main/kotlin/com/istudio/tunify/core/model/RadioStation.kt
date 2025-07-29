@@ -11,6 +11,7 @@ data class RadioStation(
     val favicon: String,
     val country: String,
     val countryCode: String,
+    val countryFlag: String,
     val state: String,
     val language: String,
     val tags: String,
