@@ -23,8 +23,11 @@ fun LiveAntennaIndicator(
     isBuffering: Boolean,
     modifier: Modifier = Modifier
 ) {
-    Box(modifier = modifier.height(50.dp)) {
-        if(!isBuffering){
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        if (!isBuffering) {
             if (isLive) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

@@ -6,13 +6,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,12 +29,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
+import coil.compose.AsyncImage
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.AudioVisualizer
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.CastButton
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.LiveAntennaIndicator
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerControls
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerCoverArt
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.RadioLocation
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.VolumeSlider
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.randomGradientBackground
 
@@ -62,13 +69,22 @@ fun PlayerScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            LiveAntennaIndicator(isLive = isLiveStream, isBuffering = isBuffering)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                LiveAntennaIndicator(
+                    modifier = Modifier.size(32.dp),
+                    isLive = isLiveStream,
+                    isBuffering = isBuffering
+                )
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.width(16.dp))
 
-            CastButton(
-                modifier = Modifier.size(32.dp)
-            )
+                CastButton(
+                    modifier = Modifier.size(32.dp)
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -81,6 +97,8 @@ fun PlayerScreen(
                 style = MaterialTheme.typography.labelLarge,
                 color = Color.White
             )
+
+            RadioLocation(data)
 
             AudioVisualizer(isPlaying = isPlaying)
 
