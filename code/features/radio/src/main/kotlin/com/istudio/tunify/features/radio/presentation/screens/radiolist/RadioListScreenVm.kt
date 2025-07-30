@@ -26,6 +26,7 @@ class RadioListScreenVm @Inject constructor(
 
     fun initialize() {
         viewModelScope.launch {
+            _uiState.value = UiState.Loading
             when (val result = fetchAllStationsUseCase()) {
                 is Result.Success -> {
                     _uiState.value = UiState.Success(result.data)
