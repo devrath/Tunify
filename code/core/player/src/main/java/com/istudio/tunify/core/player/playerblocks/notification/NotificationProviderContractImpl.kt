@@ -47,23 +47,7 @@ class NotificationProviderContractImpl @Inject constructor(
             .build()
     }
 
-    @OptIn(UnstableApi::class)
     override fun provideCustomCommandLayout(): List<CommandButton> {
-        val rewindCommand = SessionCommand(PlayerMediaSessionCallback.CUSTOM_REWIND, Bundle())
-        val forwardCommand = SessionCommand(PlayerMediaSessionCallback.CUSTOM_FORWARD, Bundle())
-
-        return listOf(
-            CommandButton.Builder(CommandButton.ICON_UNDEFINED)
-                //.setCustomIconResId(R.drawable.replay_10)
-                .setDisplayName("Rewind")
-                .setSessionCommand(rewindCommand)
-                .build(),
-
-            CommandButton.Builder(CommandButton.ICON_UNDEFINED)
-                //.setCustomIconResId(R.drawable.forward_10)
-                .setDisplayName("Forward")
-                .setSessionCommand(forwardCommand)
-                .build()
-        )
+        return emptyList() // Play/Pause only
     }
 }
