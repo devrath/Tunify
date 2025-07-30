@@ -24,7 +24,7 @@ class RadioRepositoryImpl @Inject constructor(
 
     override suspend fun getAllStationsByYourCountry(): Result<List<RadioStation>, DataError> {
         return try {
-            val countries = radioService.getAllStationsByYourCountry().map { it.toDomain() }
+            val countries = radioService.getAllStations().map { it.toDomain() }
             Result.Success(countries)
         } catch (e: Exception) {
             Result.Error(NetworkErrorMapper.mapException(e))
