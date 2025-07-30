@@ -15,4 +15,5 @@ interface RadioService {
     suspend fun getAllStationsByYourCountry(
         countryCode: String = COUNTRY_CODE
     ): List<RadioStationDto>
+    suspend fun getAllStations(): List<RadioStationDto>
 }
