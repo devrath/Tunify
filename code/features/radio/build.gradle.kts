@@ -37,6 +37,9 @@ android {
     buildFeatures {
         compose = true
     }
+    configurations.all {
+        exclude(group = "com.intellij", module = "annotations")
+    }
 }
 
 dependencies {
@@ -46,11 +49,13 @@ dependencies {
     implementation(projects.core.network)
     implementation(projects.core.model)
     implementation(projects.core.domain)
+    implementation(projects.core.database)
 
     // Other Dependencies
     implementation(libs.bundles.adaptivenavigation)
     implementation(libs.bundles.lifecycle)
     implementation(libs.androidx.appcompat)
+    implementation(libs.bundles.room)
 
     // Hilt
     implementation(libs.dagger.hilt)
