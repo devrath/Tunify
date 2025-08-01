@@ -14,6 +14,7 @@ class UserPreferencesImpl @Inject constructor(
     companion object {
         private val LATITUDE_KEY = doublePreferencesKey("latitude")
         private val LONGITUDE_KEY = doublePreferencesKey("longitude")
+        private val LAST_FETCH_KEY = longPreferencesKey("last_fetch_timestamp")
     }
 
     override val latitude: Flow<Double> = context.appDataStore.data.map {
@@ -24,10 +25,20 @@ class UserPreferencesImpl @Inject constructor(
         it[LONGITUDE_KEY] ?: 0.0
     }
 
+    override val lastFetchTimestamp: Flow<Long> = context.appDataStore.data.map {
+        it[LAST_FETCH_KEY] ?: 0L
+    }
+    
     override suspend fun setLocation(latitude: Double, longitude: Double) {
         context.appDataStore.edit {
             it[LATITUDE_KEY] = latitude
             it[LONGITUDE_KEY] = longitude
+        }
+    }
+
+    override suspend fun updateLastFetchTimestamp(timeMillis: Long) {
+        context.appDataStore.edit {
+            it[LAST_FETCH_KEY] = timeMillis
         }
     }
 }

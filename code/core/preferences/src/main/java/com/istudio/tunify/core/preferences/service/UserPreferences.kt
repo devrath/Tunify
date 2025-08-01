@@ -6,4 +6,7 @@ interface UserPreferences {
     val latitude: Flow<Double>
     val longitude: Flow<Double>
     suspend fun setLocation(latitude: Double, longitude: Double)
+
+    val lastFetchTimestamp: Flow<Long>
+    suspend fun updateLastFetchTimestamp(timeMillis: Long = System.currentTimeMillis())
 }

@@ -51,6 +51,7 @@ dependencies {
     implementation(projects.core.domain)
     implementation(projects.core.database)
     implementation(projects.core.logger)
+    implementation(projects.core.preferences)
 
     // Other Dependencies
     implementation(libs.bundles.adaptivenavigation)

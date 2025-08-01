@@ -16,13 +16,15 @@ import androidx.paging.PagingConfig
 import androidx.paging.map
 import com.istudio.tunify.core.database.RadioDatabase
 import com.istudio.tunify.core.logger.Logger
+import com.istudio.tunify.core.preferences.service.UserPreferences
 import com.istudio.tunify.features.radio.data.paging.RadioRemoteMediator
 import kotlinx.coroutines.flow.map
 
 class RadioRepositoryImpl @Inject constructor(
     private val radioService: RadioService,
     private val database: RadioDatabase,
-    private val logger: Logger
+    private val logger: Logger,
+    private val userPreferences: UserPreferences
 ): RadioRepository {
 
     override suspend fun fetchCountries(): Result<List<Country>, DataError> {
@@ -47,8 +49,8 @@ class RadioRepositoryImpl @Inject constructor(
     override fun getPagedRadioStations(): Flow<PagingData<RadioStation>> {
         val pagingSourceFactory = { database.radioStationDao().getAllStations() }
         return Pager(
-            config = PagingConfig(pageSize = 20),
-            remoteMediator = RadioRemoteMediator(radioService, database, logger),
+            config = PagingConfig(pageSize = 10),
+            remoteMediator = RadioRemoteMediator(radioService, database, logger, userPreferences),
             pagingSourceFactory = pagingSourceFactory
         ).flow.map { pagingData ->
             pagingData.map {
