@@ -8,8 +8,9 @@ import javax.inject.Singleton
 class TimberLogger @Inject constructor() : Logger {
 
     override fun init(isDebug: Boolean) {
-        if (isDebug && Timber.treeCount == 0) {
-            Timber.plant(Timber.DebugTree())
+        when {
+            isDebug && Timber.treeCount == 0 -> Timber.plant(Timber.DebugTree())
+            else -> ProductionTree()
         }
     }
 

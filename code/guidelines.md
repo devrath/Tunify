@@ -30,3 +30,15 @@ Text("Welcome", style = MaterialTheme.typography.displayLarge)
 | `labelLarge`     | ✅        | Medium      | 14sp | Good    |
 | `labelMedium`    | ✅        | Medium      | 12sp | Good    |
 | `labelSmall`     | ✅        | Medium      | 11sp | Good    |
+
+## Using the logger 
+
+```kotlin
+class GetUserUseCase @Inject constructor(
+    private val logger: Logger
+) {
+    operator fun invoke(userId: String) {
+        logger.d("Running GetUserUseCase for $userId")
+    }
+}
+```

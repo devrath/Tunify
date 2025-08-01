@@ -1,5 +1,7 @@
-package com.istudio.tunify.core.logger
+package com.istudio.tunify.core.logger.di
 
+import com.istudio.tunify.core.logger.Logger
+import com.istudio.tunify.core.logger.TimberLogger
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

@@ -1,5 +1,6 @@
-package com.istudio.tunify.core.logger
+package com.istudio.tunify.core.logger.di
 
+import com.istudio.tunify.core.logger.Logger
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent

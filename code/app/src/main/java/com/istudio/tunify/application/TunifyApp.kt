@@ -5,7 +5,7 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import com.google.android.gms.cast.framework.CastContext
 import com.istudio.tunify.BuildConfig
-import com.istudio.tunify.core.logger.LoggerEntryPoint
+import com.istudio.tunify.core.logger.di.LoggerEntryPoint
 import com.istudio.tunify.utils.ImageCacheConfig.tunifyImageLoader
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.HiltAndroidApp
