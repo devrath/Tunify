@@ -92,8 +92,8 @@ projectApplicationId = "com.istudio.tunify"
 projectVersionName = "1.0"
 projectVersionCode = "1"
 projectMinSdkVersion = "24"
-projectTargetSdkVersion = "35"
-projectCompileSdkVersion = "35"
+projectTargetSdkVersion = "36"
+projectCompileSdkVersion = "36"
 
 [libraries]
 # Core & Lifecycle

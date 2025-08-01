@@ -4,7 +4,10 @@ import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import com.google.android.gms.cast.framework.CastContext
+import com.istudio.tunify.BuildConfig
+import com.istudio.tunify.core.logger.LoggerEntryPoint
 import com.istudio.tunify.utils.ImageCacheConfig.tunifyImageLoader
+import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
@@ -14,6 +17,20 @@ class TunifyApp : Application(), ImageLoaderFactory {
         super.onCreate()
         // Casting Functionality
         CastContext.getSharedInstance(this)
+        // Initialize logger
+        initLogger()
+    }
+
+    /**
+     * Initialize the logger from logger module
+     */
+    private fun initLogger() {
+        EntryPointAccessors.fromApplication(
+            this, LoggerEntryPoint::class.java
+        ).logger().apply {
+            init(BuildConfig.DEBUG)
+            d("Logger initialized from Application")
+        }
     }
 
     override fun newImageLoader(): ImageLoader {
