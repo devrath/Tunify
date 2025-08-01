@@ -56,6 +56,10 @@ dependencies {
 
     api(libs.core)
 
+    // Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.crashlytics)
+
     // Core dependencies
     implementation(libs.bundles.activitycore)
 
