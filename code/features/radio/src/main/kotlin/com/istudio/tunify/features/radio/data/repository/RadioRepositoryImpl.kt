@@ -1,5 +1,7 @@
 package com.istudio.tunify.features.radio.data.repository
 
+import androidx.paging.ExperimentalPagingApi
+import androidx.paging.PagingData
 import com.istudio.tunify.core.domain.util.DataError
 import com.istudio.tunify.features.radio.data.mappers.toDomain
 import com.istudio.tunify.core.model.Country
@@ -7,10 +9,20 @@ import com.istudio.tunify.core.network.services.RadioService
 import com.istudio.tunify.core.domain.util.Result
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.network.helpers.NetworkErrorMapper
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.map
+import com.istudio.tunify.core.database.RadioDatabase
+import com.istudio.tunify.core.logger.Logger
+import com.istudio.tunify.features.radio.data.paging.RadioRemoteMediator
+import kotlinx.coroutines.flow.map
 
 class RadioRepositoryImpl @Inject constructor(
-    private val radioService: RadioService
+    private val radioService: RadioService,
+    private val database: RadioDatabase,
+    private val logger: Logger
 ): RadioRepository {
 
     override suspend fun fetchCountries(): Result<List<Country>, DataError> {
@@ -28,6 +40,20 @@ class RadioRepositoryImpl @Inject constructor(
             Result.Success(countries)
         } catch (e: Exception) {
             Result.Error(NetworkErrorMapper.mapException(e))
+        }
+    }
+
+    @OptIn(ExperimentalPagingApi::class)
+    override fun getPagedRadioStations(): Flow<PagingData<RadioStation>> {
+        val pagingSourceFactory = { database.radioStationDao().getAllStations() }
+        return Pager(
+            config = PagingConfig(pageSize = 20),
+            remoteMediator = RadioRemoteMediator(radioService, database, logger),
+            pagingSourceFactory = pagingSourceFactory
+        ).flow.map { pagingData ->
+            pagingData.map {
+                it.toDomain()
+            }
         }
     }
 }

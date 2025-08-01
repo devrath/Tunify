@@ -28,6 +28,9 @@ material3-window-size = "1.1.1"
 # Room
 room = "2.6.1"
 
+# Paging
+pagingCompose = "3.3.6"
+
 # Guava
 kotlinxCoroutinesGuava = "1.10.1"
 
@@ -109,6 +112,10 @@ androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
+
+# Paging
+androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "pagingCompose" }
+androidx-paging-runtime = { module = "androidx.paging:paging-runtime", version.ref = "pagingCompose" }
 
 # Compose
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
@@ -332,3 +339,9 @@ media-casting = [
 
 # Firebase
 firebase = ["firebase-crashlytics"]
+
+# Paging
+androidx-paging = [
+    "androidx-paging-compose",
+    "androidx-paging-runtime"
+]

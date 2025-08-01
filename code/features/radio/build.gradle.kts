@@ -57,6 +57,7 @@ dependencies {
     implementation(libs.bundles.lifecycle)
     implementation(libs.androidx.appcompat)
     implementation(libs.bundles.room)
+    implementation(libs.bundles.androidx.paging)
 
     // Hilt
     implementation(libs.dagger.hilt)

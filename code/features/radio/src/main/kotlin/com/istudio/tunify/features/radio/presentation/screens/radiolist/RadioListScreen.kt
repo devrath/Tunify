@@ -18,42 +18,71 @@ import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
 import com.istudio.tunify.core.presentation.ui.TunifyLoader
 import androidx.compose.foundation.lazy.grid.items
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 
 @Composable
 fun RadioListScreen(
     modifier: Modifier = Modifier,
     viewModel: RadioListScreenVm,
-    onStationClick : (RadioStation) -> Unit
+    onStationClick: (RadioStation) -> Unit
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val radioStations: LazyPagingItems<RadioStation> =
+        viewModel.radioStations.collectAsLazyPagingItems()
 
-    when (uiState) {
-        is UiState.Loading -> TunifyLoader()
+    when (val state = radioStations.loadState.refresh) {
+        is LoadState.Loading -> {
+            TunifyLoader()
+        }
 
-        is UiState.Error -> {
-            val error = (uiState as UiState.Error).error.toString()
-            TunifyErrorScreen(message = error) {
-                viewModel.initialize()
+        is LoadState.Error -> {
+            TunifyErrorScreen(message = state.error.localizedMessage ?: "Unknown error") {
+                radioStations.retry()
             }
         }
 
-        is UiState.Success -> {
-            val stations = (uiState as UiState.Success).countries
+        is LoadState.NotLoading -> {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 160.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.fillMaxSize()
+                modifier = modifier.fillMaxSize()
             ) {
-                items(stations) { station ->
-                    RadioStationGridCard(
-                        stationName = station.name,
-                        stationIconUrl = station.favicon,
-                        countryName = station.country,
-                        countryFlag = station.countryFlag,
-                        onClick = { onStationClick(station) }
-                    )
+                items(
+                    count = radioStations.itemCount,
+                    key = radioStations.itemKey { it.id }
+                ) { index ->
+                    val station = radioStations[index]
+                    if (station != null) {
+                        RadioStationGridCard(
+                            stationName = station.name,
+                            stationIconUrl = station.favicon,
+                            countryName = station.country,
+                            countryFlag = station.countryFlag,
+                            onClick = { onStationClick(station) }
+                        )
+                    }
+                }
+
+                // Show loader at the bottom if appending
+                if (radioStations.loadState.append is LoadState.Loading) {
+                    item {
+                        TunifyLoader()
+                    }
+                }
+
+                // Show retry at bottom if appending failed
+                if (radioStations.loadState.append is LoadState.Error) {
+                    item {
+                        TunifyErrorScreen(
+                            message = (radioStations.loadState.append as LoadState.Error).error.localizedMessage
+                                ?: "Failed to load more",
+                            onRetry = { radioStations.retry() }
+                        )
+                    }
                 }
             }
         }
