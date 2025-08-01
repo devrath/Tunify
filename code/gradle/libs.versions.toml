@@ -49,8 +49,6 @@ playCore = "1.10.3"
 # Serialization and Coroutines
 kotlinx-serialization = "1.8.1"
 kotlinSerialization = "2.1.21"
-
-# Coroutines
 coroutines = "1.8.0"
 
 # Datastore
@@ -86,6 +84,14 @@ androidxMedia = "1.6.0"
 mediarouter = "1.6.0"
 cast-framework = "21.4.0"
 media3Cast = "1.7.1"
+
+# Google
+google-services = "4.4.3"
+
+# Firebase
+firebase-bom-version = "34.0.0"
+firebase-crashlytics = "18.6.1"
+firebase-crashlytics-plugin = "2.9.9"
 
 # Project info
 projectApplicationId = "com.istudio.tunify"
@@ -127,10 +133,12 @@ room-compiler = { group = "androidx.room", name = "room-compiler", version.ref =
 room-paging = { module = "androidx.room:room-paging", version.ref = "room" }
 room-common = { module = "androidx.room:room-common", version.ref = "room" }
 
-
-
 # Logging
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
+
+# Firebase (Crashlytics)
+firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics-ktx", version.ref = "firebase-crashlytics" }
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebase-bom-version" }
 
 # Maps & Location
 play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
@@ -159,8 +167,8 @@ androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "j
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 
 # Hilt
-dagger-hilt = { group= "com.google.dagger", name = "hilt-android", version.ref = "hilt"}
-dagger-hilt-compiler = { group= "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt"}
+dagger-hilt = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+dagger-hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
 hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigationComposeVersion" }
 
 # Navigation3
@@ -182,13 +190,10 @@ ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "k
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 ktor-server-call-logging = { module = "io.ktor:ktor-server-call-logging", version.ref = "ktorServerCallLogging" }
 
-# Ktor
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 
-# Javax
 javax-inject = { group = "javax.inject", name = "javax.inject", version = "1" }
 
-# Guava
 kotlinx-coroutines-guava = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-guava", version.ref = "kotlinxCoroutinesGuava" }
 
 # Media3
@@ -217,6 +222,8 @@ room = { id = "androidx.room", version.ref = "room" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 mapsplatform-secrets-plugin = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secretsPlugin" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-plugin" }
+google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
 
 [bundles]
 activitycore = [
@@ -322,3 +329,6 @@ media-casting = [
     "google-cast-framework",
     "androidx-media3-cast"
 ]
+
+# Firebase
+firebase = ["firebase-crashlytics"]
