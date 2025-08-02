@@ -157,13 +157,23 @@ class PlayerViewModel @Inject constructor(
             return
         }
 
-        devicePlayerManager.play(url, isLive)
+        devicePlayerManager.play(
+            title = station.name,
+            artWork = station.favicon,
+            mediaItemUrl = station.streamUrl,
+            isLive = isLive
+        )
         _uiState.update { it.copy(isPlaying = true) }
     }
 
     // Direct playback call for local player
     private fun playInDeviceRadioStation(radioStation: RadioStation) {
-        devicePlayerManager.play(radioStation.streamUrl, _uiState.value.isLiveStream)
+        devicePlayerManager.play(
+            title = radioStation.name,
+            artWork = radioStation.favicon,
+            mediaItemUrl = radioStation.streamUrl,
+            isLive = _uiState.value.isLiveStream
+        )
     }
 
     // Releases local player when ViewModel is cleared

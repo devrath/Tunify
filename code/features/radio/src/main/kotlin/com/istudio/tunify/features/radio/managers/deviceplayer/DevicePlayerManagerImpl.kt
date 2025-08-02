@@ -1,5 +1,6 @@
 package com.istudio.tunify.features.radio.managers.deviceplayer
 
+import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
@@ -10,6 +11,8 @@ import com.istudio.tunify.core.player.playerblocks.controllers.VideoMediaControl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import androidx.media3.common.MediaMetadata
+import androidx.core.net.toUri
 
 class DevicePlayerManagerImpl @Inject constructor(
     private val sessionController: VideoMediaController,
@@ -33,9 +36,19 @@ class DevicePlayerManagerImpl @Inject constructor(
     }
 
     @OptIn(UnstableApi::class)
-    override fun play(mediaItemUrl: String, isLive: Boolean) {
+    override fun play(
+        title: String,
+        artWork: String,
+        mediaItemUrl: String,
+        isLive: Boolean
+    ) {
+        val mediaMetadata = MediaMetadata.Builder()
+            .setTitle(title)
+            .setArtworkUri(artWork.toUri())
+            .build()
         val mediaItem = MediaItem.Builder()
             .setUri(mediaItemUrl)
+            .setMediaMetadata(mediaMetadata)
             .setMimeType(areSupportedMimeTypes(mediaItemUrl))
             .build()
 
