@@ -54,25 +54,27 @@ fun RadioListScreen(
                 ) { index ->
                     val station = radioStations[index]
                     if (station != null) {
-                        RadioListCardContainer {
-                            RadioStationListCard(
-                                stationName = station.name,
-                                stationIconUrl = station.favicon,
-                                countryName = station.country,
-                                countryFlag = station.countryFlag,
-                                onClick = { onStationClick(station) },
-                                modifier = Modifier.padding(horizontal = 16.dp)
-                            )
-                        }
+                        RadioListCardContainer(
+                            onClick = { onStationClick(station) },
+                            content = {
+                                RadioStationListCard(
+                                    stationName = station.name,
+                                    stationIconUrl = station.favicon,
+                                    countryName = station.country,
+                                    modifier = Modifier.padding(horizontal = 16.dp)
+                                )
+                            }
+                        )
                     }
                 }
 
                 // Show loader at the bottom if appending
                 if (radioStations.loadState.append is LoadState.Loading) {
                     item {
-                        RadioListCardContainer {
-                            RadioStationListLoader()
-                        }
+                        RadioListCardContainer(
+                            onClick = {  },
+                            content = { RadioStationListLoader() }
+                        )
                     }
                 }
 

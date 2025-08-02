@@ -28,9 +28,7 @@ import com.istudio.tunify.core.presentation.designsystem.R
 fun RadioStationListCard(
     stationName: String,
     stationIconUrl: String?,
-    countryFlag: String?,
     countryName: String?,
-    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
