@@ -7,20 +7,21 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.unit.dp
-import com.istudio.tunify.core.model.RadioStation
-import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
-import com.istudio.tunify.core.presentation.ui.TunifyLoader
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
+import com.istudio.tunify.core.presentation.ui.TunifyLoader
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioListCardContainer
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListCard
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListLoader
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListRetry
 
 @Composable
 fun RadioListScreen(
@@ -81,10 +82,13 @@ fun RadioListScreen(
                 // Show retry at bottom if appending failed
                 if (radioStations.loadState.append is LoadState.Error) {
                     item {
-                        TunifyErrorScreen(
-                            message = (radioStations.loadState.append as LoadState.Error).error.localizedMessage
-                                ?: "Failed to load more",
-                            onRetry = { radioStations.retry() }
+                        val message =
+                            (radioStations.loadState.append as LoadState.Error).error.localizedMessage
+                        RadioListCardContainer(
+                            onClick = { radioStations.retry() },
+                            content = {
+                                RadioStationListRetry(message = message ?: "Failed to load more")
+                            }
                         )
                     }
                 }
