@@ -41,6 +41,7 @@ fun NavigationRoot(
     val isPlayerError = uiState.value.playerState is PlayerState.PlayerError
     val isPlaying = uiState.value.playerState is PlayerState.PlayerPlaying
 
+
     val errorMessage = (uiState.value.playerState as? PlayerState.PlayerError)?.exception?.message
     val isLive = uiState.value.isLiveStream
     val volume = uiState.value.volume
@@ -53,7 +54,9 @@ fun NavigationRoot(
         entryProvider = entryProvider {
             entry<Screen.RadioList> {
                 RadioListScreen(
-                    viewModel = radioListVm
+                    viewModel = radioListVm,
+                    isPlaying = isPlaying,
+                    isBuffering = isBuffering,
                 ) { backStack.add(Screen.RadioPlayer(it)) }
             }
             entry<Screen.RadioPlayer>() { key ->
@@ -82,8 +85,8 @@ fun NavigationRoot(
 @Composable
 private fun RadioPlayerEntry(
     radioStation: RadioStation,
-    isBuffering: Boolean,
     isPlayerError: Boolean,
+    isBuffering: Boolean,
     isPlaying: Boolean,
     isLive: Boolean,
     errorMessage: String?,

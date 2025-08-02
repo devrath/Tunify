@@ -30,6 +30,8 @@ import com.istudio.tunify.features.radio.presentation.screens.radiolist.composab
 fun RadioListScreen(
     modifier: Modifier = Modifier,
     viewModel: RadioListScreenVm,
+    isBuffering: Boolean,
+    isPlaying: Boolean,
     onStationClick: (RadioStation) -> Unit
 ) {
     val radioStations: LazyPagingItems<RadioStation> =
