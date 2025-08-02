@@ -109,7 +109,7 @@ fun PlayerScreen(
                     text = data.name,
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.headlineMedium,
-                    color = Color.White
+                    color = Color.White,
                 )
             }
             if(data.language.isNotBlank()){
