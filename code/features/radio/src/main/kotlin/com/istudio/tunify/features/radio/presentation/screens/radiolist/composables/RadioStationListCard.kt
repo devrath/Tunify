@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,13 +26,16 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.istudio.tunify.core.presentation.designsystem.R
 import com.istudio.tunify.core.presentation.designsystem.theme.previews.ThemePreviews
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.AudioVisualizer
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.RowAudioVisualizer
 
 @Composable
 fun RadioStationListCard(
+    modifier: Modifier = Modifier,
     stationName: String,
     stationIconUrl: String?,
     countryName: String?,
-    modifier: Modifier = Modifier
+    isPlaying: Boolean = false
 ) {
     Row(
         modifier = modifier
@@ -39,7 +43,7 @@ fun RadioStationListCard(
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Icon
+        // --- Station Icon ---
         if (stationIconUrl.isNullOrBlank()) {
             Image(
                 painter = painterResource(id = R.mipmap.ic_launcher),
@@ -64,6 +68,7 @@ fun RadioStationListCard(
 
         Spacer(modifier = Modifier.width(16.dp))
 
+        // --- Station Details ---
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stationName,
@@ -83,6 +88,18 @@ fun RadioStationListCard(
                 )
             }
         }
+
+        // --- Visualizer (shown only if playing) ---
+        if (isPlaying) {
+            Spacer(modifier = Modifier.width(12.dp))
+            RowAudioVisualizer(
+                barCount = 5,
+                isPlaying = true,
+                modifier = Modifier
+                    .height(12.dp)
+                    .width(60.dp)
+            )
+        }
     }
 }
 
@@ -95,6 +112,7 @@ fun RadioListCardContainerPreview() {
             stationIconUrl = "",
             countryName = "Country Name",
             stationName =  "Radio Station Name",
+            isPlaying = true
         )
     }
 }

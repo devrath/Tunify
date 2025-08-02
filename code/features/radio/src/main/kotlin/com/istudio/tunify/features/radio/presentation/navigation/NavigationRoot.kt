@@ -37,6 +37,7 @@ fun NavigationRoot(
     val playerVm: PlayerViewModel = hiltViewModel(parentEntry)
 
     val uiState = playerVm.uiState.collectAsState()
+    val currentPlayingStation = uiState.value.radioStation
     val isBuffering = uiState.value.playerState is PlayerState.PlayerBuffering
     val isPlayerError = uiState.value.playerState is PlayerState.PlayerError
     val isPlaying = uiState.value.playerState is PlayerState.PlayerPlaying
@@ -57,6 +58,7 @@ fun NavigationRoot(
                     viewModel = radioListVm,
                     isPlaying = isPlaying,
                     isBuffering = isBuffering,
+                    currentPlayingStation = currentPlayingStation
                 ) { backStack.add(Screen.RadioPlayer(it)) }
             }
             entry<Screen.RadioPlayer>() { key ->

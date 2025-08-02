@@ -25,6 +25,7 @@ import com.istudio.tunify.features.radio.presentation.screens.radiolist.composab
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListCard
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListLoader
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListRetry
+import androidx.compose.runtime.collectAsState
 
 @Composable
 fun RadioListScreen(
@@ -32,6 +33,7 @@ fun RadioListScreen(
     viewModel: RadioListScreenVm,
     isBuffering: Boolean,
     isPlaying: Boolean,
+    currentPlayingStation: RadioStation?,
     onStationClick: (RadioStation) -> Unit
 ) {
     val radioStations: LazyPagingItems<RadioStation> =
@@ -60,7 +62,11 @@ fun RadioListScreen(
                     count = radioStations.itemCount,
                     key = radioStations.itemKey { it.id }
                 ) { index ->
+
                     val station = radioStations[index]
+                    val isCurrentPlaying = (station?.id == currentPlayingStation?.id) && isPlaying
+                    val isCurrentBuffering = (station?.id == currentPlayingStation?.id) && isBuffering
+
                     if (station != null) {
                         RadioListCardContainer(
                             onClick = { onStationClick(station) },
@@ -69,7 +75,8 @@ fun RadioListScreen(
                                     stationName = station.name,
                                     stationIconUrl = station.favicon,
                                     countryName = station.country,
-                                    modifier = Modifier.padding(horizontal = 16.dp)
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    isPlaying = isCurrentPlaying
                                 )
                             }
                         )
