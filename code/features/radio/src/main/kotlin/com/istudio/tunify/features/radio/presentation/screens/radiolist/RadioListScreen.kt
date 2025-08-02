@@ -5,23 +5,22 @@ package com.istudio.tunify.features.radio.presentation.screens.radiolist
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.unit.dp
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
 import com.istudio.tunify.core.presentation.ui.TunifyLoader
-import androidx.compose.foundation.lazy.grid.items
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioListCardContainer
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListCard
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListLoader
 
 @Composable
 fun RadioListScreen(
@@ -44,11 +43,9 @@ fun RadioListScreen(
         }
 
         is LoadState.NotLoading -> {
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 160.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            LazyColumn(
+                contentPadding = PaddingValues(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = modifier.fillMaxSize()
             ) {
                 items(
@@ -57,20 +54,25 @@ fun RadioListScreen(
                 ) { index ->
                     val station = radioStations[index]
                     if (station != null) {
-                        RadioStationGridCard(
-                            stationName = station.name,
-                            stationIconUrl = station.favicon,
-                            countryName = station.country,
-                            countryFlag = station.countryFlag,
-                            onClick = { onStationClick(station) }
-                        )
+                        RadioListCardContainer {
+                            RadioStationListCard(
+                                stationName = station.name,
+                                stationIconUrl = station.favicon,
+                                countryName = station.country,
+                                countryFlag = station.countryFlag,
+                                onClick = { onStationClick(station) },
+                                modifier = Modifier.padding(horizontal = 16.dp)
+                            )
+                        }
                     }
                 }
 
                 // Show loader at the bottom if appending
                 if (radioStations.loadState.append is LoadState.Loading) {
                     item {
-                        TunifyLoader()
+                        RadioListCardContainer {
+                            RadioStationListLoader()
+                        }
                     }
                 }
 
