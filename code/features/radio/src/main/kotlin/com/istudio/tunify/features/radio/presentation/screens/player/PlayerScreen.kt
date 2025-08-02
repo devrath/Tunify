@@ -6,18 +6,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,12 +24,12 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.AudioVisualizer
-import com.istudio.tunify.features.radio.presentation.screens.player.composables.CastButton
-import com.istudio.tunify.features.radio.presentation.screens.player.composables.LiveAntennaIndicator
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerControls
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerCoverArt
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerExtensions
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.RadioLanguage
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.RadioLocation
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.MarqueText
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.VolumeSlider
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.randomGradientBackground
 
@@ -70,33 +63,7 @@ fun PlayerScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                LiveAntennaIndicator(
-                    modifier = Modifier.size(32.dp),
-                    isLive = isLiveStream,
-                    isBuffering = isBuffering
-                )
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                CastButton(
-                    modifier = Modifier.size(32.dp)
-                )
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                IconButton(onClick = onClickCarPlay) {
-                    Icon(
-                        imageVector = Icons.Default.DirectionsCar,
-                        contentDescription = "Connect to Android Auto",
-                        modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-            }
+            PlayerExtensions(isLiveStream, isBuffering, onClickCarPlay)
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -104,28 +71,13 @@ fun PlayerScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            if(data.name.isNotBlank()){
-                Text(
-                    text = data.name,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = Color.White,
-                )
-            }
-            if(data.language.isNotBlank()){
-                RadioLanguage(data)
-            }
-            if(data.country.isNotBlank()){
-                RadioLocation(data)
-            }
-            if(data.state.isNotBlank()){
-                Text(
-                    text = data.state,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White
-                )
-            }
+            MarqueText(data.name,textStyle = MaterialTheme.typography.headlineMedium)
+
+            RadioLanguage(data)
+
+            RadioLocation(data)
+
+            MarqueText(data.state, textStyle = MaterialTheme.typography.labelMedium)
 
             AudioVisualizer(isPlaying = isPlaying)
 

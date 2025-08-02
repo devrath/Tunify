@@ -20,25 +20,27 @@ import com.istudio.tunify.core.model.RadioStation
 
 @Composable
 fun RadioLanguage(data: RadioStation) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        // Language icon
-        Icon(
-            imageVector = Icons.Default.Language,
-            contentDescription = "Language",
-            tint = Color.White,
-            modifier = Modifier
-                .size(18.dp)
-                .padding(end = 4.dp)
-        )
+    if(data.language.isNotBlank()){
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            // Language icon
+            Icon(
+                imageVector = Icons.Default.Language,
+                contentDescription = "Language",
+                tint = Color.White,
+                modifier = Modifier
+                    .size(18.dp)
+                    .padding(end = 4.dp)
+            )
 
-        // Language name
-        Text(
-            text = data.language,
-            style = MaterialTheme.typography.titleSmall,
-            color = Color.White
-        )
+            // Language name
+            Text(
+                text = data.language,
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White
+            )
+        }
     }
 }

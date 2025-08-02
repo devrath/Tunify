@@ -19,34 +19,36 @@ import com.istudio.tunify.core.model.RadioStation
 
 @Composable
 fun RadioLocation(data: RadioStation) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        // Country flag
-        AsyncImage(
-            model = data.countryFlag,
-            contentDescription = "${data.country} flag",
-            modifier = Modifier
-                .size(28.dp)
-                .padding(end = 8.dp)
-        )
+    if(data.country.isNotBlank()){
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            // Country flag
+            AsyncImage(
+                model = data.countryFlag,
+                contentDescription = "${data.country} flag",
+                modifier = Modifier
+                    .size(28.dp)
+                    .padding(end = 8.dp)
+            )
 
-        // Location icon
-        Icon(
-            imageVector = Icons.Default.LocationOn,
-            contentDescription = "Location",
-            tint = Color.White,
-            modifier = Modifier
-                .size(18.dp)
-                .padding(end = 4.dp)
-        )
+            // Location icon
+            Icon(
+                imageVector = Icons.Default.LocationOn,
+                contentDescription = "Location",
+                tint = Color.White,
+                modifier = Modifier
+                    .size(18.dp)
+                    .padding(end = 4.dp)
+            )
 
-        // Country name
-        Text(
-            text = data.country,
-            style = MaterialTheme.typography.titleMedium,
-            color = Color.White
-        )
+            // Country name
+            Text(
+                text = data.country,
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White
+            )
+        }
     }
 }
