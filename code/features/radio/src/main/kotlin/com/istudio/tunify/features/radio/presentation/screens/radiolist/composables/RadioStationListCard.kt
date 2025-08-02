@@ -20,9 +20,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.istudio.tunify.core.presentation.designsystem.R
+import com.istudio.tunify.core.presentation.designsystem.theme.previews.ThemePreviews
 
 @Composable
 fun RadioStationListCard(
@@ -32,7 +34,7 @@ fun RadioStationListCard(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -80,5 +82,18 @@ fun RadioStationListCard(
                 )
             }
         }
+    }
+}
+
+
+@ThemePreviews
+@Composable
+fun RadioListCardContainerPreview() {
+    MaterialTheme {
+        RadioStationListCard(
+            stationIconUrl = "",
+            countryName = "Country Name",
+            stationName =  "Radio Station Name",
+        )
     }
 }

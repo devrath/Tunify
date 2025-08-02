@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.istudio.tunify.core.presentation.designsystem.theme.previews.ThemePreviews
 
 @Composable
 fun RadioStationListRetry(
@@ -33,10 +34,20 @@ fun RadioStationListRetry(
         )
         Spacer(modifier = Modifier.height(5.dp))
         Text(
-            text = message,
+            text = "Retry",
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+fun RadioStationListRetryPreview() {
+    MaterialTheme {
+        RadioStationListRetry(
+            message = "Something went wrong"
         )
     }
 }
