@@ -2,6 +2,7 @@
 
 package com.istudio.tunify.features.radio.presentation.screens.radiolist
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,7 +50,9 @@ fun RadioListScreen(
             LazyColumn(
                 contentPadding = PaddingValues(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = modifier.fillMaxSize()
+                modifier = modifier.fillMaxSize().background(
+                    MaterialTheme.colorScheme.background
+                )
             ) {
                 items(
                     count = radioStations.itemCount,
@@ -107,6 +110,24 @@ private fun RadioStationListRetryPreview() {
             onClick = {  },
             content = {
                 RadioStationListRetry(message = "Failed to load more")
+            }
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun RadioStationListRowPreview() {
+    MaterialTheme {
+        RadioListCardContainer(
+            onClick = {  },
+            content = {
+                RadioStationListCard(
+                    stationName = "Station Name",
+                    stationIconUrl = "",
+                    countryName = "Country Name",
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
             }
         )
     }
