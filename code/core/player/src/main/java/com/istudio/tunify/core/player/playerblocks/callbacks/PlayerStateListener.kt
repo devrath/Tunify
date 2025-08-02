@@ -71,9 +71,9 @@ class PlayerStateListener(
 }
 
 sealed class PlayerState {
-    data object PlayerBuffering: PlayerState()
     data object PlayerReady: PlayerState()
     data object PlayerEnded: PlayerState()
+    data object PlayerBuffering: PlayerState()
     data object PlayerIdle: PlayerState()
     data object PlayerPlaying: PlayerState()
     data object PlayerPaused: PlayerState()

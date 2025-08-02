@@ -2,6 +2,7 @@ package com.istudio.tunify.features.radio.presentation.navigation
 
 import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -20,13 +21,30 @@ import com.istudio.tunify.features.radio.presentation.screens.player.PlayerViewM
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.TunifyErrorDialog
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreenVm
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.istudio.tunify.core.model.RadioStation
 
+@OptIn(UnstableApi::class)
 @Composable
 fun NavigationRoot(
     modifier: Modifier = Modifier
 ) {
     val backStack = remember{ mutableStateListOf<Screen>(Screen.RadioList) }
-    val viewModel: RadioListScreenVm = hiltViewModel()
+    val parentEntry = LocalViewModelStoreOwner.current
+        ?: error("No ViewModelStoreOwner found. Ensure this is called within a NavHost or other lifecycle-aware scope.")
+
+    val radioListVm: RadioListScreenVm = hiltViewModel(parentEntry)
+    val playerVm: PlayerViewModel = hiltViewModel(parentEntry)
+
+    val uiState = playerVm.uiState.collectAsState()
+    val isBuffering = uiState.value.playerState is PlayerState.PlayerBuffering
+    val isPlayerError = uiState.value.playerState is PlayerState.PlayerError
+    val isPlaying = uiState.value.playerState is PlayerState.PlayerReady
+
+    val errorMessage = (uiState.value.playerState as? PlayerState.PlayerError)?.exception?.message
+    val isLive = uiState.value.isLiveStream
+    val volume = uiState.value.volume
+
     NavDisplay(
         modifier = modifier,
         backStack = backStack,
@@ -35,13 +53,26 @@ fun NavigationRoot(
         entryProvider = entryProvider {
             entry<Screen.RadioList> {
                 RadioListScreen(
-                    viewModel = viewModel
+                    viewModel = radioListVm
                 ) { backStack.add(Screen.RadioPlayer(it)) }
             }
             entry<Screen.RadioPlayer>() { key ->
-                RadioPlayerEntry(key, onErrorDismiss = {
-                    backStack.removeLastOrNull()
-                })
+                LaunchedEffect(key.radioStation.id) {
+                    playerVm.setRadioStation(key.radioStation)
+                }
+                RadioPlayerEntry(
+                    radioStation = key.radioStation,
+                    isBuffering = isBuffering,
+                    isPlayerError = isPlayerError,
+                    isPlaying = isPlaying,
+                    isLive = isLive,
+                    errorMessage = errorMessage,
+                    volume = volume,
+                    onErrorDismiss = { backStack.removeLastOrNull() },
+                    onVolumeChange = playerVm::onVolumeChange,
+                    onPlayPauseToggle = playerVm::onPlayPauseToggle,
+                    onClickCarPlay = {  },
+                )
             }
         },
     )
@@ -50,18 +81,18 @@ fun NavigationRoot(
 @OptIn(UnstableApi::class)
 @Composable
 private fun RadioPlayerEntry(
-    key: Screen.RadioPlayer,
-    onErrorDismiss: () -> Unit
+    radioStation: RadioStation,
+    isBuffering: Boolean,
+    isPlayerError: Boolean,
+    isPlaying: Boolean,
+    isLive: Boolean,
+    errorMessage: String?,
+    volume: Float,
+    onErrorDismiss: () -> Unit,
+    onVolumeChange: (Float) -> Unit = {},
+    onPlayPauseToggle: () -> Unit,
+    onClickCarPlay: () -> Unit,
 ) {
-    val data = key.radioStation
-    val viewModel: PlayerViewModel = hiltViewModel()
-    viewModel.setRadioStation(data)
-    val uiState = viewModel.uiState.collectAsState()
-    val isBuffering = uiState.value.playerState is PlayerState.PlayerBuffering
-    val isPlayerError = uiState.value.playerState is PlayerState.PlayerError
-    val errorMessage = (uiState.value.playerState as? PlayerState.PlayerError)?.exception?.message
-    val isLive = uiState.value.isLiveStream
-
     // It is displayed on top of the screen if there is an error in playback
     TunifyErrorDialog(
         isPlayerError = isPlayerError,
@@ -71,16 +102,14 @@ private fun RadioPlayerEntry(
     )
 
     PlayerScreen(
-        data = data,
-        isPlaying = uiState.value.isPlaying,
+        data = radioStation,
+        isPlaying = isPlaying,
         isBuffering = isBuffering,
         isLiveStream = isLive,
-        volume = uiState.value.volume,
-        onVolumeChange = viewModel::onVolumeChange,
-        onPlayPauseToggle = viewModel::onPlayPauseToggle,
-        onClickCarPlay = {
-
-        }
+        volume = volume,
+        onVolumeChange = onVolumeChange,
+        onPlayPauseToggle = onPlayPauseToggle,
+        onClickCarPlay = onClickCarPlay
     )
 }
 
