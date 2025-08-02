@@ -1,5 +1,6 @@
 package com.istudio.tunify.features.radio.presentation.screens.radiolist.composables
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -28,6 +29,7 @@ fun RadioStationListRetry(
         Text(
             text = message,
             style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -36,6 +38,7 @@ fun RadioStationListRetry(
         Text(
             text = "Retry",
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             fontWeight = FontWeight.Medium,
             overflow = TextOverflow.Ellipsis
         )
@@ -44,7 +47,7 @@ fun RadioStationListRetry(
 
 @ThemePreviews
 @Composable
-fun RadioStationListRetryPreview() {
+private fun RadioStationListRetryPreview() {
     MaterialTheme {
         RadioStationListRetry(
             message = "Something went wrong"
