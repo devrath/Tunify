@@ -1,10 +1,13 @@
 package com.istudio.tunify.features.radio.presentation.screens.radiolist.composables
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -92,13 +95,20 @@ fun RadioStationListCard(
         // --- Visualizer (shown only if playing) ---
         if (isPlaying) {
             Spacer(modifier = Modifier.width(12.dp))
-            RowAudioVisualizer(
-                barCount = 5,
-                isPlaying = true,
+            Box(
                 modifier = Modifier
-                    .height(12.dp)
-                    .width(60.dp)
-            )
+                    .fillMaxHeight()
+                    .width(60.dp),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                RowAudioVisualizer(
+                    barCount = 5,
+                    isPlaying = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(12.dp)
+                )
+            }
         }
     }
 }
