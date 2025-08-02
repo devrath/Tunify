@@ -39,7 +39,7 @@ fun NavigationRoot(
     val uiState = playerVm.uiState.collectAsState()
     val isBuffering = uiState.value.playerState is PlayerState.PlayerBuffering
     val isPlayerError = uiState.value.playerState is PlayerState.PlayerError
-    val isPlaying = uiState.value.playerState is PlayerState.PlayerReady
+    val isPlaying = uiState.value.playerState is PlayerState.PlayerPlaying
 
     val errorMessage = (uiState.value.playerState as? PlayerState.PlayerError)?.exception?.message
     val isLive = uiState.value.isLiveStream

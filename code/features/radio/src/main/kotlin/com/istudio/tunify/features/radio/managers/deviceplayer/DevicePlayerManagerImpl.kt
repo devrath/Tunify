@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import androidx.media3.common.MediaMetadata
 import androidx.core.net.toUri
+import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 
 class DevicePlayerManagerImpl @Inject constructor(
     private val sessionController: VideoMediaController,
@@ -21,13 +22,20 @@ class DevicePlayerManagerImpl @Inject constructor(
     private var mediaController: MediaController? = null
 
     override suspend fun initializeController(
-        onStateChanged: (Boolean, Boolean) -> Unit
+        onStateChanged: (Boolean, Boolean) -> Unit,
+        onPlayerStateChanged: (PlayerState) -> Unit
     ): MediaController {
         return withContext(Dispatchers.Main) {
             // Called the session controller to initialise the session and return the media controller
             val controller = sessionController.initialize()
             // Set a listener and pass the controller to the variable along with the onStateChanged callback
-            controller.addListener(playerStateListener(controller, onStateChanged))
+            controller.addListener(
+                PlayerStateListener(controller) { state ->
+                    val isLive = controller.isCurrentMediaItemLive && controller.isCurrentMediaItemDynamic
+                    onStateChanged(controller.isPlaying, isLive)
+                    onPlayerStateChanged(state)
+                }
+            )
             // Save the controller reference locally to manipulate it
             mediaController = controller
             // Return the controller reference to the caller

@@ -76,14 +76,19 @@ class PlayerViewModel @Inject constructor(
 
     // Register state listener on the MediaController to reflect player state in UI
     private suspend fun initializeDeviceController() {
-        devicePlayerManager.initializeController { isPlaying, isLive ->
-            _uiState.update {
-                it.copy(
-                    isPlaying = isPlaying,
-                    isLiveStream = isLive
-                )
+        devicePlayerManager.initializeController(
+            onStateChanged = { isPlaying, isLive ->
+                _uiState.update {
+                    it.copy(
+                        isPlaying = isPlaying,
+                        isLiveStream = isLive
+                    )
+                }
+            },
+            onPlayerStateChanged = { state ->
+                _uiState.update { it.copy(playerState = state) }
             }
-        }
+        )
     }
 
     // Sets up Cast session events for availability and unavailability
@@ -132,7 +137,12 @@ class PlayerViewModel @Inject constructor(
     private fun toggleCastPlayback() {
         val isPlaying = castPlayerManager.isPlaying
         if (isPlaying) castPlayerManager.pause() else castPlayerManager.resume()
-        _uiState.update { it.copy(isPlaying = !isPlaying) }
+        _uiState.update {
+            it.copy(
+                isPlaying = !isPlaying,
+
+            )
+        }
     }
 
     // Starts playback on Cast device
