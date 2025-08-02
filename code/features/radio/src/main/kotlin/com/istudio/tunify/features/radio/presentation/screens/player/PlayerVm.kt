@@ -136,12 +136,22 @@ class PlayerViewModel @Inject constructor(
     // Toggles Cast playback state (play/pause)
     private fun toggleCastPlayback() {
         val isPlaying = castPlayerManager.isPlaying
-        if (isPlaying) castPlayerManager.pause() else castPlayerManager.resume()
-        _uiState.update {
-            it.copy(
-                isPlaying = !isPlaying,
-
-            )
+        if (isPlaying) {
+            castPlayerManager.pause()
+            _uiState.update {
+                it.copy(
+                    isPlaying = false,
+                    playerState = PlayerState.PlayerPaused
+                )
+            }
+        } else {
+            castPlayerManager.resume()
+            _uiState.update {
+                it.copy(
+                    isPlaying = true,
+                    playerState = PlayerState.PlayerPlaying
+                )
+            }
         }
     }
 
@@ -163,7 +173,12 @@ class PlayerViewModel @Inject constructor(
 
         if (devicePlayerManager.isPlaying()) {
             devicePlayerManager.pause()
-            _uiState.update { it.copy(isPlaying = false) }
+            _uiState.update {
+                it.copy(
+                    isPlaying = false,
+                    playerState = PlayerState.PlayerPaused
+                )
+            }
             return
         }
 
@@ -173,7 +188,12 @@ class PlayerViewModel @Inject constructor(
             mediaItemUrl = station.streamUrl,
             isLive = isLive
         )
-        _uiState.update { it.copy(isPlaying = true) }
+        _uiState.update {
+            it.copy(
+                isPlaying = true,
+                playerState = PlayerState.PlayerPlaying
+            )
+        }
     }
 
     // Direct playback call for local player
