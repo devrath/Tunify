@@ -35,6 +35,7 @@ import com.istudio.tunify.features.radio.presentation.screens.player.composables
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.LiveAntennaIndicator
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerControls
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerCoverArt
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.RadioLanguage
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.RadioLocation
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.VolumeSlider
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.randomGradientBackground
@@ -103,14 +104,28 @@ fun PlayerScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
-                text = data.name,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.labelLarge,
-                color = Color.White
-            )
-
-            RadioLocation(data)
+            if(data.name.isNotBlank()){
+                Text(
+                    text = data.name,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Color.White
+                )
+            }
+            if(data.language.isNotBlank()){
+                RadioLanguage(data)
+            }
+            if(data.country.isNotBlank()){
+                RadioLocation(data)
+            }
+            if(data.state.isNotBlank()){
+                Text(
+                    text = data.state,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White
+                )
+            }
 
             AudioVisualizer(isPlaying = isPlaying)
 

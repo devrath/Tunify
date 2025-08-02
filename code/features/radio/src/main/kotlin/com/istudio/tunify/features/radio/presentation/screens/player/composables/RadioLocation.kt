@@ -45,7 +45,7 @@ fun RadioLocation(data: RadioStation) {
         // Country name
         Text(
             text = data.country,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.titleMedium,
             color = Color.White
         )
     }
