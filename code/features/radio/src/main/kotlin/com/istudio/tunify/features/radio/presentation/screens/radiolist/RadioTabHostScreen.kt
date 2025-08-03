@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.istudio.tunify.core.model.Country
+import com.istudio.tunify.core.model.Language
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListAllScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListCountryScreen
@@ -19,7 +21,9 @@ fun RadioTabHostScreen(
     isPlaying: Boolean,
     isBuffering: Boolean,
     currentPlayingStation: RadioStation?,
-    onStationSelected: (RadioStation) -> Unit
+    onStationSelected: (RadioStation) -> Unit,
+    onCountrySelected: (Country) -> Unit,
+    onLanguageSelected: (Language) -> Unit
 ) {
     val tabs = listOf("All Stations", "Countries", "Languages")
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { tabs.size })
@@ -58,11 +62,11 @@ fun RadioTabHostScreen(
                 )
                 1 -> RadioListCountryScreen(
                     viewModel = radioListVm,
-                    onCountryClick = {}
+                    onCountryClick = onCountrySelected
                 )
                 2 -> RadioListLanguageScreen(
                     viewModel = radioListVm,
-                    onLanguageClick = {}
+                    onLanguageClick = onLanguageSelected
                 )
             }
         }

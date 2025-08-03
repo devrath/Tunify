@@ -62,8 +62,18 @@ fun NavigationRoot(
                     onStationSelected = { station ->
                         playerVm.resetMedia(station)
                         backStack.add(Screen.RadioPlayer(station))
+                    },
+                    onCountrySelected = { country ->
+                        backStack.add(Screen.RadioListByCountry(country))
+                    },
+                    onLanguageSelected = { language ->
+                        backStack.add(Screen.RadioListByLanguage(language))
                     }
                 )
+            }
+            entry<Screen.RadioListByCountry>() { key ->
+
+
             }
             entry<Screen.RadioPlayer>() { key ->
                 LaunchedEffect(key.radioStation.id) {
