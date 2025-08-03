@@ -41,15 +41,6 @@ class RadioServiceImpl @Inject constructor(
         return client.get(url).body()
     }
 
-    override suspend fun getFlagUrl(
-        width: String,
-        countryCode: String
-    ): String {
-        // Ex: https://flagcdn.com/w320/in.png
-        val url = baseUrlProvider.getFlagBaseUrl() + routeProvider.getFlagRoute(width, countryCode)
-        return client.get(url).body()
-    }
-
     override suspend fun getAllStationsByYourCountry(countryCode: String): List<RadioStationDto> {
         // Ex: https://fi1.api.radio-browser.info/json/stations/search?countrycode=IN&hidebroken=true&reverse=true
         val baseUrl = baseUrlProvider.getRadioBaseUrl()

@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.Flow
 
 
 interface RadioRepository {
-    suspend fun fetchCountries(): Result<List<Country>, DataError>
-    suspend fun getAllStationsByYourCountry(): Result<List<RadioStation>, DataError>
+    fun getPagedCountries(): Flow<PagingData<Country>>
     fun getPagedRadioStations(): Flow<PagingData<RadioStation>>
 }

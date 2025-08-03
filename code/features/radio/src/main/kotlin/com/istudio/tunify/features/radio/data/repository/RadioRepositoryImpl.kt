@@ -17,9 +17,11 @@ import androidx.paging.map
 import com.istudio.tunify.core.database.RadioDatabase
 import com.istudio.tunify.core.logger.Logger
 import com.istudio.tunify.core.preferences.service.UserPreferences
+import com.istudio.tunify.features.radio.data.paging.RadioCountiesRemoteMediator
 import com.istudio.tunify.features.radio.data.paging.RadioRemoteMediator
 import kotlinx.coroutines.flow.map
 
+@OptIn(ExperimentalPagingApi::class)
 class RadioRepositoryImpl @Inject constructor(
     private val radioService: RadioService,
     private val database: RadioDatabase,
@@ -27,21 +29,20 @@ class RadioRepositoryImpl @Inject constructor(
     private val userPreferences: UserPreferences
 ): RadioRepository {
 
-    override suspend fun fetchCountries(): Result<List<Country>, DataError> {
-        return try {
-            val countries = radioService.getCountries().map { it.toDomain() }
-            Result.Success(countries)
-        } catch (e: Exception) {
-            Result.Error(NetworkErrorMapper.mapException(e))
-        }
-    }
+    override fun getPagedCountries():Flow<PagingData<Country>> {
 
-    override suspend fun getAllStationsByYourCountry(): Result<List<RadioStation>, DataError> {
-        return try {
-            val countries = radioService.getAllStations().map { it.toDomain() }
-            Result.Success(countries)
-        } catch (e: Exception) {
-            Result.Error(NetworkErrorMapper.mapException(e))
+        val pagingSourceFactory = { database.countriesDao().getAllCountries() }
+        return  Pager(
+            config = PagingConfig(pageSize = 10),
+            remoteMediator = RadioCountiesRemoteMediator(
+                radioService = radioService,
+                database = database,
+                logger = logger,
+                userPreferences = userPreferences
+            ),
+            pagingSourceFactory = pagingSourceFactory
+        ).flow.map { pagingData ->
+            pagingData.map { it.toDomain() }
         }
     }
 

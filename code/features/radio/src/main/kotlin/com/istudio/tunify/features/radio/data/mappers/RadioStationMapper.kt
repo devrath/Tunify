@@ -1,6 +1,6 @@
 package com.istudio.tunify.features.radio.data.mappers
 
-import com.istudio.tunify.core.database.RadioStationEntity
+import com.istudio.tunify.core.database.entities.RadioStationEntity
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.network.NetworkConstants.FLAG_BASE_URL
 import com.istudio.tunify.core.network.NetworkConstants.FLAG_SIZE_PATH
