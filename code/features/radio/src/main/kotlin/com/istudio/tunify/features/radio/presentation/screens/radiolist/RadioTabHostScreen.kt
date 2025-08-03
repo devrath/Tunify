@@ -57,7 +57,8 @@ fun RadioTabHostScreen(
                     onStationClick = onStationSelected
                 )
                 1 -> RadioListCountryScreen(
-                    viewModel = radioListVm
+                    viewModel = radioListVm,
+                    onCountryClick = {}
                 )
                 2 -> RadioListLanguageScreen()
             }
