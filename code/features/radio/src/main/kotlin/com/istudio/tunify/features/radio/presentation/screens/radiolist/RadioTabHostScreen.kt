@@ -15,6 +15,7 @@ import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.Rad
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListLanguageScreen
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RadioTabHostScreen(
     radioListVm: RadioListScreenVm,
@@ -30,6 +31,15 @@ fun RadioTabHostScreen(
     val coroutineScope = rememberCoroutineScope()
 
     Column(modifier = Modifier.fillMaxSize()) {
+
+        CenterAlignedTopAppBar(
+            title = {
+                Text(
+                    text = "Radio",
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
+        )
 
         ScrollableTabRow(
             selectedTabIndex = pagerState.currentPage,
