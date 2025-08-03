@@ -19,10 +19,10 @@ import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.features.radio.presentation.screens.player.PlayerScreen
 import com.istudio.tunify.features.radio.presentation.screens.player.PlayerViewModel
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.TunifyErrorDialog
-import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreenVm
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioTabHostScreen
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -54,17 +54,16 @@ fun NavigationRoot(
         entryDecorators = decorators(),
         entryProvider = entryProvider {
             entry<Screen.RadioList> {
-                RadioListScreen(
-                    viewModel = radioListVm,
+                RadioTabHostScreen(
+                    radioListVm = radioListVm,
                     isPlaying = isPlaying,
                     isBuffering = isBuffering,
-                    currentPlayingStation = currentPlayingStation
-                ) {
-                    // Set the new media
-                    playerVm.resetMedia(it)
-                    // Open the player and start playing
-                    backStack.add(Screen.RadioPlayer(it))
-                }
+                    currentPlayingStation = currentPlayingStation,
+                    onStationSelected = { station ->
+                        playerVm.resetMedia(station)
+                        backStack.add(Screen.RadioPlayer(station))
+                    }
+                )
             }
             entry<Screen.RadioPlayer>() { key ->
                 LaunchedEffect(key.radioStation.id) {

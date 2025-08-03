@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.istudio.tunify.features.radio.presentation.screens.radiolist
+package com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,14 +21,14 @@ import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.presentation.designsystem.theme.previews.ThemePreviews
 import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
 import com.istudio.tunify.core.presentation.ui.TunifyLoader
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreenVm
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioListCardContainer
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListCard
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListLoader
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListRetry
-import androidx.compose.runtime.collectAsState
 
 @Composable
-fun RadioListScreen(
+fun RadioListAllScreen(
     modifier: Modifier = Modifier,
     viewModel: RadioListScreenVm,
     isBuffering: Boolean,

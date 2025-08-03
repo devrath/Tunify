@@ -51,7 +51,7 @@ fun MainScreen(viewModel: MainActivityVM) {
 
     // Display UI based on the current permission state
     when (uiState) {
-        MainUiState.NavigateToRadio ->  NavigationRoot()
+        is MainUiState.NavigateToRadio ->  NavigationRoot()
 
         is MainUiState.PermissionGranted -> {
             viewModel.saveUserLocation()
