@@ -21,6 +21,7 @@ import com.istudio.tunify.features.radio.presentation.screens.player.PlayerViewM
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.TunifyErrorDialog
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreenVm
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.media3.common.util.Log
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioTabHostScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListLanguageScreen
@@ -73,17 +74,18 @@ fun NavigationRoot(
                 )
             }
             entry<Screen.RadioListByCountry>() { key ->
-
+                Log.d("RadioListByCountry","")
 
             }
 
             entry<Screen.RadioListByLanguage>() { key ->
+                Log.d("RadioListByLanguage","")
                 RadioListLanguageScreen(
-                    viewModel = hiltViewModel(),
+                    viewModel = radioListVm,
                     language = key.language.name,
-                    isBuffering = false,
-                    isPlaying = false,
-                    currentPlayingStation = null,
+                    isBuffering = isBuffering,
+                    isPlaying = isPlaying,
+                    currentPlayingStation = currentPlayingStation,
                     onStationClick = { station ->
                         playerVm.resetMedia(station)
                         backStack.add(Screen.RadioPlayer(station))

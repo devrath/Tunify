@@ -3,6 +3,7 @@ package com.istudio.tunify.features.radio.presentation.screens.radiolist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.istudio.tunify.core.domain.util.DataError
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.domain.FetchAllPagedCountriesUseCase
@@ -56,6 +57,7 @@ class RadioListScreenVm @Inject constructor(
             .filterNotNull()
             .flatMapLatest { language ->
                 fetchAllPagedStationsByLanguageUseCase(language)
+                    .cachedIn(viewModelScope)
             }
             .stateIn(
                 scope = viewModelScope,
