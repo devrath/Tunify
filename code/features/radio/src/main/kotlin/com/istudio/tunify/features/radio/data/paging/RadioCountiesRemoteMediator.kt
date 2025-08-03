@@ -68,13 +68,26 @@ class RadioCountiesRemoteMediator @Inject constructor(
     private suspend fun fetchFromRemoteAndCache(now: Long) = withContext(Dispatchers.IO) {
         logger.d("RadioCountiesRemoteMediator: Fetching data from server...")
 
+        // Step 1: Clear old cached countries
         database.countriesDao().clearCountries()
 
-        val countries = radioService.getCountries()
-        database.countriesDao().insertAll(countries.map { it.toEntity() })
+        // Step 2: Get all stored radio stations
+        val allStations = database.radioStationDao().getAllStationsForSorting()
+        val stationCountries = allStations.map { it.country }.toSet()
 
+        // Step 3: Get full country list from server
+        val countriesFromServer = radioService.getCountries()
+
+        // Step 4: Filter countries that any station actually uses
+        val filteredCountries = countriesFromServer.filter { it.countryName in stationCountries }
+
+        // Step 5: Insert filtered list to DB
+        database.countriesDao().insertAll(filteredCountries.map { it.toEntity() })
+
+        // Step 6: Update fetch timestamp
         userPreferences.updateCountriesLastFetchTimestamp(now)
 
         logger.d("RadioCountiesRemoteMediator: Fetch + Cache completed")
     }
+
 }

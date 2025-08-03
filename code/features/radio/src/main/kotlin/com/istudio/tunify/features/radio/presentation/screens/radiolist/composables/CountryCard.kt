@@ -54,15 +54,5 @@ fun CountryCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-
-        // Station count chip-style indicator
-        Text(
-            text = "${country.stationCount} Stations",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-        )
     }
 }
