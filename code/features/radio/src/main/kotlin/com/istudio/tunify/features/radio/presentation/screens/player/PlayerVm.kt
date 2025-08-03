@@ -129,6 +129,23 @@ class PlayerViewModel @Inject constructor(
         _uiState.update { it.copy(volume = volume) }
     }
 
+    // Called when user user changes the media
+    fun resetMedia(it: RadioStation) {
+        // Stop the existing media if it's playing
+        devicePlayerManager.apply {
+            if (isPlaying()) {
+                pause()
+                stop()
+            }
+        }
+        // Clear the player states
+        _uiState.value = PlayerUiState()
+        // Set the new radio station
+        setRadioStation(it)
+        //initialise the player and play
+        initializePlayer()
+    }
+
     /*---------------------------------------------------------------------------------------------
      * Cast Player Logic
      *--------------------------------------------------------------------------------------------*/

@@ -59,7 +59,12 @@ fun NavigationRoot(
                     isPlaying = isPlaying,
                     isBuffering = isBuffering,
                     currentPlayingStation = currentPlayingStation
-                ) { backStack.add(Screen.RadioPlayer(it)) }
+                ) {
+                    // Set the new media
+                    playerVm.resetMedia(it)
+                    // Open the player and start playing
+                    backStack.add(Screen.RadioPlayer(it))
+                }
             }
             entry<Screen.RadioPlayer>() { key ->
                 LaunchedEffect(key.radioStation.id) {
