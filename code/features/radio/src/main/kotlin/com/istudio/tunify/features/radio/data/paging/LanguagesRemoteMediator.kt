@@ -70,8 +70,14 @@ class LanguagesRemoteMediator @Inject constructor(
 
         database.languagesDao().clearLanguages()
 
-        val languages = radioService.getLanguages()
-        database.languagesDao().insertAll(languages.map { it.toEntity() })
+        val allStations = database.radioStationDao().getAllStationsForSorting() // All radio stations
+        val stationLanguages = allStations.map { it.language }.toSet() // List of languages from available stations
+
+        val languagesFromServer = radioService.getLanguages() // All languages from server
+
+        val filteredLanguages = languagesFromServer.filter { it.languageName in stationLanguages } // Filter languages that are available in the stations
+
+        database.languagesDao().insertAll(filteredLanguages.map { it.toEntity() })
 
         userPreferences.updateLanguagesLastFetchTimestamp(now)
 

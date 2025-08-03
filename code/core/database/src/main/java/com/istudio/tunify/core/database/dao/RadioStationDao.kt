@@ -24,4 +24,8 @@ interface RadioStationDao {
 
     @Query("DELETE FROM radio_stations")
     suspend fun clearAll()
+
+
+    @Query("SELECT * FROM radio_stations")
+    fun getAllStationsForSorting(): List<RadioStationEntity>
 }
