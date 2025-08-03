@@ -1,30 +1,22 @@
 package com.istudio.tunify.features.radio.presentation.screens.radiolist.composables
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.istudio.tunify.core.model.Language
+import kotlin.math.abs
 
 @Composable
 fun LanguageCard(
@@ -32,6 +24,14 @@ fun LanguageCard(
     language: Language,
     onClick: () -> Unit
 ) {
+    val bgColor = remember(language.name) {
+        val hash = abs(language.name.hashCode())
+        val hue = hash % 360       // Hue in degrees
+        val saturation = 0.5f      // 50% saturation
+        val lightness = 0.45f      // Adjust for dark/light themes
+        hslToColor(hue.toFloat(), saturation, lightness)
+    }
+
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
@@ -47,23 +47,24 @@ fun LanguageCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
-            // First Letter as Icon
+            // First letter icon
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .padding(4.dp)
+                    .size(56.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .background(bgColor),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = language.name.firstOrNull()?.uppercase() ?: "?",
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
             }
 
-            // Language Name
+            // Language name
             Text(
                 text = language.name,
                 style = MaterialTheme.typography.titleMedium,
@@ -73,7 +74,7 @@ fun LanguageCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            // Station Count Chip
+            // Station count chip
             Surface(
                 shape = RoundedCornerShape(50),
                 color = MaterialTheme.colorScheme.secondaryContainer
@@ -87,4 +88,25 @@ fun LanguageCard(
             }
         }
     }
+}
+
+fun hslToColor(hue: Float, saturation: Float, lightness: Float): Color {
+    val c = (1 - abs(2 * lightness - 1)) * saturation
+    val x = c * (1 - abs((hue / 60f) % 2 - 1))
+    val m = lightness - c / 2f
+
+    val (r1, g1, b1) = when {
+        hue < 60f -> Triple(c, x, 0f)
+        hue < 120f -> Triple(x, c, 0f)
+        hue < 180f -> Triple(0f, c, x)
+        hue < 240f -> Triple(0f, x, c)
+        hue < 300f -> Triple(x, 0f, c)
+        else -> Triple(c, 0f, x)
+    }
+
+    return Color(
+        red = r1 + m,
+        green = g1 + m,
+        blue = b1 + m
+    )
 }
