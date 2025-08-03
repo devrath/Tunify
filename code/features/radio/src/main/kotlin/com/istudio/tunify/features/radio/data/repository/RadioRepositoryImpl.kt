@@ -19,6 +19,8 @@ import com.istudio.tunify.core.logger.Logger
 import com.istudio.tunify.core.model.Language
 import com.istudio.tunify.core.preferences.service.UserPreferences
 import com.istudio.tunify.features.radio.data.paging.LanguagesRemoteMediator
+import com.istudio.tunify.features.radio.data.paging.RadioByCountryRemoteMediator
+import com.istudio.tunify.features.radio.data.paging.RadioByLanguageRemoteMediator
 import com.istudio.tunify.features.radio.data.paging.RadioCountiesRemoteMediator
 import com.istudio.tunify.features.radio.data.paging.RadioRemoteMediator
 import kotlinx.coroutines.flow.map
@@ -70,6 +72,32 @@ class RadioRepositoryImpl @Inject constructor(
         return Pager(
             config = PagingConfig(pageSize = 10),
             remoteMediator = RadioRemoteMediator(radioService, database, logger, userPreferences),
+            pagingSourceFactory = pagingSourceFactory
+        ).flow.map { pagingData ->
+            pagingData.map {
+                it.toDomain()
+            }
+        }
+    }
+
+    override fun getPagedRadioStationsByLanguage(languageName: String): Flow<PagingData<RadioStation>> {
+        val pagingSourceFactory = { database.radioStationDao().getStationsByLanguage(languageName) }
+        return Pager(
+            config = PagingConfig(pageSize = 10),
+            remoteMediator = RadioByLanguageRemoteMediator(logger),
+            pagingSourceFactory = pagingSourceFactory
+        ).flow.map { pagingData ->
+            pagingData.map {
+                it.toDomain()
+            }
+        }
+    }
+
+    override fun getPagedRadioStationsByCountry(countryName: String): Flow<PagingData<RadioStation>> {
+        val pagingSourceFactory = { database.radioStationDao().getStationsByCountry(countryName) }
+        return Pager(
+            config = PagingConfig(pageSize = 10),
+            remoteMediator = RadioByCountryRemoteMediator(logger),
             pagingSourceFactory = pagingSourceFactory
         ).flow.map { pagingData ->
             pagingData.map {

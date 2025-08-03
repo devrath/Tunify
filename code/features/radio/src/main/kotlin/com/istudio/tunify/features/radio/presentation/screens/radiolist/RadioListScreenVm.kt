@@ -4,34 +4,77 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import com.istudio.tunify.core.domain.util.DataError
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
-import javax.inject.Inject
-import com.istudio.tunify.core.domain.util.Result
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.domain.FetchAllPagedCountriesUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedLanguagesUseCase
+import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsByLanguageUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class RadioListScreenVm @Inject constructor(
-    private val fetchAllPagedStationsUseCase: FetchAllPagedStationsUseCase,
-    private val fetchAllPagedCountriesUseCase: FetchAllPagedCountriesUseCase,
-    private val fetchAllPagedLanguagesUseCase: FetchAllPagedLanguagesUseCase
+    fetchAllPagedStationsUseCase: FetchAllPagedStationsUseCase,
+    fetchAllPagedCountriesUseCase: FetchAllPagedCountriesUseCase,
+    fetchAllPagedLanguagesUseCase: FetchAllPagedLanguagesUseCase,
+    private val fetchAllPagedStationsByLanguageUseCase: FetchAllPagedStationsByLanguageUseCase
 ) : ViewModel() {
 
+    // ----------------------------------
+    // UI State (e.g., for global screen state)
+    // ----------------------------------
     private val _uiState = MutableStateFlow<UiState>(UiState.Loading)
     val uiState: StateFlow<UiState> = _uiState
 
+    // ----------------------------------
+    // Paging Flows
+    // ----------------------------------
+
+    // All stations (default)
     val radioStations = fetchAllPagedStationsUseCase()
+
+    // All countries
     val countries = fetchAllPagedCountriesUseCase()
+
+    // All languages
     val languages = fetchAllPagedLanguagesUseCase()
+
+    // Selected language (used to trigger filtered station paging)
+    private val selectedLanguage = MutableStateFlow<String?>(null)
+
+    // Stations filtered by selected language
+    val radioStationsByLanguage: StateFlow<PagingData<RadioStation>> =
+        selectedLanguage
+            .filterNotNull()
+            .flatMapLatest { language ->
+                fetchAllPagedStationsByLanguageUseCase(language)
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.Lazily,
+                initialValue = PagingData.empty()
+            )
+
+    // ----------------------------------
+    // Events
+    // ----------------------------------
+
+    fun onLanguageSelected(language: String) {
+        selectedLanguage.value = language
+    }
+
 }
 
 sealed class UiState {
-    data object Loading : UiState()
+    data object Loading: UiState()
     data class Success(val data: PagingData<RadioStation>) : UiState()
     data class Error(val error: DataError) : UiState()
 }

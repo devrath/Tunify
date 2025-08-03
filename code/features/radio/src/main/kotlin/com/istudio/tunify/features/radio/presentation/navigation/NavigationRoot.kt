@@ -23,6 +23,7 @@ import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioLis
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioTabHostScreen
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListLanguageScreen
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -75,6 +76,21 @@ fun NavigationRoot(
 
 
             }
+
+            entry<Screen.RadioListByLanguage>() { key ->
+                RadioListLanguageScreen(
+                    viewModel = hiltViewModel(),
+                    language = key.language.name,
+                    isBuffering = false,
+                    isPlaying = false,
+                    currentPlayingStation = null,
+                    onStationClick = { station ->
+                        playerVm.resetMedia(station)
+                        backStack.add(Screen.RadioPlayer(station))
+                    }
+                )
+            }
+
             entry<Screen.RadioPlayer>() { key ->
                 LaunchedEffect(key.radioStation.id) {
                     playerVm.setRadioStation(key.radioStation)
