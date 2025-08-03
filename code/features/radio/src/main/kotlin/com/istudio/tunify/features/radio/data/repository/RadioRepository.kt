@@ -4,11 +4,13 @@ import androidx.paging.PagingData
 import com.istudio.tunify.core.domain.util.DataError
 import com.istudio.tunify.core.model.Country
 import com.istudio.tunify.core.domain.util.Result
+import com.istudio.tunify.core.model.Language
 import com.istudio.tunify.core.model.RadioStation
 import kotlinx.coroutines.flow.Flow
 
 
 interface RadioRepository {
     fun getPagedCountries(): Flow<PagingData<Country>>
+    fun getPagedLanguages(): Flow<PagingData<Language>>
     fun getPagedRadioStations(): Flow<PagingData<RadioStation>>
 }

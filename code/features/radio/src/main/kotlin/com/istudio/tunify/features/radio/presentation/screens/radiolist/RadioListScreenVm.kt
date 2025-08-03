@@ -12,12 +12,14 @@ import javax.inject.Inject
 import com.istudio.tunify.core.domain.util.Result
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.domain.FetchAllPagedCountriesUseCase
+import com.istudio.tunify.features.radio.domain.FetchAllPagedLanguagesUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsUseCase
 
 @HiltViewModel
 class RadioListScreenVm @Inject constructor(
     private val fetchAllPagedStationsUseCase: FetchAllPagedStationsUseCase,
-    private val fetchAllPagedCountriesUseCase: FetchAllPagedCountriesUseCase
+    private val fetchAllPagedCountriesUseCase: FetchAllPagedCountriesUseCase,
+    private val fetchAllPagedLanguagesUseCase: FetchAllPagedLanguagesUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState>(UiState.Loading)
@@ -25,6 +27,7 @@ class RadioListScreenVm @Inject constructor(
 
     val radioStations = fetchAllPagedStationsUseCase()
     val countries = fetchAllPagedCountriesUseCase()
+    val languages = fetchAllPagedLanguagesUseCase()
 }
 
 sealed class UiState {

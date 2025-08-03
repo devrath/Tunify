@@ -2,6 +2,7 @@ package com.istudio.tunify.core.database
 
 import android.content.Context
 import androidx.room.Room
+import com.istudio.tunify.core.database.dao.LanguagesDao
 import com.istudio.tunify.core.database.dao.RadioStationDao
 import dagger.Module
 import dagger.Provides
@@ -32,4 +33,7 @@ object RadioDatabaseModule {
 
     @Provides
     fun provideCountiesDao(db: RadioDatabase): RadioStationDao = db.radioStationDao()
+
+    @Provides
+    fun provideLanguagesDao(db: RadioDatabase): LanguagesDao = db.languagesDao()
 }

@@ -12,4 +12,7 @@ interface UserPreferences {
 
     val countriesLastFetchTimestamp: Flow<Long>
     suspend fun updateCountriesLastFetchTimestamp(timeMillis: Long = System.currentTimeMillis())
+
+    val languagesLastFetchTimestamp: Flow<Long>
+    suspend fun updateLanguagesLastFetchTimestamp(timeMillis: Long = System.currentTimeMillis())
 }

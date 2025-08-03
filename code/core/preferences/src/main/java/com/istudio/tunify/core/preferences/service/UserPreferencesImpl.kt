@@ -16,6 +16,7 @@ class UserPreferencesImpl @Inject constructor(
         private val LONGITUDE_KEY = doublePreferencesKey("longitude")
         private val LAST_FETCH_KEY = longPreferencesKey("last_fetch_timestamp")
         private val COUNTRIES_LAST_FETCH_KEY = longPreferencesKey("countries_last_fetch_timestamp")
+        private val LANGUAGES_LAST_FETCH_KEY = longPreferencesKey("languages_last_fetch_timestamp")
     }
 
     override val latitude: Flow<Double> = context.appDataStore.data.map {
@@ -50,6 +51,16 @@ class UserPreferencesImpl @Inject constructor(
     override suspend fun updateCountriesLastFetchTimestamp(timeMillis: Long) {
         context.appDataStore.edit {
             it[COUNTRIES_LAST_FETCH_KEY] = timeMillis
+        }
+    }
+
+    override val languagesLastFetchTimestamp: Flow<Long> = context.appDataStore.data.map {
+        it[LANGUAGES_LAST_FETCH_KEY] ?: 0L
+    }
+
+    override suspend fun updateLanguagesLastFetchTimestamp(timeMillis: Long) {
+        context.appDataStore.edit {
+            it[LANGUAGES_LAST_FETCH_KEY] = timeMillis
         }
     }
 }

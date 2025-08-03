@@ -60,7 +60,10 @@ fun RadioTabHostScreen(
                     viewModel = radioListVm,
                     onCountryClick = {}
                 )
-                2 -> RadioListLanguageScreen()
+                2 -> RadioListLanguageScreen(
+                    viewModel = radioListVm,
+                    onLanguageClick = {}
+                )
             }
         }
     }

@@ -16,7 +16,9 @@ import androidx.paging.PagingConfig
 import androidx.paging.map
 import com.istudio.tunify.core.database.RadioDatabase
 import com.istudio.tunify.core.logger.Logger
+import com.istudio.tunify.core.model.Language
 import com.istudio.tunify.core.preferences.service.UserPreferences
+import com.istudio.tunify.features.radio.data.paging.LanguagesRemoteMediator
 import com.istudio.tunify.features.radio.data.paging.RadioCountiesRemoteMediator
 import com.istudio.tunify.features.radio.data.paging.RadioRemoteMediator
 import kotlinx.coroutines.flow.map
@@ -35,6 +37,22 @@ class RadioRepositoryImpl @Inject constructor(
         return  Pager(
             config = PagingConfig(pageSize = 10),
             remoteMediator = RadioCountiesRemoteMediator(
+                radioService = radioService,
+                database = database,
+                logger = logger,
+                userPreferences = userPreferences
+            ),
+            pagingSourceFactory = pagingSourceFactory
+        ).flow.map { pagingData ->
+            pagingData.map { it.toDomain() }
+        }
+    }
+
+    override fun getPagedLanguages(): Flow<PagingData<Language>> {
+        val pagingSourceFactory = { database.languagesDao().getAllLanguages() }
+        return  Pager(
+            config = PagingConfig(pageSize = 10),
+            remoteMediator = LanguagesRemoteMediator(
                 radioService = radioService,
                 database = database,
                 logger = logger,
