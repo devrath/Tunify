@@ -33,7 +33,7 @@ class RadioCountiesRemoteMediator @Inject constructor(
         loadType: LoadType,
         state: PagingState<Int, CountryEntity>
     ): MediatorResult {
-        logger.d("RadioRemoteMediator: LoadType = $loadType | Anchor = ${state.anchorPosition}")
+        logger.d("RadioCountiesRemoteMediator: LoadType = $loadType | Anchor = ${state.anchorPosition}")
 
         if (loadType != LoadType.REFRESH) {
             return MediatorResult.Success(endOfPaginationReached = true)
@@ -41,12 +41,12 @@ class RadioCountiesRemoteMediator @Inject constructor(
 
         return try {
             val now = System.currentTimeMillis()
-            val lastFetchTime = userPreferences.lastFetchTimestamp.first()
+            val lastFetchTime = userPreferences.countriesLastFetchTimestamp.first()
 
             val isStale = now - lastFetchTime >= ONE_WEEK_MILLIS
 
             if (!isStale) {
-                logger.d("RadioRemoteMediator countries: Skipping fetch (cached within last 7 days)")
+                logger.d("RadioCountiesRemoteMediator: Skipping fetch (cached within last 7 days)")
                 return MediatorResult.Success(endOfPaginationReached = true)
             }
 
@@ -54,27 +54,27 @@ class RadioCountiesRemoteMediator @Inject constructor(
 
             MediatorResult.Success(endOfPaginationReached = true)
         } catch (e: IOException) {
-            logger.e(e, "RadioRemoteMediator countries: IO error")
+            logger.e(e, "RadioCountiesRemoteMediator: IO error")
             MediatorResult.Error(e)
         } catch (e: HttpException) {
-            logger.e(e, "RadioRemoteMediator countries: HTTP error")
+            logger.e(e, "RadioCountiesRemoteMediator: HTTP error")
             MediatorResult.Error(e)
         } catch (e: Exception) {
-            logger.e(e, "RadioRemoteMediator countries: Unexpected error")
+            logger.e(e, "RadioCountiesRemoteMediator: Unexpected error")
             MediatorResult.Error(e)
         }
     }
 
     private suspend fun fetchFromRemoteAndCache(now: Long) = withContext(Dispatchers.IO) {
-        logger.d("RadioRemoteMediator countries: Fetching data from server...")
+        logger.d("RadioCountiesRemoteMediator: Fetching data from server...")
 
         database.countriesDao().clearCountries()
 
         val countries = radioService.getCountries()
         database.countriesDao().insertAll(countries.map { it.toEntity() })
 
-        userPreferences.updateLastFetchTimestamp(now)
+        userPreferences.updateCountriesLastFetchTimestamp(now)
 
-        logger.d("RadioRemoteMediator countries: Fetch + Cache completed")
+        logger.d("RadioCountiesRemoteMediator: Fetch + Cache completed")
     }
 }
