@@ -1,19 +1,28 @@
 package com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.istudio.tunify.core.model.Country
 import com.istudio.tunify.core.model.RadioStation
@@ -47,51 +56,45 @@ fun RadioListCountryScreen(
         }
 
         is LoadState.NotLoading -> {
-            LazyColumn(
-                contentPadding = PaddingValues(vertical = 16.dp),
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(3),
+                contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = modifier.fillMaxSize().background(
-                    MaterialTheme.colorScheme.background
-                )
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
             ) {
                 items(
                     count = countries.itemCount,
-                    key = countries.itemKey { it.countryCode }
+                    key = countries.itemKey { it.countryCode },
+                    contentType = countries.itemContentType { "country" }
                 ) { index ->
-
                     val country = countries[index]
-
                     if (country != null) {
-                        RadioListCardContainer(
-                            onClick = { onCountryClick(country) },
-                            content = {
-                                CountryCard(country = country)
-                            }
+                        CountryCard(
+                            country = country,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(1f) // square grid item
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.primaryContainer)
+                                .padding(12.dp)
+                                .clickable { onCountryClick(country) }
                         )
                     }
                 }
 
-                // Show loader at the bottom if appending
                 if (countries.loadState.append is LoadState.Loading) {
-                    item {
-                        RadioListCardContainer(
-                            onClick = {  },
-                            content = { RadioStationListLoader() }
-                        )
+                    item(span = { GridItemSpan(3) }) {
+                        RadioStationListLoader()
                     }
                 }
 
-                // Show retry at bottom if appending failed
                 if (countries.loadState.append is LoadState.Error) {
-                    item {
-                        val message =
-                            (countries.loadState.append as LoadState.Error).error.localizedMessage
-                        RadioListCardContainer(
-                            onClick = { countries.retry() },
-                            content = {
-                                RadioStationListRetry(message = message ?: "Failed to load more")
-                            }
-                        )
+                    item(span = { GridItemSpan(3) }) {
+                        val message = (countries.loadState.append as LoadState.Error).error.localizedMessage
+                        RadioStationListRetry(message = message ?: "Failed to load more")
                     }
                 }
             }
