@@ -23,6 +23,7 @@ import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioLis
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.media3.common.util.Log
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListCountriesScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioTabHostScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListLanguageScreen
 
@@ -75,7 +76,20 @@ fun NavigationRoot(
             }
             entry<Screen.RadioListByCountry>() { key ->
                 Log.d("RadioListByCountry","")
-
+                RadioListCountriesScreen(
+                    viewModel = radioListVm,
+                    country = key.country.countryName,
+                    isBuffering = isBuffering,
+                    isPlaying = isPlaying,
+                    currentPlayingStation = currentPlayingStation,
+                    onStationClick = { station ->
+                        playerVm.resetMedia(station)
+                        backStack.add(Screen.RadioPlayer(station))
+                    },
+                    onBackClick = {
+                        backStack.removeLastOrNull()
+                    }
+                )
             }
 
             entry<Screen.RadioListByLanguage>() { key ->

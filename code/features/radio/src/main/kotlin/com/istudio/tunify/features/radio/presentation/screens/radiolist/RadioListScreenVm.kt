@@ -8,6 +8,7 @@ import com.istudio.tunify.core.domain.util.DataError
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.domain.FetchAllPagedCountriesUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedLanguagesUseCase
+import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsByCountryUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsByLanguageUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,7 +27,8 @@ class RadioListScreenVm @Inject constructor(
     fetchAllPagedStationsUseCase: FetchAllPagedStationsUseCase,
     fetchAllPagedCountriesUseCase: FetchAllPagedCountriesUseCase,
     fetchAllPagedLanguagesUseCase: FetchAllPagedLanguagesUseCase,
-    private val fetchAllPagedStationsByLanguageUseCase: FetchAllPagedStationsByLanguageUseCase
+    private val fetchAllPagedStationsByLanguageUseCase: FetchAllPagedStationsByLanguageUseCase,
+    private val fetchAllPagedStationsByCountryUseCase: FetchAllPagedStationsByCountryUseCase
 ) : ViewModel() {
 
     // ----------------------------------
@@ -51,6 +53,9 @@ class RadioListScreenVm @Inject constructor(
     // Selected language (used to trigger filtered station paging)
     private val selectedLanguage = MutableStateFlow<String?>(null)
 
+    // Selected country (used to trigger filtered station paging)
+    private val selectedCountry = MutableStateFlow<String?>(null)
+
     // Stations filtered by selected language
     val radioStationsByLanguage: StateFlow<PagingData<RadioStation>> =
         selectedLanguage
@@ -65,12 +70,30 @@ class RadioListScreenVm @Inject constructor(
                 initialValue = PagingData.empty()
             )
 
+    // Stations filtered by selected language
+    val radioStationsByCountry: StateFlow<PagingData<RadioStation>> =
+        selectedCountry
+            .filterNotNull()
+            .flatMapLatest { country ->
+                fetchAllPagedStationsByCountryUseCase(country)
+                    .cachedIn(viewModelScope)
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.Lazily,
+                initialValue = PagingData.empty()
+            )
+
     // ----------------------------------
     // Events
     // ----------------------------------
 
     fun onLanguageSelected(language: String) {
         selectedLanguage.value = language
+    }
+
+    fun onCountrySelected(language: String) {
+        selectedCountry.value = language
     }
 
 }

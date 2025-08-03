@@ -12,7 +12,7 @@ sealed class Screen : NavKey{
     @Serializable
     data class RadioPlayer(val radioStation: RadioStation) : Screen()
     @Serializable
-    data class RadioListByCountry(val radioStation: Country) : Screen()
+    data class RadioListByCountry(val country: Country) : Screen()
     @Serializable
     data class RadioListByLanguage(val language: Language) : Screen()
 }
