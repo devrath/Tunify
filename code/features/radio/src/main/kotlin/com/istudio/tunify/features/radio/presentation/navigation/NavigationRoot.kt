@@ -89,6 +89,9 @@ fun NavigationRoot(
                     onStationClick = { station ->
                         playerVm.resetMedia(station)
                         backStack.add(Screen.RadioPlayer(station))
+                    },
+                    onBackClick = {
+                        backStack.removeLastOrNull()
                     }
                 )
             }
