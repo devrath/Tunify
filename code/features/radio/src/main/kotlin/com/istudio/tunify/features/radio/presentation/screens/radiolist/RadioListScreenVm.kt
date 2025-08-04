@@ -36,6 +36,37 @@ class RadioListScreenVm @Inject constructor(
     private val fetchAllPagedStationsByCountryUseCase: FetchAllPagedStationsByCountryUseCase
 ) : ViewModel() {
 
+    private val _isSearching = MutableStateFlow(false)
+    val isSearching: StateFlow<Boolean> = _isSearching
+
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery
+
+    private val _isMenuExpanded = MutableStateFlow(false)
+    val isMenuExpanded: StateFlow<Boolean> = _isMenuExpanded
+
+
+    fun toggleSearch() {
+        _isSearching.value = !_isSearching.value
+        if(!_isSearching.value){
+            _searchQuery.value = "" // If searching is disabled, Then clear the search query
+        }
+    }
+
+    fun updateSearchQuery(query: String) {
+        _searchQuery.value = query
+    }
+
+    fun setMenuExpanded(expanded: Boolean) {
+        _isMenuExpanded.value = expanded
+    }
+
+    fun resetSearchState() {
+        _isSearching.value = false
+        _searchQuery.value = ""
+    }
+
+
     // ----------------------------
     // UI State
     // ----------------------------

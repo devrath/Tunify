@@ -37,9 +37,9 @@ fun RadioTabHostScreen(
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { tabs.size })
     val coroutineScope = rememberCoroutineScope()
 
-    var isSearching by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
-    var isMenuExpanded by remember { mutableStateOf(false) }
+    val isSearching by radioListVm.isSearching.collectAsState()
+    val searchQuery by radioListVm.searchQuery.collectAsState()
+    val isMenuExpanded by radioListVm.isMenuExpanded.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
 
@@ -58,7 +58,7 @@ fun RadioTabHostScreen(
                 if (isSearching) {
                     TextField(
                         value = searchQuery,
-                        onValueChange = { searchQuery = it },
+                        onValueChange = {  radioListVm.updateSearchQuery(it)},
                         placeholder = { Text("Search stations") },
                         singleLine = true,
                         modifier = Modifier
@@ -80,8 +80,7 @@ fun RadioTabHostScreen(
             },
             actions = {
                 IconButton(onClick = {
-                    isSearching = !isSearching
-                    if (!isSearching) searchQuery = ""
+                    radioListVm.toggleSearch()
                 }) {
                     Icon(
                         imageVector = if (isSearching) Icons.Default.Close else Icons.Default.Search,
@@ -89,7 +88,7 @@ fun RadioTabHostScreen(
                     )
                 }
 
-                IconButton(onClick = { isMenuExpanded = true }) {
+                IconButton(onClick = { radioListVm.setMenuExpanded(true) }) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
                         contentDescription = "Menu"
@@ -98,12 +97,12 @@ fun RadioTabHostScreen(
 
                 DropdownMenu(
                     expanded = isMenuExpanded,
-                    onDismissRequest = { isMenuExpanded = false }
+                    onDismissRequest = {radioListVm.setMenuExpanded(false) }
                 ) {
                     DropdownMenuItem(
                         text = { Text("Refresh") },
                         onClick = {
-                            isMenuExpanded = false
+                            radioListVm.setMenuExpanded(false)
                             //radioListVm.refreshAll()
                         }
                     )
@@ -122,6 +121,7 @@ fun RadioTabHostScreen(
                         coroutineScope.launch {
                             pagerState.animateScrollToPage(index)
                         }
+                        radioListVm.resetSearchState()
                     },
                     text = { Text(title) }
                 )
