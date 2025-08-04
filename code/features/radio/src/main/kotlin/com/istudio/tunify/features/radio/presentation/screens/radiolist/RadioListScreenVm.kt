@@ -19,9 +19,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,7 +44,7 @@ class RadioListScreenVm @Inject constructor(
     val uiState: StateFlow<UiState> = _uiState
 
     // ----------------------------
-    // Selected Filters
+    // Filter Selections
     // ----------------------------
 
     private val selectedLanguage = MutableStateFlow<String?>(null)
@@ -52,45 +54,47 @@ class RadioListScreenVm @Inject constructor(
     // Paging Flows
     // ----------------------------
 
-    /** Fetch all radio stations (default) */
+    /** Default: Fetch all radio stations */
     val radioStations: Flow<PagingData<RadioStation>> =
         fetchAllPagedStationsUseCase().cachedIn(viewModelScope)
 
-    /** Fetch all available countries */
+    /** Countries list */
     val countries: Flow<PagingData<Country>> =
         fetchAllPagedCountriesUseCase().cachedIn(viewModelScope)
 
-    /** Fetch all available languages */
+    /** Languages list */
     val languages: Flow<PagingData<Language>> =
         fetchAllPagedLanguagesUseCase().cachedIn(viewModelScope)
 
-    /** Fetch stations filtered by selected language */
+    /** Filter by language */
     val radioStationsByLanguage: StateFlow<PagingData<RadioStation>> =
         selectedLanguage
             .filterNotNull()
             .flatMapLatest { language ->
-                fetchAllPagedStationsByLanguageUseCase(language)
-                    .cachedIn(viewModelScope)
+                fetchAllPagedStationsByLanguageUseCase(language).cachedIn(viewModelScope)
             }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.Lazily,
-                initialValue = PagingData.empty()
-            )
+            .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
 
-    /** Fetch stations filtered by selected country */
+    /** Filter by country */
     val radioStationsByCountry: StateFlow<PagingData<RadioStation>> =
         selectedCountry
             .filterNotNull()
             .flatMapLatest { country ->
-                fetchAllPagedStationsByCountryUseCase(country)
-                    .cachedIn(viewModelScope)
+                fetchAllPagedStationsByCountryUseCase(country).cachedIn(viewModelScope)
             }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.Lazily,
-                initialValue = PagingData.empty()
-            )
+            .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
+
+    /** Combined filter: country + language (if needed) */
+    val filteredStations: StateFlow<PagingData<RadioStation>> =
+        combine(selectedLanguage, selectedCountry) { lang, country ->
+            lang to country
+        }.flatMapLatest { (lang, country) ->
+            when {
+                lang != null -> fetchAllPagedStationsByLanguageUseCase(lang)
+                country != null -> fetchAllPagedStationsByCountryUseCase(country)
+                else -> fetchAllPagedStationsUseCase()
+            }.cachedIn(viewModelScope)
+        }.stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
 
     // ----------------------------
     // UI Event Handlers
@@ -102,6 +106,14 @@ class RadioListScreenVm @Inject constructor(
 
     fun onCountrySelected(country: String) {
         selectedCountry.value = country
+    }
+
+    fun clearLanguageSelection() {
+        selectedLanguage.value = null
+    }
+
+    fun clearCountrySelection() {
+        selectedCountry.value = null
     }
 }
 
