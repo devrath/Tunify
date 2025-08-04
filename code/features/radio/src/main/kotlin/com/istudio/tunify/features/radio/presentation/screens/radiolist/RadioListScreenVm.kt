@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.istudio.tunify.core.domain.util.DataError
+import com.istudio.tunify.core.model.Country
+import com.istudio.tunify.core.model.Language
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.features.radio.domain.FetchAllPagedCountriesUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedLanguagesUseCase
@@ -13,6 +15,7 @@ import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsByLanguageU
 import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,32 +34,37 @@ class RadioListScreenVm @Inject constructor(
     private val fetchAllPagedStationsByCountryUseCase: FetchAllPagedStationsByCountryUseCase
 ) : ViewModel() {
 
-    // ----------------------------------
-    // UI State (e.g., for global screen state)
-    // ----------------------------------
+    // ----------------------------
+    // UI State
+    // ----------------------------
+
     private val _uiState = MutableStateFlow<UiState>(UiState.Loading)
     val uiState: StateFlow<UiState> = _uiState
 
-    // ----------------------------------
-    // Paging Flows
-    // ----------------------------------
+    // ----------------------------
+    // Selected Filters
+    // ----------------------------
 
-    // All stations (default)
-    val radioStations = fetchAllPagedStationsUseCase()
-
-    // All countries
-    val countries = fetchAllPagedCountriesUseCase()
-
-    // All languages
-    val languages = fetchAllPagedLanguagesUseCase()
-
-    // Selected language (used to trigger filtered station paging)
     private val selectedLanguage = MutableStateFlow<String?>(null)
-
-    // Selected country (used to trigger filtered station paging)
     private val selectedCountry = MutableStateFlow<String?>(null)
 
-    // Stations filtered by selected language
+    // ----------------------------
+    // Paging Flows
+    // ----------------------------
+
+    /** Fetch all radio stations (default) */
+    val radioStations: Flow<PagingData<RadioStation>> =
+        fetchAllPagedStationsUseCase().cachedIn(viewModelScope)
+
+    /** Fetch all available countries */
+    val countries: Flow<PagingData<Country>> =
+        fetchAllPagedCountriesUseCase().cachedIn(viewModelScope)
+
+    /** Fetch all available languages */
+    val languages: Flow<PagingData<Language>> =
+        fetchAllPagedLanguagesUseCase().cachedIn(viewModelScope)
+
+    /** Fetch stations filtered by selected language */
     val radioStationsByLanguage: StateFlow<PagingData<RadioStation>> =
         selectedLanguage
             .filterNotNull()
@@ -70,7 +78,7 @@ class RadioListScreenVm @Inject constructor(
                 initialValue = PagingData.empty()
             )
 
-    // Stations filtered by selected language
+    /** Fetch stations filtered by selected country */
     val radioStationsByCountry: StateFlow<PagingData<RadioStation>> =
         selectedCountry
             .filterNotNull()
@@ -84,19 +92,22 @@ class RadioListScreenVm @Inject constructor(
                 initialValue = PagingData.empty()
             )
 
-    // ----------------------------------
-    // Events
-    // ----------------------------------
+    // ----------------------------
+    // UI Event Handlers
+    // ----------------------------
 
     fun onLanguageSelected(language: String) {
         selectedLanguage.value = language
     }
 
-    fun onCountrySelected(language: String) {
-        selectedCountry.value = language
+    fun onCountrySelected(country: String) {
+        selectedCountry.value = country
     }
-
 }
+
+// ----------------------------
+// UI State Sealed Class
+// ----------------------------
 
 sealed class UiState {
     data object Loading: UiState()
