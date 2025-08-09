@@ -165,7 +165,6 @@ fun RadioTabHostScreen(
                     isBuffering = isBuffering,
                     currentPlayingStation = currentPlayingStation,
                     onStationClick = onStationSelected
-                    // TODO: Pass searchQuery if filtering required
                 )
                 1 -> RadioListCountryScreen(
                     viewModel = radioListVm,
