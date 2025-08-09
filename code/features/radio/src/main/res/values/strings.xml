@@ -4,4 +4,8 @@
     <string name="str_casting_error_message">The device and the casting device are on different networks.</string>
     <string name="str_action_ok">OK</string>
     <string name="str_try_another_station">"Please try another station"</string>
+    <string name="str_something_went_wrong">"Something went wrong"</string>
+    <string name="str_all_stations">All Stations</string>
+    <string name="str_countries">Countries</string>
+    <string name="str_languages">Languages</string>
 </resources>

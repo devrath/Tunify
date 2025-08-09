@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.istudio.tunify.core.model.Country
@@ -39,7 +40,11 @@ fun RadioTabHostScreen(
     onCountrySelected: (Country) -> Unit,
     onLanguageSelected: (Language) -> Unit
 ) {
-    val tabs = listOf("All Stations", "Countries", "Languages")
+    val tabs = listOf(
+        stringResource(id = R.string.str_all_stations),
+        stringResource(id = R.string.str_countries),
+        stringResource(id = R.string.str_languages)
+    )
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { tabs.size })
     val coroutineScope = rememberCoroutineScope()
 
@@ -47,8 +52,7 @@ fun RadioTabHostScreen(
     val searchQuery by radioListVm.searchQuery.collectAsState()
     val isMenuExpanded by radioListVm.isMenuExpanded.collectAsState()
 
-    Column(modifier = Modifier.fillMaxSize()) {
-
+    Column(modifier = Modifier.fillMaxSize().padding(top = 0.dp)) {
         CenterAlignedTopAppBar(
             navigationIcon = {
                 Icon(
