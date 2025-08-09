@@ -65,8 +65,36 @@ class PlayerViewModel @Inject constructor(
                     playerState = PlayerState.PlayerBuffering,
                     isSystemConnectedToInternet = true
                 )
+                // Reconnect and resume playback
+                startNewMedia() // Start the media playback after reconnection
             } else {
                 _uiState.value = _uiState.value.copy(isSystemConnectedToInternet = false)
+                // Pause the player when disconnected
+                pausePlayerOnDisconnect()
+            }
+        }
+    }
+
+    // Pause the player when connectivity is lost
+    private fun pausePlayerOnDisconnect() {
+        when (_uiState.value.isCasting) {
+            true -> {
+                castPlayerManager.pause()
+                _uiState.update {
+                    it.copy(
+                        isPlaying = false,
+                        playerState = PlayerState.PlayerPaused
+                    )
+                }
+            }
+            false -> {
+                devicePlayerManager.pause()
+                _uiState.update {
+                    it.copy(
+                        isPlaying = false,
+                        playerState = PlayerState.PlayerPaused
+                    )
+                }
             }
         }
     }
