@@ -14,9 +14,11 @@ import javax.inject.Inject
 import androidx.media3.common.MediaMetadata
 import androidx.core.net.toUri
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
+import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
 
 class DevicePlayerManagerImpl @Inject constructor(
     private val sessionController: VideoMediaController,
+    private val networkMonitor: NetworkMonitor,
 ): DevicePlayerManager {
 
     private var mediaController: MediaController? = null
@@ -30,7 +32,7 @@ class DevicePlayerManagerImpl @Inject constructor(
             val controller = sessionController.initialize()
             // Set a listener and pass the controller to the variable along with the onStateChanged callback
             controller.addListener(
-                PlayerStateListener(controller) { state ->
+                PlayerStateListener(controller,networkMonitor) { state ->
                     val isLive = controller.isCurrentMediaItemLive && controller.isCurrentMediaItemDynamic
                     onStateChanged(controller.isPlaying, isLive)
                     onPlayerStateChanged(state)
@@ -86,8 +88,9 @@ class DevicePlayerManagerImpl @Inject constructor(
 
     private fun playerStateListener(
         controller: MediaController,
+        networkMonitor: NetworkMonitor,
         onStateChanged: (Boolean, Boolean) -> Unit
-    ) = PlayerStateListener(controller) { _ ->
+    ) = PlayerStateListener(controller,networkMonitor) { _ ->
         // Check if the current media item is live and dynamic
         val isLive = controller.isCurrentMediaItemLive && controller.isCurrentMediaItemDynamic
         // Notify the caller of the current state

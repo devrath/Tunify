@@ -63,7 +63,7 @@ class PlayerViewModel @Inject constructor(
             if (isConnected) {
                 _uiState.value = _uiState.value.copy(playerState = PlayerState.PlayerBuffering)
             } else {
-                _uiState.value = _uiState.value.copy(playerState = PlayerState.NoConnectivity)
+                _uiState.value = _uiState.value.copy(isSystemConnectedToInternet = false)
             }
         }
     }
@@ -269,7 +269,7 @@ class PlayerViewModel @Inject constructor(
     // Called when there's no internet connection
     private fun noConnectivityEnvironment() {
         _uiState.update {
-            it.copy(playerState = PlayerState.NoConnectivity)
+            it.copy(isSystemConnectedToInternet = false)
         }
     }
 
@@ -287,5 +287,6 @@ data class PlayerUiState(
     val showAudioDialog: Boolean = false,
     val showResolutionDialog: Boolean = false,
     val volume: Float = 0.7f,
-    val isCasting: Boolean = false
+    val isCasting: Boolean = false,
+    val isSystemConnectedToInternet: Boolean = true,
 )

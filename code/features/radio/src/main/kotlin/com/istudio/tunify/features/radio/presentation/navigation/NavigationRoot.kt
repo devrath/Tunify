@@ -46,9 +46,13 @@ fun NavigationRoot(
     val isPlaying = uiState.value.playerState is PlayerState.PlayerPlaying
 
 
-    val errorMessage = (uiState.value.playerState as? PlayerState.PlayerError)?.exception?.message
+    //val errorMessage = (uiState.value.playerState as? PlayerState.PlayerError)?.exception?.message
+    val errorMessage = ""
     val isLive = uiState.value.isLiveStream
     val volume = uiState.value.volume
+    val noConnectivityBySystem = uiState.value.isSystemConnectedToInternet
+    val noConnectivityByPlayer = uiState.value.playerState is PlayerState.PlayerError.NoConnectivity
+    val isConnectedToInternet = !noConnectivityBySystem || !noConnectivityByPlayer
 
     NavDisplay(
         modifier = modifier,
