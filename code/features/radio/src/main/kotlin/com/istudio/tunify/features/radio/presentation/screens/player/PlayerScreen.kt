@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,6 +42,7 @@ fun PlayerScreen(
     isPlaying: Boolean = true,
     isBuffering: Boolean = false,
     isLiveStream: Boolean = false,
+    isConnectedToInternet: Boolean = false,
     volume: Float = 0.7f,
     onVolumeChange: (Float) -> Unit = {},
     onPlayPauseToggle: () -> Unit,
@@ -53,10 +55,9 @@ fun PlayerScreen(
         modifier = modifier
             .fillMaxSize()
             .background(gradient)
-            .padding(24.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
@@ -88,6 +89,25 @@ fun PlayerScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             PlayerControls(onPlayPauseToggle, isPlaying, isBuffering)
+        }
+        if (!isConnectedToInternet) {
+            // Using BoxScope's align modifier within Box to position the bar
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter) // Align to the bottom center
+                    .background(Color.Red) // Change background color if needed
+            ) {
+                Text(
+                    text = "Not connected to the internet",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .fillMaxWidth(), // Ensure the text fills the width
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }

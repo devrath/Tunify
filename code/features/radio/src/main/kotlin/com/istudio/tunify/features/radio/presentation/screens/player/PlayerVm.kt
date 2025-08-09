@@ -61,7 +61,10 @@ class PlayerViewModel @Inject constructor(
     private fun observeConnectivity() {
         connectivityObserver.observeForever { isConnected ->
             if (isConnected) {
-                _uiState.value = _uiState.value.copy(playerState = PlayerState.PlayerBuffering)
+                _uiState.value = _uiState.value.copy(
+                    playerState = PlayerState.PlayerBuffering,
+                    isSystemConnectedToInternet = true
+                )
             } else {
                 _uiState.value = _uiState.value.copy(isSystemConnectedToInternet = false)
             }

@@ -52,7 +52,7 @@ fun NavigationRoot(
     val volume = uiState.value.volume
     val noConnectivityBySystem = uiState.value.isSystemConnectedToInternet
     val noConnectivityByPlayer = uiState.value.playerState is PlayerState.PlayerError.NoConnectivity
-    val isConnectedToInternet = !noConnectivityBySystem || !noConnectivityByPlayer
+    val playerScreenConnectivityStatus = noConnectivityBySystem || noConnectivityByPlayer
 
     NavDisplay(
         modifier = modifier,
@@ -124,6 +124,7 @@ fun NavigationRoot(
                     isPlayerError = isPlayerError,
                     isPlaying = isPlaying,
                     isLive = isLive,
+                    isConnectedToInternet = playerScreenConnectivityStatus,
                     errorMessage = errorMessage,
                     volume = volume,
                     onErrorDismiss = { backStack.removeLastOrNull() },
@@ -144,6 +145,7 @@ private fun RadioPlayerEntry(
     isBuffering: Boolean,
     isPlaying: Boolean,
     isLive: Boolean,
+    isConnectedToInternet: Boolean,
     errorMessage: String?,
     volume: Float,
     onErrorDismiss: () -> Unit,
@@ -165,9 +167,11 @@ private fun RadioPlayerEntry(
         isBuffering = isBuffering,
         isLiveStream = isLive,
         volume = volume,
+        isConnectedToInternet = isConnectedToInternet,
         onVolumeChange = onVolumeChange,
         onPlayPauseToggle = onPlayPauseToggle,
-        onClickCarPlay = onClickCarPlay
+        onClickCarPlay = onClickCarPlay,
+
     )
 }
 
