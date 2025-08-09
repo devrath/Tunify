@@ -2,13 +2,10 @@ package com.istudio.tunify.features.radio.data.repository
 
 import androidx.paging.ExperimentalPagingApi
 import androidx.paging.PagingData
-import com.istudio.tunify.core.domain.util.DataError
 import com.istudio.tunify.features.radio.data.mappers.toDomain
 import com.istudio.tunify.core.model.Country
 import com.istudio.tunify.core.network.services.RadioService
-import com.istudio.tunify.core.domain.util.Result
 import com.istudio.tunify.core.model.RadioStation
-import com.istudio.tunify.core.network.helpers.NetworkErrorMapper
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import androidx.paging.Pager
@@ -50,8 +47,8 @@ class RadioRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun getPagedLanguages(): Flow<PagingData<Language>> {
-        val pagingSourceFactory = { database.languagesDao().getAllLanguages() }
+    override fun getPagedLanguages(searchQuery: String): Flow<PagingData<Language>> {
+        val pagingSourceFactory = { database.languagesDao().getAllLanguages(searchQuery) }
         return  Pager(
             config = PagingConfig(pageSize = 10),
             remoteMediator = LanguagesRemoteMediator(

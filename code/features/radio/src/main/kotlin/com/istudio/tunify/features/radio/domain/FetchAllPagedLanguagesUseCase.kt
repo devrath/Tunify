@@ -11,7 +11,7 @@ import javax.inject.Inject
 class FetchAllPagedLanguagesUseCase @Inject constructor(
     private val repository: RadioRepository
 ) {
-    operator fun invoke(): Flow<PagingData<Language>> {
-        return repository.getPagedLanguages()
+    operator fun invoke(searchQuery: String): Flow<PagingData<Language>> {
+        return repository.getPagedLanguages(searchQuery)
     }
 }

@@ -10,9 +10,12 @@ import com.istudio.tunify.core.database.entities.LanguagesEntity
 @Dao
 interface LanguagesDao {
 
-    // 1. Paging support - get all languages alphabetically
-    @Query("SELECT * FROM languages ORDER BY languageName COLLATE NOCASE ASC")
-    fun getAllLanguages(): PagingSource<Int, LanguagesEntity>
+    @Query("""
+        SELECT * FROM languages
+        WHERE LOWER(languageName) LIKE '%' || LOWER(:searchQuery) || '%'
+        ORDER BY languageName ASC
+    """)
+    fun getAllLanguages(searchQuery: String): PagingSource<Int, LanguagesEntity>
 
     // 2. Get language by name
     @Query("SELECT * FROM languages WHERE languageName = :name LIMIT 1")
