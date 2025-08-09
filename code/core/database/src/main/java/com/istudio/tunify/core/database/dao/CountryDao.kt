@@ -8,8 +8,12 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface CountryDao {
 
-    @Query("SELECT * FROM countries ORDER BY countryName ASC")
-    fun getAllCountries(): PagingSource<Int, CountryEntity>
+    @Query("""
+        SELECT * FROM countries
+        WHERE LOWER(countryName) LIKE '%' || LOWER(:searchQuery) || '%'
+        ORDER BY countryName ASC
+    """)
+    fun getAllCountries(searchQuery: String): PagingSource<Int, CountryEntity>
 
     @Query("SELECT * FROM countries WHERE countryCode = :code LIMIT 1")
     suspend fun getCountryByCode(code: String): CountryEntity?

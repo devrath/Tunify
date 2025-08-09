@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 
 interface RadioRepository {
-    fun getPagedCountries(): Flow<PagingData<Country>>
+    fun getPagedCountries(searchQuery: String): Flow<PagingData<Country>>
     fun getPagedLanguages(): Flow<PagingData<Language>>
     fun getPagedRadioStations(searchQuery: String): Flow<PagingData<RadioStation>>
     fun getPagedRadioStationsByLanguage(languageName: String): Flow<PagingData<RadioStation>>

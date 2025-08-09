@@ -10,7 +10,7 @@ import javax.inject.Inject
 class FetchAllPagedCountriesUseCase @Inject constructor(
     private val repository: RadioRepository
 ) {
-    operator fun invoke(): Flow<PagingData<Country>> {
-        return repository.getPagedCountries()
+    operator fun invoke(searchQuery: String): Flow<PagingData<Country>> {
+        return repository.getPagedCountries(searchQuery)
     }
 }

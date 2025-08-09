@@ -100,7 +100,7 @@ class RadioListScreenVm @Inject constructor(
 
     /**************************** Default: Fetch all radio stations *******************************/
     // State to track if a manual fetch is being triggered
-    private val _manualFetchTrigger = MutableStateFlow(false)
+    private val _manualAllStationsFetchTrigger = MutableStateFlow(false)
 
     // Radio stations data flow (default and manual fetching logic combined)
     val radioStations: Flow<PagingData<RadioStation>> = _searchQuery
@@ -111,22 +111,38 @@ class RadioListScreenVm @Inject constructor(
         .cachedIn(viewModelScope)
         .onEach {
             // Reset the manual fetch trigger once data is fetched
-            _manualFetchTrigger.value = false
+            _manualAllStationsFetchTrigger.value = false
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
 
     // Method to trigger manual fetch
     private fun fetchRadioStations() {
-        _manualFetchTrigger.value = true // Trigger manual fetch
+        _manualAllStationsFetchTrigger.value = true // Trigger manual fetch
     }
     /**************************** Default: Fetch all radio stations *******************************/
 
 
+    /**************************** Default: Fetch all Countries ************************************/
+    // State to track if a manual fetch is being triggered
+    private val _manualLanguageFetchTrigger = MutableStateFlow(false)
 
+    // Countries data flow (default and manual fetching logic combined)
+    val countries: Flow<PagingData<Country>> = _searchQuery
+        .debounce(300)
+        .flatMapLatest { query ->
+            fetchAllPagedCountriesUseCase(query) // Fetch stations based on search query
+        }
+        .cachedIn(viewModelScope)
+        .onEach {
+            // Reset the manual fetch trigger once data is fetched
+            _manualLanguageFetchTrigger.value = false
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
 
-    /** Countries list */
-    val countries: Flow<PagingData<Country>> =
-        fetchAllPagedCountriesUseCase().cachedIn(viewModelScope)
+    private fun fetchCountries() {
+        _manualLanguageFetchTrigger.value = true // Trigger manual fetch
+    }
+    /**************************** Default: Fetch all Countries ************************************/
 
     /** Languages list */
     val languages: Flow<PagingData<Language>> =
@@ -175,7 +191,7 @@ class RadioListScreenVm @Inject constructor(
         if(selectedTab.value == 0){
             fetchRadioStations()
         } else if(selectedTab.value == 1){
-            countries.stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
+            fetchCountries()
         } else if(selectedTab.value == 2){
             languages.stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
         }

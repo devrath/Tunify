@@ -33,9 +33,9 @@ class RadioRepositoryImpl @Inject constructor(
     private val userPreferences: UserPreferences
 ): RadioRepository {
 
-    override fun getPagedCountries():Flow<PagingData<Country>> {
+    override fun getPagedCountries(searchQuery: String):Flow<PagingData<Country>> {
 
-        val pagingSourceFactory = { database.countriesDao().getAllCountries() }
+        val pagingSourceFactory = { database.countriesDao().getAllCountries(searchQuery) }
         return  Pager(
             config = PagingConfig(pageSize = 10),
             remoteMediator = RadioCountiesRemoteMediator(
