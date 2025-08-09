@@ -53,6 +53,7 @@ fun NavigationRoot(
     val noConnectivityBySystem = uiState.value.isSystemConnectedToInternet
     val noConnectivityByPlayer = uiState.value.playerState is PlayerState.PlayerError.NoConnectivity
     val playerScreenConnectivityStatus = noConnectivityBySystem || noConnectivityByPlayer
+    val isCastingOnSameNetwork = uiState.value.isCastingOnSameNetwork
 
     NavDisplay(
         modifier = modifier,
@@ -124,13 +125,15 @@ fun NavigationRoot(
                     isPlayerError = isPlayerError,
                     isPlaying = isPlaying,
                     isLive = isLive,
+                    isSameNetwork = isCastingOnSameNetwork,
                     isConnectedToInternet = playerScreenConnectivityStatus,
                     errorMessage = errorMessage,
                     volume = volume,
                     onErrorDismiss = { backStack.removeLastOrNull() },
                     onVolumeChange = playerVm::onVolumeChange,
                     onPlayPauseToggle = playerVm::onPlayPauseToggle,
-                    onClickCarPlay = {  },
+                    onCastClick = playerVm::checkCastingNetwork,
+                    onClickCarPlay = {  }
                 )
             }
         },
@@ -145,6 +148,7 @@ private fun RadioPlayerEntry(
     isBuffering: Boolean,
     isPlaying: Boolean,
     isLive: Boolean,
+    isSameNetwork: Boolean,
     isConnectedToInternet: Boolean,
     errorMessage: String?,
     volume: Float,
@@ -152,6 +156,7 @@ private fun RadioPlayerEntry(
     onVolumeChange: (Float) -> Unit = {},
     onPlayPauseToggle: () -> Unit,
     onClickCarPlay: () -> Unit,
+    onCastClick: () -> Unit
 ) {
     // It is displayed on top of the screen if there is an error in playback
     TunifyErrorDialog(
@@ -166,12 +171,13 @@ private fun RadioPlayerEntry(
         isPlaying = isPlaying,
         isBuffering = isBuffering,
         isLiveStream = isLive,
+        isSameNetwork = isSameNetwork,
         volume = volume,
         isConnectedToInternet = isConnectedToInternet,
         onVolumeChange = onVolumeChange,
         onPlayPauseToggle = onPlayPauseToggle,
         onClickCarPlay = onClickCarPlay,
-
+        onCastClick = onCastClick
     )
 }
 

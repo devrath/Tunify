@@ -12,6 +12,7 @@ interface CastPlayerManager {
     fun resume()
     fun setVolume(volume: Float)
     fun release()
+    fun isSameNetwork(): Boolean
 
     var onCastAvailable: (RadioStation) -> Unit
     var onCastUnavailable: () -> Unit

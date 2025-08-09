@@ -42,11 +42,13 @@ fun PlayerScreen(
     isPlaying: Boolean = true,
     isBuffering: Boolean = false,
     isLiveStream: Boolean = false,
+    isSameNetwork: Boolean = false,
     isConnectedToInternet: Boolean = false,
     volume: Float = 0.7f,
     onVolumeChange: (Float) -> Unit = {},
     onPlayPauseToggle: () -> Unit,
     onClickCarPlay: () -> Unit,
+    onCastClick: () -> Unit
 ) {
 
     val gradient = remember { randomGradientBackground() }
@@ -66,7 +68,13 @@ fun PlayerScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            PlayerExtensions(isLiveStream, isBuffering, onClickCarPlay)
+            PlayerExtensions(
+                isLiveStream = isLiveStream,
+                isBuffering = isBuffering,
+                isSameNetwork = isSameNetwork,
+                onClickCarPlay = onClickCarPlay,
+                onCastClick = onCastClick
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -156,7 +164,8 @@ fun PlayerScreenPreview() {
             volume = 0.7f,
             onVolumeChange = {},
             onPlayPauseToggle = {},
-            onClickCarPlay = {}
+            onClickCarPlay = {},
+            onCastClick = {}
         )
     }
 }

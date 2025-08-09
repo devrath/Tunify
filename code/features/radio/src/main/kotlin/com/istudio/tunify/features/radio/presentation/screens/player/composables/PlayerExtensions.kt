@@ -19,7 +19,9 @@ import androidx.compose.ui.unit.dp
 fun PlayerExtensions(
     isLiveStream: Boolean,
     isBuffering: Boolean,
-    onClickCarPlay: () -> Unit
+    isSameNetwork: Boolean,
+    onClickCarPlay: () -> Unit,
+    onCastClick: () -> Unit
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -34,7 +36,9 @@ fun PlayerExtensions(
         Spacer(modifier = Modifier.width(16.dp))
 
         CastButton(
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(32.dp),
+            isSameNetwork = isSameNetwork,
+            onCastClick = onCastClick
         )
 
         Spacer(modifier = Modifier.width(16.dp))

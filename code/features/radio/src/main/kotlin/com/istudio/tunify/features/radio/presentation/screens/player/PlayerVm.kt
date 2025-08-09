@@ -163,6 +163,10 @@ class PlayerViewModel @Inject constructor(
         initializePlayer()
     }
 
+    fun checkCastingNetwork() {
+        _uiState.update { it.copy(isCastingOnSameNetwork = castPlayerManager.isSameNetwork()) }
+    }
+
     /*---------------------------------------------------------------------------------------------
      * Cast Player Logic
      *--------------------------------------------------------------------------------------------*/
@@ -291,5 +295,6 @@ data class PlayerUiState(
     val showResolutionDialog: Boolean = false,
     val volume: Float = 0.7f,
     val isCasting: Boolean = false,
+    val isCastingOnSameNetwork: Boolean = false,
     val isSystemConnectedToInternet: Boolean = true,
 )
