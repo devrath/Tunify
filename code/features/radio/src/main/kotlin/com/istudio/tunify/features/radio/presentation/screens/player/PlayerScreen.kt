@@ -82,7 +82,10 @@ fun PlayerScreen(
 
             MarqueText(data.state, textStyle = MaterialTheme.typography.labelMedium)
 
-            AudioVisualizer(isPlaying = isPlaying)
+            AudioVisualizer(
+                isPlaying = isPlaying,
+                isConnectedToInternet = isConnectedToInternet
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
 

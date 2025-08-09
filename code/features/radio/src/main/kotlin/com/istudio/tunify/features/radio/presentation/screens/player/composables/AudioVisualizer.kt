@@ -4,6 +4,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +37,9 @@ val vibrantMagenta = Color(0xFF36D1DC)
  * @param barWidth The width of each individual bar.
  * @param barMaxHeight The maximum height a bar can animate to.
  * @param barCornerRadius The corner radius for each bar.
+ * @param isConnectedToInternet Connectivity status
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AudioVisualizer(
     modifier: Modifier = Modifier,
@@ -43,8 +47,18 @@ fun AudioVisualizer(
     barWidth: Dp = 8.dp,
     barMaxHeight: Dp = 40.dp,
     barCornerRadius: Dp = 4.dp,
-    isPlaying: Boolean = false
+    isPlaying: Boolean = false,
+    isConnectedToInternet: Boolean = false
 ) {
+    // Check if the visualizer should be displayed (only show if connected to the internet)
+    if (!isConnectedToInternet) {
+        return // If not connected, do not render the visualizer
+    }
+
+    // Use Material 3 colors for a premium, consistent feel
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val secondaryColor = MaterialTheme.colorScheme.secondary
+
     Box(
         modifier = Modifier.height(50.dp),
         contentAlignment = Alignment.Center
@@ -107,12 +121,12 @@ fun AudioVisualizer(
                                         cornerRadiusPx * 2,
                                         0f,
                                         0f,
-                                        vibrantMagenta.copy(alpha = 0.4f).toArgb()
+                                        secondaryColor.copy(alpha = 0.4f).toArgb() // Glow with secondary color
                                     )
                                 }
 
                                 val brush = Brush.verticalGradient(
-                                    colors = listOf(vibrantMagenta, calmBlue),
+                                    colors = listOf(primaryColor, secondaryColor),
                                     startY = size.height - barHeightPx,
                                     endY = size.height
                                 )
@@ -156,6 +170,6 @@ fun PremiumVisualizerPreview() {
             .padding(vertical = 32.dp),
         contentAlignment = Alignment.Center
     ) {
-        AudioVisualizer()
+        AudioVisualizer(isConnectedToInternet = true) // Set to true to show the visualizer
     }
 }
