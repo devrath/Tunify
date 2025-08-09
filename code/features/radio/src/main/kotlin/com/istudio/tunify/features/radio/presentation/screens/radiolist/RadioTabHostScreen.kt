@@ -66,7 +66,7 @@ fun RadioTabHostScreen(
                     TextField(
                         value = searchQuery,
                         onValueChange = {  radioListVm.updateSearchQuery(it)},
-                        placeholder = { Text("Search stations") },
+                        placeholder = { Text("Search") },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
