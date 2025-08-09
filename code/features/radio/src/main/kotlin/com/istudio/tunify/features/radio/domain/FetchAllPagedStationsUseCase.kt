@@ -11,7 +11,7 @@ import javax.inject.Inject
 class FetchAllPagedStationsUseCase @Inject constructor(
     private val repository: RadioRepository
 ) {
-    operator fun invoke(): Flow<PagingData<RadioStation>> {
-        return repository.getPagedRadioStations()
+    operator fun invoke(searchQuery: String): Flow<PagingData<RadioStation>> {
+        return repository.getPagedRadioStations(searchQuery)
     }
 }

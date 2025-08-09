@@ -1,8 +1,11 @@
 package com.istudio.tunify.features.radio.presentation.screens.radiolist
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
@@ -11,7 +14,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.istudio.tunify.core.model.Country
 import com.istudio.tunify.core.model.Language
@@ -56,6 +62,7 @@ fun RadioTabHostScreen(
             },
             title = {
                 if (isSearching) {
+                    val keyboardController = LocalSoftwareKeyboardController.current
                     TextField(
                         value = searchQuery,
                         onValueChange = {  radioListVm.updateSearchQuery(it)},
@@ -63,7 +70,25 @@ fun RadioTabHostScreen(
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 8.dp),
+                            .padding(horizontal = 8.dp)
+                            .pointerInput(Unit) {
+                                detectTapGestures(
+                                    onTap = {
+                                        keyboardController?.hide()
+                                        radioListVm.resetSearchState()
+                                    }
+                                )
+                            },
+                        keyboardOptions = KeyboardOptions.Default.copy(
+                            imeAction = ImeAction.Search
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onSearch = {
+                                // Handle search action here if needed
+                                radioListVm.updateSearchQuery(searchQuery)
+                                keyboardController?.hide()
+                            }
+                        ),
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surface,
                             unfocusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -122,6 +147,7 @@ fun RadioTabHostScreen(
                             pagerState.animateScrollToPage(index)
                         }
                         radioListVm.resetSearchState()
+                        radioListVm.onTabSelected(index)
                     },
                     text = { Text(title) }
                 )

@@ -15,21 +15,26 @@ import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsByLanguageU
 import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class RadioListScreenVm @Inject constructor(
-    fetchAllPagedStationsUseCase: FetchAllPagedStationsUseCase,
+    private val fetchAllPagedStationsUseCase: FetchAllPagedStationsUseCase,
     fetchAllPagedCountriesUseCase: FetchAllPagedCountriesUseCase,
     fetchAllPagedLanguagesUseCase: FetchAllPagedLanguagesUseCase,
     private val fetchAllPagedStationsByLanguageUseCase: FetchAllPagedStationsByLanguageUseCase,
@@ -45,6 +50,13 @@ class RadioListScreenVm @Inject constructor(
     private val _isMenuExpanded = MutableStateFlow(false)
     val isMenuExpanded: StateFlow<Boolean> = _isMenuExpanded
 
+    // New variable to track the selected tab
+    private val _selectedTab = MutableStateFlow(0) // Default to the first tab
+    val selectedTab: StateFlow<Int> = _selectedTab
+
+    fun onTabSelected(tabIndex: Int) {
+        _selectedTab.value = tabIndex
+    }
 
     fun toggleSearch() {
         _isSearching.value = !_isSearching.value
@@ -55,6 +67,7 @@ class RadioListScreenVm @Inject constructor(
 
     fun updateSearchQuery(query: String) {
         _searchQuery.value = query
+        invokeSearch()
     }
 
     fun setMenuExpanded(expanded: Boolean) {
@@ -85,9 +98,31 @@ class RadioListScreenVm @Inject constructor(
     // Paging Flows
     // ----------------------------
 
-    /** Default: Fetch all radio stations */
-    val radioStations: Flow<PagingData<RadioStation>> =
-        fetchAllPagedStationsUseCase().cachedIn(viewModelScope)
+    /**************************** Default: Fetch all radio stations *******************************/
+    // State to track if a manual fetch is being triggered
+    private val _manualFetchTrigger = MutableStateFlow(false)
+
+    // Radio stations data flow (default and manual fetching logic combined)
+    val radioStations: Flow<PagingData<RadioStation>> = _searchQuery
+        .debounce(300)
+        .flatMapLatest { query ->
+            fetchAllPagedStationsUseCase(query) // Fetch stations based on search query
+        }
+        .cachedIn(viewModelScope)
+        .onEach {
+            // Reset the manual fetch trigger once data is fetched
+            _manualFetchTrigger.value = false
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
+
+    // Method to trigger manual fetch
+    private fun fetchRadioStations() {
+        _manualFetchTrigger.value = true // Trigger manual fetch
+    }
+    /**************************** Default: Fetch all radio stations *******************************/
+
+
+
 
     /** Countries list */
     val countries: Flow<PagingData<Country>> =
@@ -114,19 +149,6 @@ class RadioListScreenVm @Inject constructor(
                 fetchAllPagedStationsByCountryUseCase(country).cachedIn(viewModelScope)
             }
             .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
-
-    /** Combined filter: country + language (if needed) */
-    val filteredStations: StateFlow<PagingData<RadioStation>> =
-        combine(selectedLanguage, selectedCountry) { lang, country ->
-            lang to country
-        }.flatMapLatest { (lang, country) ->
-            when {
-                lang != null -> fetchAllPagedStationsByLanguageUseCase(lang)
-                country != null -> fetchAllPagedStationsByCountryUseCase(country)
-                else -> fetchAllPagedStationsUseCase()
-            }.cachedIn(viewModelScope)
-        }.stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
-
     // ----------------------------
     // UI Event Handlers
     // ----------------------------
@@ -146,6 +168,18 @@ class RadioListScreenVm @Inject constructor(
     fun clearCountrySelection() {
         selectedCountry.value = null
     }
+
+    private fun invokeSearch() {
+        _uiState.value = UiState.Loading
+        val searchQuery = searchQuery.value
+        if(selectedTab.value == 0){
+            fetchRadioStations()
+        } else if(selectedTab.value == 1){
+            countries.stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
+        } else if(selectedTab.value == 2){
+            languages.stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
+        }
+    }
 }
 
 // ----------------------------
@@ -156,4 +190,8 @@ sealed class UiState {
     data object Loading: UiState()
     data class Success(val data: PagingData<RadioStation>) : UiState()
     data class Error(val error: DataError) : UiState()
+}
+
+sealed class RadioTab {
+    data class Tab(val position: Int, val name: String) : RadioTab()
 }
