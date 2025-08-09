@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.core.network.observers.ConnectivityObserver
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlaybackErrorHandler
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
@@ -27,6 +28,7 @@ class PlayerViewModel @Inject constructor(
     private val castPlayerManager: CastPlayerManager,       // Handles Google Cast playback
     private val errorHandler: PlaybackErrorHandler,         // Provides error handling hooks (e.g., no connectivity)
     private val networkMonitor: NetworkMonitor,             // Checks online status before playing
+    private val connectivityObserver: ConnectivityObserver, // Observe connectivity changes
     @ApplicationContext private val context: Context        // Required for Media3 or CastPlayer initialization
 ) : ViewModel() {
 
@@ -39,6 +41,7 @@ class PlayerViewModel @Inject constructor(
      *--------------------------------------------------------------------------------------------*/
 
     init {
+        observeConnectivity()      // Observe connectivity
         setupErrorHandlers()       // Configure error response callbacks
         initializeCastCallbacks()  // Set Cast session lifecycle listeners
         initializePlayer()         // Initialise the player controller and start playback
@@ -53,6 +56,17 @@ class PlayerViewModel @Inject constructor(
     /*---------------------------------------------------------------------------------------------
      * Initialization
      *--------------------------------------------------------------------------------------------*/
+
+    // Observing the connectivity changes in real time
+    private fun observeConnectivity() {
+        connectivityObserver.observeForever { isConnected ->
+            if (isConnected) {
+                _uiState.value = _uiState.value.copy(playerState = PlayerState.PlayerBuffering)
+            } else {
+                _uiState.value = _uiState.value.copy(playerState = PlayerState.NoConnectivity)
+            }
+        }
+    }
 
     // Hook custom logic to handle playback errors
     private fun setupErrorHandlers() {
