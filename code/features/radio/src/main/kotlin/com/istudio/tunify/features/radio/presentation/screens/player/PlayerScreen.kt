@@ -57,7 +57,9 @@ fun PlayerScreen(
             .background(gradient)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
@@ -84,27 +86,35 @@ fun PlayerScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            VolumeSlider(volume = volume, onVolumeChange = onVolumeChange)
+            VolumeSlider(
+                volume = volume,
+                onVolumeChange = onVolumeChange,
+                isConnectedToInternet = isConnectedToInternet
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            PlayerControls(onPlayPauseToggle, isPlaying, isBuffering)
+            PlayerControls(
+                onPlayPauseToggle = onPlayPauseToggle,
+                isPlaying = isPlaying,
+                isBuffering = isBuffering,
+                isConnectedToInternet = isConnectedToInternet
+            )
         }
         if (!isConnectedToInternet) {
-            // Using BoxScope's align modifier within Box to position the bar
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .align(Alignment.BottomCenter) // Align to the bottom center
-                    .background(Color.Red) // Change background color if needed
+                    .align(Alignment.BottomCenter)
+                    .background(MaterialTheme.colorScheme.error)
             ) {
                 Text(
                     text = "Not connected to the internet",
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onError,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier
                         .padding(8.dp)
-                        .fillMaxWidth(), // Ensure the text fills the width
+                        .fillMaxWidth(),
                     textAlign = TextAlign.Center
                 )
             }

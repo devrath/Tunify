@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun VolumeSlider(
     volume: Float,
+    isConnectedToInternet: Boolean,
     onVolumeChange: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {

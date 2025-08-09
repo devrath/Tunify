@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,7 +23,8 @@ import androidx.compose.ui.unit.dp
 fun PlayerControls(
     onPlayPauseToggle: () -> Unit,
     isPlaying: Boolean,
-    isBuffering: Boolean
+    isBuffering: Boolean,
+    isConnectedToInternet: Boolean
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -42,15 +44,18 @@ fun PlayerControls(
 
             IconButton(
                 onClick = onPlayPauseToggle,
-                enabled = !isBuffering,
+                enabled = isConnectedToInternet && !isBuffering,
                 modifier = Modifier
                     .size(64.dp)
-                    .background(Color.White, CircleShape)
+                    .background(
+                        if (isConnectedToInternet) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                        CircleShape
+                    )
             ) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                     contentDescription = null,
-                    tint = Color.Black,
+                    tint = if (isConnectedToInternet) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(36.dp)
                 )
             }
