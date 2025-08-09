@@ -35,200 +35,185 @@ import javax.inject.Inject
 @HiltViewModel
 class RadioListScreenVm @Inject constructor(
     private val fetchAllPagedStationsUseCase: FetchAllPagedStationsUseCase,
-    fetchAllPagedCountriesUseCase: FetchAllPagedCountriesUseCase,
-    fetchAllPagedLanguagesUseCase: FetchAllPagedLanguagesUseCase,
+    private val fetchAllPagedCountriesUseCase: FetchAllPagedCountriesUseCase,
+    private val fetchAllPagedLanguagesUseCase: FetchAllPagedLanguagesUseCase,
     private val fetchAllPagedStationsByLanguageUseCase: FetchAllPagedStationsByLanguageUseCase,
     private val fetchAllPagedStationsByCountryUseCase: FetchAllPagedStationsByCountryUseCase
 ) : ViewModel() {
 
+    /**************************** Mutable States *********************************************/
+    // UI State
+    private val _uiState = MutableStateFlow<UiState>(UiState.Loading)
+    val uiState: StateFlow<UiState> = _uiState
+
+    // Search State
     private val _isSearching = MutableStateFlow(false)
     val isSearching: StateFlow<Boolean> = _isSearching
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery
 
+    // Menu State
     private val _isMenuExpanded = MutableStateFlow(false)
     val isMenuExpanded: StateFlow<Boolean> = _isMenuExpanded
 
-    // New variable to track the selected tab
+    // Tab Selection State
     private val _selectedTab = MutableStateFlow(0) // Default to the first tab
-    val selectedTab: StateFlow<Int> = _selectedTab
+    private val selectedTab: StateFlow<Int> = _selectedTab
 
-    fun onTabSelected(tabIndex: Int) {
-        _selectedTab.value = tabIndex
-    }
+    // Filter Selections (Language & Country)
+    private val selectedLanguage = MutableStateFlow<String?>(null)
+    private val selectedCountry = MutableStateFlow<String?>(null)
+    /**************************** Mutable States *********************************************/
 
+    /**************************** UI State Methods *******************************************/
+    // Method to toggle search functionality
     fun toggleSearch() {
         _isSearching.value = !_isSearching.value
-        if(!_isSearching.value){
-            _searchQuery.value = "" // If searching is disabled, Then clear the search query
+        if (!_isSearching.value) {
+            _searchQuery.value = "" // Clear search query if search is toggled off
         }
     }
 
+    // Update search query and invoke search
     fun updateSearchQuery(query: String) {
         _searchQuery.value = query
         invokeSearch()
     }
 
+    // Set the menu state (expanded or collapsed)
     fun setMenuExpanded(expanded: Boolean) {
         _isMenuExpanded.value = expanded
     }
 
+    // Reset the search state
     fun resetSearchState() {
         _isSearching.value = false
         _searchQuery.value = ""
     }
 
+    // Handle tab selection
+    fun onTabSelected(tabIndex: Int) {
+        _selectedTab.value = tabIndex
+    }
 
-    // ----------------------------
-    // UI State
-    // ----------------------------
+    // Handle language selection
+    fun onLanguageSelected(language: String) {
+        selectedLanguage.value = language
+    }
 
-    private val _uiState = MutableStateFlow<UiState>(UiState.Loading)
-    val uiState: StateFlow<UiState> = _uiState
+    // Handle country selection
+    fun onCountrySelected(country: String) {
+        selectedCountry.value = country
+    }
 
-    // ----------------------------
-    // Filter Selections
-    // ----------------------------
+    /**************************** UI State Methods *******************************************/
 
-    private val selectedLanguage = MutableStateFlow<String?>(null)
-    private val selectedCountry = MutableStateFlow<String?>(null)
+    /**************************** Search Logic (Fetch Data) *********************************/
+    // Method to invoke the search based on the current tab
+    private fun invokeSearch() {
+        _uiState.value = UiState.Loading
+        when (selectedTab.value) {
+            0 -> fetchRadioStations() // Fetch all radio stations
+            1 -> fetchCountries()     // Fetch countries
+            2 -> fetchLanguages()     // Fetch languages
+        }
+    }
+    /**************************** Search Logic (Fetch Data) *********************************/
 
-    // ----------------------------
-    // Paging Flows
-    // ----------------------------
-
-    /**************************** Default: Fetch all radio stations *******************************/
-    // State to track if a manual fetch is being triggered
+    /**************************** Radio Stations Logic *************************************/
+    // State to track if a manual fetch for radio stations is triggered
     private val _manualAllStationsFetchTrigger = MutableStateFlow(false)
 
-    // Radio stations data flow (default and manual fetching logic combined)
+    // Radio stations data flow (with debounce for search query)
     val radioStations: Flow<PagingData<RadioStation>> = _searchQuery
-        .debounce(300)
+        .debounce(300) // Debounce the search query to limit the frequency of data fetches
         .flatMapLatest { query ->
             fetchAllPagedStationsUseCase(query) // Fetch stations based on search query
         }
         .cachedIn(viewModelScope)
         .onEach {
-            // Reset the manual fetch trigger once data is fetched
-            _manualAllStationsFetchTrigger.value = false
+            _manualAllStationsFetchTrigger.value = false // Reset the manual fetch trigger once data is fetched
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
 
-    // Method to trigger manual fetch
+    // Method to trigger manual fetch for radio stations
     private fun fetchRadioStations() {
         _manualAllStationsFetchTrigger.value = true // Trigger manual fetch
     }
-    /**************************** Default: Fetch all radio stations *******************************/
+    /**************************** Radio Stations Logic *************************************/
 
-
-    /**************************** Default: Fetch all Countries ************************************/
-    // State to track if a manual fetch is being triggered
+    /**************************** Countries Logic ******************************************/
+    // State to track if a manual fetch for countries is triggered
     private val _manualCountriesFetchTrigger = MutableStateFlow(false)
 
-    // Countries data flow (default and manual fetching logic combined)
+    // Countries data flow (with debounce for search query)
     val countries: Flow<PagingData<Country>> = _searchQuery
-        .debounce(300)
+        .debounce(300) // Debounce the search query to limit the frequency of data fetches
         .flatMapLatest { query ->
-            fetchAllPagedCountriesUseCase(query) // Fetch stations based on search query
+            fetchAllPagedCountriesUseCase(query) // Fetch countries based on search query
         }
         .cachedIn(viewModelScope)
         .onEach {
-            // Reset the manual fetch trigger once data is fetched
-            _manualCountriesFetchTrigger.value = false
+            _manualCountriesFetchTrigger.value = false // Reset the manual fetch trigger once data is fetched
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
 
+    // Method to trigger manual fetch for countries
     private fun fetchCountries() {
         _manualCountriesFetchTrigger.value = true // Trigger manual fetch
     }
-    /**************************** Default: Fetch all Countries ************************************/
+    /**************************** Countries Logic ******************************************/
 
-    /**************************** Default: Fetch all Languages ************************************/
-    // State to track if a manual fetch is being triggered
+    /**************************** Languages Logic ******************************************/
+    // State to track if a manual fetch for languages is triggered
     private val _manualLanguageFetchTrigger = MutableStateFlow(false)
 
-    // Languages data flow (default and manual fetching logic combined)
+    // Languages data flow (with debounce for search query)
     val languages: Flow<PagingData<Language>> = _searchQuery
-        .debounce(300)
+        .debounce(300) // Debounce the search query to limit the frequency of data fetches
         .flatMapLatest { query ->
             fetchAllPagedLanguagesUseCase(query) // Fetch languages based on search query
         }
         .cachedIn(viewModelScope)
         .onEach {
-            // Reset the manual fetch trigger once data is fetched
-            _manualLanguageFetchTrigger.value = false
+            _manualLanguageFetchTrigger.value = false // Reset the manual fetch trigger once data is fetched
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
 
+    // Method to trigger manual fetch for languages
     private fun fetchLanguages() {
         _manualLanguageFetchTrigger.value = true // Trigger manual fetch
     }
-    /**************************** Default: Fetch all Languages ************************************/
+    /**************************** Languages Logic ******************************************/
 
-    /** Filter by language */
+    /**************************** Filtered Data Logic *************************************/
+    // Filtered radio stations based on language selection
     val radioStationsByLanguage: StateFlow<PagingData<RadioStation>> =
         selectedLanguage
-            .filterNotNull()
+            .filterNotNull() // Ensure language is selected
             .flatMapLatest { language ->
                 fetchAllPagedStationsByLanguageUseCase(language).cachedIn(viewModelScope)
             }
             .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
 
-    /** Filter by country */
+    // Filtered radio stations based on country selection
     val radioStationsByCountry: StateFlow<PagingData<RadioStation>> =
         selectedCountry
-            .filterNotNull()
+            .filterNotNull() // Ensure country is selected
             .flatMapLatest { country ->
                 fetchAllPagedStationsByCountryUseCase(country).cachedIn(viewModelScope)
             }
             .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
-    // ----------------------------
-    // UI Event Handlers
-    // ----------------------------
+    /**************************** Filtered Data Logic *************************************/
 
-    fun onLanguageSelected(language: String) {
-        selectedLanguage.value = language
-    }
-
-    fun onCountrySelected(country: String) {
-        selectedCountry.value = country
-    }
-
-    fun clearLanguageSelection() {
-        selectedLanguage.value = null
-    }
-
-    fun clearCountrySelection() {
-        selectedCountry.value = null
-    }
-
-    private fun invokeSearch() {
-        _uiState.value = UiState.Loading
-        when (selectedTab.value) {
-            0 -> {
-                fetchRadioStations()
-            }
-            1 -> {
-                fetchCountries()
-            }
-            2 -> {
-                fetchLanguages()
-            }
-        }
-    }
 }
 
 // ----------------------------
 // UI State Sealed Class
 // ----------------------------
-
 sealed class UiState {
     data object Loading: UiState()
     data class Success(val data: PagingData<RadioStation>) : UiState()
     data class Error(val error: DataError) : UiState()
-}
-
-sealed class RadioTab {
-    data class Tab(val position: Int, val name: String) : RadioTab()
 }
