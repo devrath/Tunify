@@ -7,6 +7,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.media3.common.util.UnstableApi
@@ -23,6 +24,7 @@ import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioLis
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.media3.common.util.Log
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListCountriesScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioTabHostScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListLanguageScreen
@@ -162,7 +164,7 @@ private fun RadioPlayerEntry(
     TunifyErrorDialog(
         isPlayerError = isPlayerError,
         errorMessage = errorMessage,
-        nextActionMessage = "Please try another station",
+        nextActionMessage = stringResource(id = R.string.str_try_another_station),
         onDismiss = onErrorDismiss
     )
 

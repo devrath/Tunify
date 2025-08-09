@@ -43,13 +43,13 @@ fun PlayerExtensions(
 
         Spacer(modifier = Modifier.width(16.dp))
 
-        IconButton(onClick = onClickCarPlay) {
+        /*IconButton(onClick = onClickCarPlay) {
             Icon(
                 imageVector = Icons.Default.DirectionsCar,
                 contentDescription = "Connect to Android Auto",
                 modifier = Modifier.size(32.dp),
                 tint = MaterialTheme.colorScheme.onBackground
             )
-        }
+        }*/
     }
 }

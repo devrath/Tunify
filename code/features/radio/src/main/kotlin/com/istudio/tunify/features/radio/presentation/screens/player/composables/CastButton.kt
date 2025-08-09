@@ -1,7 +1,6 @@
 package com.istudio.tunify.features.radio.presentation.screens.player.composables
-import android.content.Context
+
 import android.view.ContextThemeWrapper
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -10,12 +9,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.mediarouter.app.MediaRouteButton
 import androidx.mediarouter.media.MediaControlIntent
 import androidx.mediarouter.media.MediaRouteSelector
+import com.istudio.tunify.features.radio.R
 
 @Composable
 fun CastButton(
@@ -28,9 +28,9 @@ fun CastButton(
     // This shows an error dialog if the devices are on different networks
     if (showDialog.value) {
 
-        val castAlertTitle = "Casting Error"
-        val castAlertDescription = "The device and the casting device are on different networks."
-        val alertActionText = "OK"
+        val castAlertTitle = stringResource(id = R.string.str_casting_error_title)
+        val castAlertDescription = stringResource(id = R.string.str_casting_error_message)
+        val alertActionText = stringResource(id = R.string.str_action_ok)
 
         AlertDialog(
             onDismissRequest = { showDialog.value = false },
@@ -70,7 +70,6 @@ fun CastButton(
             }
         },
         modifier = modifier
-            .padding(top = 8.dp)
             .size(32.dp)
     )
 }

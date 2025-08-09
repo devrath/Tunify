@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="str_casting_error_title">Casting Error</string>
+    <string name="str_casting_error_message">The device and the casting device are on different networks.</string>
+    <string name="str_action_ok">OK</string>
+    <string name="str_try_another_station">"Please try another station"</string>
+</resources>
