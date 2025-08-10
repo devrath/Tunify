@@ -30,7 +30,8 @@ class MainActivity : AppCompatActivity() {
             MaterialAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
-                        MainScreen(viewModel)
+                        //MainScreen(viewModel)
+                        NavigationRoot()
                     }
                 }
             }
