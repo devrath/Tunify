@@ -42,10 +42,6 @@ class RadioListScreenVm @Inject constructor(
 ) : ViewModel() {
 
     /**************************** Mutable States *********************************************/
-    // UI State
-    private val _uiState = MutableStateFlow<UiState>(UiState.Loading)
-    val uiState: StateFlow<UiState> = _uiState
-
     // Search State
     private val _isSearching = MutableStateFlow(false)
     val isSearching: StateFlow<Boolean> = _isSearching
@@ -112,7 +108,6 @@ class RadioListScreenVm @Inject constructor(
     /**************************** Search Logic (Fetch Data) *********************************/
     // Method to invoke the search based on the current tab
     private fun invokeSearch() {
-        _uiState.value = UiState.Loading
         when (selectedTab.value) {
             0 -> fetchRadioStations() // Fetch all radio stations
             1 -> fetchCountries()     // Fetch countries
@@ -207,13 +202,4 @@ class RadioListScreenVm @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
     /**************************** Filtered Data Logic *************************************/
 
-}
-
-// ----------------------------
-// UI State Sealed Class
-// ----------------------------
-sealed class UiState {
-    data object Loading: UiState()
-    data class Success(val data: PagingData<RadioStation>) : UiState()
-    data class Error(val error: DataError) : UiState()
 }
