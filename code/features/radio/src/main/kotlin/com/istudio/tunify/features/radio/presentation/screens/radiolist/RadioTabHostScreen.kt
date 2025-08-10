@@ -27,7 +27,10 @@ import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListAllScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListCountryScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListLanguageScreen
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.collectAsState
+import com.istudio.tunify.core.presentation.ui.TunifyLoader
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,12 +48,15 @@ fun RadioTabHostScreen(
         stringResource(id = R.string.str_countries),
         stringResource(id = R.string.str_languages)
     )
-    val pagerState = rememberPagerState(initialPage = 0, pageCount = { tabs.size })
-    val coroutineScope = rememberCoroutineScope()
+
+    // Track selected tab index using mutable state
+    val selectedTabIndex = remember { mutableIntStateOf(0) }
 
     val isSearching by radioListVm.isSearching.collectAsState()
     val searchQuery by radioListVm.searchQuery.collectAsState()
     val isMenuExpanded by radioListVm.isMenuExpanded.collectAsState()
+
+    val isScreenLoadingState = remember { MutableStateFlow(false) }
 
     Column(modifier = Modifier.fillMaxSize().padding(top = 0.dp)) {
         CenterAlignedTopAppBar(
@@ -68,8 +74,9 @@ fun RadioTabHostScreen(
                 if (isSearching) {
                     val keyboardController = LocalSoftwareKeyboardController.current
                     TextField(
+                        enabled = !isScreenLoadingState.collectAsState().value,
                         value = searchQuery,
-                        onValueChange = {  radioListVm.updateSearchQuery(it)},
+                        onValueChange = { radioListVm.updateSearchQuery(it) },
                         placeholder = { Text("Search") },
                         singleLine = true,
                         modifier = Modifier
@@ -88,7 +95,6 @@ fun RadioTabHostScreen(
                         ),
                         keyboardActions = KeyboardActions(
                             onSearch = {
-                                // Handle search action here if needed
                                 radioListVm.updateSearchQuery(searchQuery)
                                 keyboardController?.hide()
                             }
@@ -108,16 +114,17 @@ fun RadioTabHostScreen(
                 }
             },
             actions = {
-                IconButton(onClick = {
-                    radioListVm.toggleSearch()
-                }) {
+                IconButton(
+                    enabled = !isScreenLoadingState.collectAsState().value,onClick = { radioListVm.toggleSearch() }) {
                     Icon(
                         imageVector = if (isSearching) Icons.Default.Close else Icons.Default.Search,
                         contentDescription = "Toggle Search"
                     )
                 }
 
-                IconButton(onClick = { radioListVm.setMenuExpanded(true) }) {
+                IconButton(
+                    enabled = !isScreenLoadingState.collectAsState().value,
+                    onClick = { radioListVm.setMenuExpanded(true) }) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
                         contentDescription = "Menu"
@@ -126,59 +133,59 @@ fun RadioTabHostScreen(
 
                 DropdownMenu(
                     expanded = isMenuExpanded,
-                    onDismissRequest = {radioListVm.setMenuExpanded(false) }
+                    onDismissRequest = { radioListVm.setMenuExpanded(false) }
                 ) {
                     DropdownMenuItem(
                         text = { Text("Refresh") },
                         onClick = {
-                            radioListVm.setMenuExpanded(false)
-                            //radioListVm.refreshAll()
+                            if (!isScreenLoadingState.value) {
+                                radioListVm.setMenuExpanded(false)
+                                // radioListVm.refreshAll()
+                            }
                         }
                     )
                 }
-            }
+            },
         )
 
-        ScrollableTabRow(
-            selectedTabIndex = pagerState.currentPage,
-            edgePadding = 16.dp
+        // Use TabRow for fixed tabs
+        TabRow(
+            selectedTabIndex = selectedTabIndex.value,
         ) {
             tabs.forEachIndexed { index, title ->
                 Tab(
-                    selected = pagerState.currentPage == index,
+                    selected = selectedTabIndex.value == index,
                     onClick = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(index)
+                        if(!isScreenLoadingState.value){
+                            selectedTabIndex.value = index
+                            radioListVm.onTabSelected(index)
                         }
-                        radioListVm.resetSearchState()
-                        radioListVm.onTabSelected(index)
                     },
                     text = { Text(title) }
                 )
             }
         }
 
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize()
-        ) { page ->
-            when (page) {
-                0 -> RadioListAllScreen(
-                    viewModel = radioListVm,
-                    isPlaying = isPlaying,
-                    isBuffering = isBuffering,
-                    currentPlayingStation = currentPlayingStation,
-                    onStationClick = onStationSelected
-                )
-                1 -> RadioListCountryScreen(
-                    viewModel = radioListVm,
-                    onCountryClick = onCountrySelected
-                )
-                2 -> RadioListLanguageScreen(
-                    viewModel = radioListVm,
-                    onLanguageClick = onLanguageSelected
-                )
-            }
+        // Show content for the selected tab
+        when (selectedTabIndex.value) {
+            0 -> RadioListAllScreen(
+                viewModel = radioListVm,
+                isPlaying = isPlaying,
+                isBuffering = isBuffering,
+                currentPlayingStation = currentPlayingStation,
+                onStationClick = onStationSelected,
+                areStationsLoading = {
+                    isScreenLoadingState.value = it
+                }
+            )
+            1 -> RadioListCountryScreen(
+                viewModel = radioListVm,
+                onCountryClick = onCountrySelected
+            )
+            2 -> RadioListLanguageScreen(
+                viewModel = radioListVm,
+                onLanguageClick = onLanguageSelected
+            )
         }
     }
 }

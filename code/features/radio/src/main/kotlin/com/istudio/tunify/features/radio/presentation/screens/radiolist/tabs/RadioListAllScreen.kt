@@ -34,23 +34,28 @@ fun RadioListAllScreen(
     isBuffering: Boolean,
     isPlaying: Boolean,
     currentPlayingStation: RadioStation?,
-    onStationClick: (RadioStation) -> Unit
+    onStationClick: (RadioStation) -> Unit,
+    areStationsLoading: (Boolean) -> Unit
 ) {
     val radioStations: LazyPagingItems<RadioStation> =
         viewModel.radioStations.collectAsLazyPagingItems()
 
     when (val state = radioStations.loadState.refresh) {
         is LoadState.Loading -> {
+            areStationsLoading(true)
             TunifyLoader()
         }
 
         is LoadState.Error -> {
+            areStationsLoading(false)
             TunifyErrorScreen(message = state.error.localizedMessage ?: "Unknown error") {
+                areStationsLoading(true)
                 radioStations.retry()
             }
         }
 
         is LoadState.NotLoading -> {
+            areStationsLoading(false)
             LazyColumn(
                 contentPadding = PaddingValues(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
