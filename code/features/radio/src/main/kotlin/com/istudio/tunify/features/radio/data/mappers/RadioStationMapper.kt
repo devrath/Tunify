@@ -11,10 +11,13 @@ import com.istudio.tunify.core.network.models.RadioStationDto
  */
 fun RadioStationDto.toDomain(): RadioStation {
     val countryFlag = "$FLAG_BASE_URL/$FLAG_SIZE_PATH/${countryCode.lowercase()}.png"
+    val secureStreamUrl = resolvedUrl
+        .trim()
+        .replaceFirst(Regex("^http://", RegexOption.IGNORE_CASE), "https://")
     return RadioStation(
         id = stationUuid,
         name = name,
-        streamUrl = resolvedUrl,
+        streamUrl = secureStreamUrl,
         homepage = homepage,
         favicon = favicon,
         country = country,
@@ -58,10 +61,13 @@ fun RadioStationEntity.toDomain(): RadioStation = RadioStation(
  */
 fun RadioStationDto.toEntity(): RadioStationEntity {
     val countryFlag = "$FLAG_BASE_URL/$FLAG_SIZE_PATH/${countryCode.lowercase()}.png"
+    val secureStreamUrl = this.url
+        .trim()
+        .replaceFirst(Regex("^http://", RegexOption.IGNORE_CASE), "https://")
     return RadioStationEntity(
         id = this.stationUuid,
         name = this.name,
-        streamUrl = this.url,
+        streamUrl = secureStreamUrl,
         homepage = this.homepage,
         favicon = this.favicon,
         country = this.country,
