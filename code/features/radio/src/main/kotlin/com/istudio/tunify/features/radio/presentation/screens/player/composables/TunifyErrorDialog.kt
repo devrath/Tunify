@@ -29,10 +29,10 @@ fun TunifyErrorDialog(
     onDismiss: () -> Unit
 ) {
     var showErrorDialog by remember(errorMessage) {
-        mutableStateOf(isPlayerError && errorMessage != null)
+        mutableStateOf(false)
     }
 
-    if (showErrorDialog && errorMessage != null) {
+    if (isPlayerError) {
         AlertDialog(
             onDismissRequest = {
                 showErrorDialog = false
@@ -62,7 +62,7 @@ fun TunifyErrorDialog(
                         modifier = Modifier.size(24.dp)
                     )
                     Text(
-                        text = errorMessage,
+                        text = errorMessage?:"",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )

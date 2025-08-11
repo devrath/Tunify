@@ -146,10 +146,13 @@ sealed class PlayerState {
 
     // Error States (Grouped under a common Error state category)
     sealed class PlayerError : PlayerState() {
-        data class PlaybackError(val exception: PlaybackException) : PlayerError() // General playback errors
-        data class NoConnectivity(val message: String = "No connectivity") : PlayerError() // No network
-        data class HttpError(val responseCode: Int, val message: String) : PlayerError() // HTTP errors like 404, 500
-        data class TimeoutError(val message: String = "Request timed out") : PlayerError() // Timeout errors
+        abstract val message: String
+        data class PlaybackError(val exception: PlaybackException) : PlayerError() {
+            override val message = exception.message ?: "Playback error"
+        }
+        data class NoConnectivity(override val message: String = "No connectivity") : PlayerError()
+        data class HttpError(val responseCode: Int, override val message: String) : PlayerError()
+        data class TimeoutError(override val message: String = "Request timed out") : PlayerError()
     }
 
     // Supplementary State (e.g., when playback is suppressed due to external factors like audio focus)
