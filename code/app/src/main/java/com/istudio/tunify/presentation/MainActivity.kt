@@ -23,14 +23,14 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: MainActivityVM by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        splashAnimation()
+        splashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         setContent {
             MaterialAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
-                        //MainScreen(viewModel)
                         NavigationRoot()
                     }
                 }
@@ -38,15 +38,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun splashAnimation() {
-        installSplashScreen().setOnExitAnimationListener { splashViewProvider ->
-            val splashIcon = splashViewProvider.iconView
-            splashIcon.animate()
-                .scaleX(2f)
-                .scaleY(2f)
+    private fun splashScreen() {
+        installSplashScreen().setOnExitAnimationListener { provider ->
+            // Safely try to get the icon view. The getter can throw on some setups.
+            val icon = runCatching { provider.iconView }.getOrNull()
+
+            val target = icon ?: provider.view
+            target.animate()
+                .scaleX(if (icon != null) 2f else 1f)
+                .scaleY(if (icon != null) 2f else 1f)
                 .alpha(0f)
                 .setDuration(500)
-                .withEndAction { splashViewProvider.remove() }
+                .withEndAction { provider.remove() }
                 .start()
         }
     }
