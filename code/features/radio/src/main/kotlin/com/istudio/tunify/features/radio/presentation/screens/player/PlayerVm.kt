@@ -118,7 +118,7 @@ class PlayerViewModel @Inject constructor(
     private fun initializePlayer() {
         viewModelScope.launch {
             try {
-                if(castPlayerManager.isPlaying || devicePlayerManager.isPlaying()) {
+                if(isPlayerActive()) {
                     syncUiFromController()
                     return@launch
                 }else{
@@ -162,6 +162,15 @@ class PlayerViewModel @Inject constructor(
     /*---------------------------------------------------------------------------------------------
      * UI Event Handlers
      *--------------------------------------------------------------------------------------------*/
+
+    /** Ask VM to hydrate UI from the controller (used on screen resume/launch from notification). */
+    fun refreshFromController() {
+        viewModelScope.launch { syncUiFromController() }
+    }
+
+    fun isPlayerActive(): Boolean {
+        return castPlayerManager.isPlaying || devicePlayerManager.isPlaying()
+    }
 
     // Called when user selects a new station to play
     fun setRadioStation(radioStation: RadioStation) {
@@ -208,14 +217,15 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    private fun isSameStationPlaying(streamUrl: String): Boolean {
-        val c = devicePlayerManager.controller()
-        return if(c!=null){
-            val currentPlayingMediaUrl = c.currentMediaItem?.localConfiguration?.uri.toString()
-            streamUrl == currentPlayingMediaUrl
-        }else{
-            false
+    suspend fun getCurrentRadioStation(): RadioStation? {
+        devicePlayerManager.controller()?.let { c ->
+            val mediaItem = c.currentMediaItem
+            val localConfiguration = mediaItem?.localConfiguration
+            val currentPlayingMediaUrl = localConfiguration?.uri.toString()
+            val radioStation = resolveFromCache(currentPlayingMediaUrl)
+            return radioStation
         }
+        return null
     }
 
     fun checkCastingNetwork() {
@@ -310,7 +320,6 @@ class PlayerViewModel @Inject constructor(
         val c = devicePlayerManager.controller() ?: return
         val isPlayerPlaying = c.isPlaying && (c.playbackState == Player.STATE_READY)
         val mediaItem = c.currentMediaItem
-        val mediaMetaData = mediaItem?.mediaMetadata
         val localConfiguration = mediaItem?.localConfiguration
         val currentPlayingMediaUrl = localConfiguration?.uri.toString()
         val playerState =
@@ -325,7 +334,7 @@ class PlayerViewModel @Inject constructor(
         val isCasting = castPlayerManager.isPlaying
         val isConnected = networkMonitor.isConnected()
 
-        val radioStation = resolveFromCache(currentPlayingMediaUrl)
+        val radioStation = getCurrentRadioStation()
 
         _uiState.update {
             it.copy(
@@ -336,17 +345,10 @@ class PlayerViewModel @Inject constructor(
                 captionsEnabled = captionsEnabled,
                 radioStation = radioStation,
                 isCasting = isCasting,
+                isSystemConnectedToInternet = isConnected,
                 isCastingOnSameNetwork = isCastingOnSameNetwork,
             )
         }
-    }
-
-    private suspend fun resolveFromCache(url: String): RadioStation? {
-        if (url.isBlank()) return null
-        // avoid repeated DB hits if url hasn't changed
-        return runCatching {
-            fetchStationByUrlUseCase.invoke(url).firstOrNull()
-        }.getOrNull()
     }
 
     /*---------------------------------------------------------------------------------------------
@@ -379,6 +381,23 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    private suspend fun resolveFromCache(url: String): RadioStation? {
+        if (url.isBlank()) return null
+        // avoid repeated DB hits if url hasn't changed
+        return runCatching {
+            fetchStationByUrlUseCase.invoke(url).firstOrNull()
+        }.getOrNull()
+    }
+
+    private fun isSameStationPlaying(streamUrl: String): Boolean {
+        val c = devicePlayerManager.controller()
+        return if(c!=null){
+            val currentPlayingMediaUrl = c.currentMediaItem?.localConfiguration?.uri.toString()
+            streamUrl == currentPlayingMediaUrl
+        }else{
+            false
+        }
+    }
 }
 
 data class PlayerUiState(

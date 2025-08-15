@@ -28,6 +28,9 @@ import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListCountriesScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioTabHostScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListLanguageScreen
+import kotlinx.coroutines.delay
+
+const val PLAYER_HYDRATION_SYNC_TIME = 250L
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -54,6 +57,28 @@ fun NavigationRoot(
     val noConnectivityByPlayer = uiState.value.playerState is PlayerState.PlayerError.NoConnectivity
     val playerScreenConnectivityStatus = noConnectivityBySystem || noConnectivityByPlayer
     val isCastingOnSameNetwork = uiState.value.isCastingOnSameNetwork
+
+    // 1) On first composition, hydrate from controller (e.g., launched from notification)
+    LaunchedEffect(Unit) {
+        playerVm.getCurrentRadioStation()?.let {
+            // Initiate refresh when controller is active
+            playerVm.refreshFromController()
+        }
+    }
+
+    // 2) After hydration, if playback is active, push Player screen ONCE (RadioList remains underneath)
+    LaunchedEffect(uiState.value.playerState, uiState.value.radioStation) {
+        delay(PLAYER_HYDRATION_SYNC_TIME) // tune 150–400ms as needed
+        val alreadyOnPlayer = backStack.lastOrNull() is Screen.RadioPlayer
+        if(playerVm.isPlayerActive()){
+            val station = playerVm.getCurrentRadioStation()
+            // When < -- already the player is not visible --> <-- Station is not null --> <-- Player is active -->
+            if (!alreadyOnPlayer && station != null && playerVm.isPlayerActive()) {
+                backStack.add(Screen.RadioPlayer(station))
+                playerVm.refreshFromController()
+            }
+        }
+    }
 
     NavDisplay(
         modifier = modifier,
