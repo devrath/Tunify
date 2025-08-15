@@ -86,6 +86,20 @@ class DevicePlayerManagerImpl @Inject constructor(
         return mediaController?.isPlaying == true
     }
 
+    override fun isInitialized() = mediaController != null
+
+    override fun isSameMediaCurrentlyPlaying(mediaItemUrl: String): Boolean {
+        val currentlyPlayingUrl = mediaController?.currentMediaItem?.localConfiguration?.uri.toString()
+        return urlsEqual(currentlyPlayingUrl,mediaItemUrl)
+    }
+
+    override fun controller() = mediaController
+
+    private fun urlsEqual(a: String?, b: String?): Boolean {
+        if (a.isNullOrBlank() || b.isNullOrBlank()) return false
+        return a.trim().removeSuffix("/") .equals(b.trim().removeSuffix("/"), ignoreCase = true)
+    }
+
     private fun playerStateListener(
         controller: MediaController,
         networkMonitor: NetworkMonitor,

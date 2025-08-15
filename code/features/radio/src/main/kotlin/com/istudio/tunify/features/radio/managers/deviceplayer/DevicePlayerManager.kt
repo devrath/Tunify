@@ -18,4 +18,7 @@ interface DevicePlayerManager {
     fun stop()
     fun setVolume(volume: Float)
     fun isPlaying(): Boolean
+    fun isInitialized(): Boolean
+    fun isSameMediaCurrentlyPlaying(mediaItemUrl: String): Boolean
+    fun controller(): MediaController?
 }

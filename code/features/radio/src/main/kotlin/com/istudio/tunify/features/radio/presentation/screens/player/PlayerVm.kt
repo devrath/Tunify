@@ -3,6 +3,7 @@ package com.istudio.tunify.features.radio.presentation.screens.player
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import com.istudio.tunify.core.model.RadioStation
@@ -107,7 +108,7 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    // Initialize the local (device) player and auto-start playback
+    // Initialise the local (device) player and auto-start playback
     private fun initializePlayer() {
         viewModelScope.launch {
             try {
@@ -276,6 +277,27 @@ class PlayerViewModel @Inject constructor(
     private fun stopDevicePlayer() {
         devicePlayerManager.pause()
         devicePlayerManager.stop()
+    }
+
+    // Syncing the player state with the controller
+    private fun syncUiFromController() {
+        val c = devicePlayerManager.controller() ?: return
+        val isPlayerPlaying = c.isPlaying && (c.playbackState == Player.STATE_READY)
+        val mediaItem = c.currentMediaItem
+        val mediaMetaData = mediaItem?.mediaMetadata
+        val localConfiguration = mediaItem?.localConfiguration
+        val currentPlayingMediaUrl = localConfiguration?.uri.toString()
+        val playerState = if(isPlayerPlaying) PlayerState.PlayerPlaying else PlayerState.PlayerPaused
+
+        _uiState.update {
+            it.copy(
+                isPlaying = isPlayerPlaying,
+                playerState = playerState,
+                radioStation = it.radioStation?.copy(
+                    streamUrl = currentPlayingMediaUrl
+                )
+            )
+        }
     }
 
     /*---------------------------------------------------------------------------------------------
