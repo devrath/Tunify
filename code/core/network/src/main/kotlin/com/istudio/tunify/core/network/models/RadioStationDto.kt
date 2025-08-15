@@ -2,6 +2,7 @@ package com.istudio.tunify.core.network.models
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 data class RadioStationDto(
@@ -42,6 +43,5 @@ data class RadioStationDto(
     @SerialName("geo_long") val longitude: Double? = null,
     @SerialName("geo_distance") val geoDistance: Double? = null,
     @SerialName("has_extended_info") val hasExtendedInfo: Boolean,
-    // Local fields
-    @SerialName("isFavourite") val isFavourite: Boolean
+    @Transient val isFavourite: Boolean = false
 )
