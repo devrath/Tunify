@@ -48,7 +48,7 @@ fun RadioListAllScreen(
 
         is LoadState.Error -> {
             areStationsLoading(false)
-            TunifyErrorScreen(message = state.error.localizedMessage ?: "Unknown error") {
+            TunifyErrorScreen(message = "Something went wrong \n Please try again later") {
                 areStationsLoading(true)
                 radioStations.retry()
             }
