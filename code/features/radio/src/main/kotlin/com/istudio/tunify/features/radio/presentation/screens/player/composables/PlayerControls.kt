@@ -16,6 +16,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +36,10 @@ fun PlayerControls(
     isConnectedToInternet: Boolean,
     onFavouriteChange: (Boolean) -> Unit
 ) {
+
+    var fav by rememberSaveable(data.id) { mutableStateOf(data.isFavourite) }
+    LaunchedEffect(data.isFavourite) { fav = data.isFavourite }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(24.dp)
@@ -69,21 +78,22 @@ fun PlayerControls(
             }
         }
 
-        // Favourite (right side)
         IconButton(
-            onClick = { onFavouriteChange(!data.isFavourite) },
+            onClick = {
+                val newVal = !fav
+                fav = newVal
+                onFavouriteChange(newVal)
+            },
             modifier = Modifier
                 .size(48.dp)
                 .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
         ) {
-            val icon = if (data.isFavourite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder
+            val icon = if (fav) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder
             val tint =
-                if (data.isFavourite) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant
-
+                if (fav) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             Icon(
                 imageVector = icon,
-                contentDescription = if (data.isFavourite) "Remove from favourites" else "Add to favourites",
+                contentDescription = if (fav) "Remove from favourites" else "Add to favourites",
                 tint = tint,
                 modifier = Modifier.size(28.dp)
             )
