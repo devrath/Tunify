@@ -19,6 +19,7 @@ data class RadioStation(
     val bitrate: Int,
     val votes: Int,
     val latitude: Double?,
-    val longitude: Double?
+    val longitude: Double?,
+    val isFavourite: Boolean
 )
 

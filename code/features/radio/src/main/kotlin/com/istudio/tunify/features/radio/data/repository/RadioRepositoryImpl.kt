@@ -120,4 +120,8 @@ class RadioRepositoryImpl @Inject constructor(
     override fun getStationByUrlUseCase(url: String): Flow<RadioStation> {
         return database.radioStationDao().getStationByUrl(url).map { it?.toDomain() ?: throw Exception("Station not found") }
     }
+
+    override suspend fun setFavouriteUseCase(isFavourite: Boolean, radioStation: RadioStation) {
+        database.radioStationDao().setFavourite(radioStation.id, isFavourite)
+    }
 }

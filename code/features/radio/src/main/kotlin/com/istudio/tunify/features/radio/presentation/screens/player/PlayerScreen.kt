@@ -48,7 +48,8 @@ fun PlayerScreen(
     onVolumeChange: (Float) -> Unit = {},
     onPlayPauseToggle: () -> Unit,
     onClickCarPlay: () -> Unit,
-    onCastClick: () -> Unit
+    onCastClick: () -> Unit,
+    onFavouriteChange: (Boolean) -> Unit
 ) {
 
     val gradient = remember { randomGradientBackground() }
@@ -106,10 +107,12 @@ fun PlayerScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             PlayerControls(
+                data = data,
                 onPlayPauseToggle = onPlayPauseToggle,
                 isPlaying = isPlaying,
                 isBuffering = isBuffering,
-                isConnectedToInternet = isConnectedToInternet
+                isConnectedToInternet = isConnectedToInternet,
+                onFavouriteChange = onFavouriteChange
             )
         }
         if (!isConnectedToInternet) {
@@ -152,7 +155,8 @@ fun PlayerScreenPreview() {
         bitrate = 128,
         votes = 500,
         latitude = 28.61,
-        longitude = 77.20
+        longitude = 77.20,
+        isFavourite = true
     )
 
     MaterialTheme {
@@ -165,7 +169,8 @@ fun PlayerScreenPreview() {
             onVolumeChange = {},
             onPlayPauseToggle = {},
             onClickCarPlay = {},
-            onCastClick = {}
+            onCastClick = {},
+            onFavouriteChange = {}
         )
     }
 }

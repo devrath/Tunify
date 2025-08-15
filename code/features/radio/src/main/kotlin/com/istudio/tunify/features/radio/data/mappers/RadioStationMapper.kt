@@ -30,7 +30,8 @@ fun RadioStationDto.toDomain(): RadioStation {
         bitrate = bitrate,
         votes = votes,
         latitude = latitude,
-        longitude = longitude
+        longitude = longitude,
+        isFavourite = isFavourite
     )
 }
 
@@ -53,7 +54,8 @@ fun RadioStationEntity.toDomain(): RadioStation = RadioStation(
     bitrate = this.bitrate,
     votes = this.votes,
     latitude = this.latitude,
-    longitude = this.longitude
+    longitude = this.longitude,
+    isFavourite = this.isFavourite
 )
 
 /**
@@ -80,6 +82,7 @@ fun RadioStationDto.toEntity(): RadioStationEntity {
         bitrate = this.bitrate,
         votes = this.votes,
         latitude = this.latitude,
-        longitude = this.longitude
+        longitude = this.longitude,
+        isFavourite = this.isFavourite
     )
 }

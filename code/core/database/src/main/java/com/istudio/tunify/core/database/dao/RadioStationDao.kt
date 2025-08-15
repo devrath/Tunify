@@ -49,4 +49,7 @@ interface RadioStationDao {
 
     @Query("SELECT * FROM radio_stations WHERE streamUrl = :url LIMIT 1")
     fun getStationByUrl(url: String): Flow<RadioStationEntity?>
+
+    @Query("UPDATE radio_stations SET isFavourite = CASE WHEN :isFavourite THEN 1 ELSE 0 END WHERE id = :id")
+    suspend fun setFavourite(id: String, isFavourite: Boolean): Int
 }

@@ -158,6 +158,9 @@ fun NavigationRoot(
                     onVolumeChange = playerVm::onVolumeChange,
                     onPlayPauseToggle = playerVm::onPlayPauseToggle,
                     onCastClick = playerVm::checkCastingNetwork,
+                    onFavouriteChange = {
+                        radioListVm.onFavouriteChange(it, key.radioStation)
+                    },
                     onClickCarPlay = {  }
                 )
             }
@@ -181,7 +184,8 @@ private fun RadioPlayerEntry(
     onVolumeChange: (Float) -> Unit = {},
     onPlayPauseToggle: () -> Unit,
     onClickCarPlay: () -> Unit,
-    onCastClick: () -> Unit
+    onCastClick: () -> Unit,
+    onFavouriteChange: (Boolean) -> Unit
 ) {
     // It is displayed on top of the screen if there is an error in playback
     TunifyErrorDialog(
@@ -202,7 +206,8 @@ private fun RadioPlayerEntry(
         onVolumeChange = onVolumeChange,
         onPlayPauseToggle = onPlayPauseToggle,
         onClickCarPlay = onClickCarPlay,
-        onCastClick = onCastClick
+        onCastClick = onCastClick,
+        onFavouriteChange = onFavouriteChange
     )
 }
 

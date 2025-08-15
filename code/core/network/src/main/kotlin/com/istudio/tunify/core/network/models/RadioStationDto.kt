@@ -41,5 +41,7 @@ data class RadioStationDto(
     @SerialName("geo_lat") val latitude: Double? = null,
     @SerialName("geo_long") val longitude: Double? = null,
     @SerialName("geo_distance") val geoDistance: Double? = null,
-    @SerialName("has_extended_info") val hasExtendedInfo: Boolean
+    @SerialName("has_extended_info") val hasExtendedInfo: Boolean,
+    // Local fields
+    @SerialName("isFavourite") val isFavourite: Boolean
 )

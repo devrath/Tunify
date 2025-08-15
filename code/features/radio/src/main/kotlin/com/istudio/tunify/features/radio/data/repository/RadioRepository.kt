@@ -17,4 +17,5 @@ interface RadioRepository {
     fun getPagedRadioStationsByLanguage(languageName: String): Flow<PagingData<RadioStation>>
     fun getPagedRadioStationsByCountry(countryName: String): Flow<PagingData<RadioStation>>
     fun getStationByUrlUseCase(url: String): Flow<RadioStation>
+    suspend fun setFavouriteUseCase(isFavourite: Boolean, radioStation: RadioStation)
 }

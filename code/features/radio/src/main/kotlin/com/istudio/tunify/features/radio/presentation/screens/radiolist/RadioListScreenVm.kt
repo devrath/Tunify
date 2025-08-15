@@ -14,6 +14,7 @@ import com.istudio.tunify.features.radio.domain.FetchAllPagedLanguagesUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsByCountryUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsByLanguageUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsUseCase
+import com.istudio.tunify.features.radio.domain.UpdateFavouriteUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -40,8 +41,10 @@ class RadioListScreenVm @Inject constructor(
     private val fetchAllPagedCountriesUseCase: FetchAllPagedCountriesUseCase,
     private val fetchAllPagedLanguagesUseCase: FetchAllPagedLanguagesUseCase,
     private val fetchAllPagedStationsByLanguageUseCase: FetchAllPagedStationsByLanguageUseCase,
-    private val fetchAllPagedStationsByCountryUseCase: FetchAllPagedStationsByCountryUseCase
-) : ViewModel() {
+    private val fetchAllPagedStationsByCountryUseCase: FetchAllPagedStationsByCountryUseCase,
+    private val updateFavouriteUseCase: UpdateFavouriteUseCase,
+
+    ) : ViewModel() {
 
     /**************************** Mutable States *********************************************/
     // Search State
@@ -227,4 +230,9 @@ class RadioListScreenVm @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
     /**************************** Filtered Data Logic *************************************/
 
+    /**************************** Other use cases *****************************************/
+    fun onFavouriteChange(isFavourite: Boolean, radioStation: RadioStation) = viewModelScope.launch {
+        updateFavouriteUseCase(isFavourite, radioStation)
+    }
+    /**************************** Other use cases *****************************************/
 }
