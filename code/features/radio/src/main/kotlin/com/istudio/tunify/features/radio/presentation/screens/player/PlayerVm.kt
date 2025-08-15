@@ -3,6 +3,7 @@ package com.istudio.tunify.features.radio.presentation.screens.player
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
@@ -11,6 +12,8 @@ import com.istudio.tunify.core.network.observers.ConnectivityObserver
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlaybackErrorHandler
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
+import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsByCountryUseCase
+import com.istudio.tunify.features.radio.domain.FetchStationByUrlUseCase
 import com.istudio.tunify.features.radio.managers.casting.CastPlayerManager
 import com.istudio.tunify.features.radio.managers.deviceplayer.DevicePlayerManager
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,6 +21,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -30,6 +35,7 @@ class PlayerViewModel @Inject constructor(
     private val errorHandler: PlaybackErrorHandler,         // Provides error handling hooks (e.g., no connectivity)
     private val networkMonitor: NetworkMonitor,             // Checks online status before playing
     private val connectivityObserver: ConnectivityObserver, // Observe connectivity changes
+    private val fetchStationByUrlUseCase: FetchStationByUrlUseCase, // Fetch station by URL
     @ApplicationContext private val context: Context        // Required for Media3 or CastPlayer initialization
 ) : ViewModel() {
 
@@ -112,8 +118,13 @@ class PlayerViewModel @Inject constructor(
     private fun initializePlayer() {
         viewModelScope.launch {
             try {
-                initializeDeviceController()
-                startNewMedia()
+                if(castPlayerManager.isPlaying || devicePlayerManager.isPlaying()) {
+                    syncUiFromController()
+                    return@launch
+                }else{
+                    initializeDeviceController()
+                    startNewMedia()
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -177,19 +188,34 @@ class PlayerViewModel @Inject constructor(
 
     // Called when user user changes the media
     fun resetMedia(it: RadioStation) {
-        // Stop the existing media if it's playing
-        devicePlayerManager.apply {
-            if (isPlaying()) {
-                pause()
-                stop()
+        if(!isSameStationPlaying(it.streamUrl)){
+            // <-------------- This is a new media ------------------->
+            // Stop the existing media if it's playing
+            devicePlayerManager.apply {
+                if (isPlaying()) {
+                    pause()
+                    stop()
+                }
             }
+            // Clear the player states
+            _uiState.value = PlayerUiState()
+            // Set the new radio station
+            setRadioStation(it)
+            //initialise the player and play
+            initializePlayer()
+        }else{
+            viewModelScope.launch { syncUiFromController() }
         }
-        // Clear the player states
-        _uiState.value = PlayerUiState()
-        // Set the new radio station
-        setRadioStation(it)
-        //initialise the player and play
-        initializePlayer()
+    }
+
+    private fun isSameStationPlaying(streamUrl: String): Boolean {
+        val c = devicePlayerManager.controller()
+        return if(c!=null){
+            val currentPlayingMediaUrl = c.currentMediaItem?.localConfiguration?.uri.toString()
+            streamUrl == currentPlayingMediaUrl
+        }else{
+            false
+        }
     }
 
     fun checkCastingNetwork() {
@@ -280,24 +306,47 @@ class PlayerViewModel @Inject constructor(
     }
 
     // Syncing the player state with the controller
-    private fun syncUiFromController() {
+    private suspend fun syncUiFromController() {
         val c = devicePlayerManager.controller() ?: return
         val isPlayerPlaying = c.isPlaying && (c.playbackState == Player.STATE_READY)
         val mediaItem = c.currentMediaItem
         val mediaMetaData = mediaItem?.mediaMetadata
         val localConfiguration = mediaItem?.localConfiguration
         val currentPlayingMediaUrl = localConfiguration?.uri.toString()
-        val playerState = if(isPlayerPlaying) PlayerState.PlayerPlaying else PlayerState.PlayerPaused
+        val playerState =
+            if (isPlayerPlaying) PlayerState.PlayerPlaying else PlayerState.PlayerPaused
+        val isLive = c.isCurrentMediaItemLive && c.isCurrentMediaItemDynamic
+        val volume = c.volume
+        val captionsEnabled = c.currentTracks.groups.any { group ->
+            // If captions enabled and of type text
+            group.isSelected && group.type == C.TRACK_TYPE_TEXT
+        }
+        val isCastingOnSameNetwork = castPlayerManager.isSameNetwork()
+        val isCasting = castPlayerManager.isPlaying
+        val isConnected = networkMonitor.isConnected()
+
+        val radioStation = resolveFromCache(currentPlayingMediaUrl)
 
         _uiState.update {
             it.copy(
                 isPlaying = isPlayerPlaying,
                 playerState = playerState,
-                radioStation = it.radioStation?.copy(
-                    streamUrl = currentPlayingMediaUrl
-                )
+                volume = volume,
+                isLiveStream = isLive,
+                captionsEnabled = captionsEnabled,
+                radioStation = radioStation,
+                isCasting = isCasting,
+                isCastingOnSameNetwork = isCastingOnSameNetwork,
             )
         }
+    }
+
+    private suspend fun resolveFromCache(url: String): RadioStation? {
+        if (url.isBlank()) return null
+        // avoid repeated DB hits if url hasn't changed
+        return runCatching {
+            fetchStationByUrlUseCase.invoke(url).firstOrNull()
+        }.getOrNull()
     }
 
     /*---------------------------------------------------------------------------------------------
@@ -335,14 +384,9 @@ class PlayerViewModel @Inject constructor(
 data class PlayerUiState(
     var radioStation: RadioStation? = null,
     val playerState: PlayerState = PlayerState.PlayerIdle,
-    val isServiceRunning: Boolean = false,
     val captionsEnabled: Boolean = false,
     val isPlaying: Boolean = false,
     val isLiveStream: Boolean = false,
-    val showSpeedDialog: Boolean = false,
-    val showSubtitleDialog: Boolean = false,
-    val showAudioDialog: Boolean = false,
-    val showResolutionDialog: Boolean = false,
     val volume: Float = 0.7f,
     val isCasting: Boolean = false,
     val isCastingOnSameNetwork: Boolean = false,

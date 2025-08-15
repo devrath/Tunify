@@ -102,4 +102,8 @@ class RadioRepositoryImpl @Inject constructor(
             }
         }
     }
+
+    override fun getStationByUrlUseCase(url: String): Flow<RadioStation> {
+        return database.radioStationDao().getStationByUrl(url).map { it?.toDomain() ?: throw Exception("Station not found") }
+    }
 }

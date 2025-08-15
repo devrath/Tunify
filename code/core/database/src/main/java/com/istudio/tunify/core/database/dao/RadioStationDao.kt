@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.istudio.tunify.core.database.entities.RadioStationEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RadioStationDao {
@@ -35,4 +36,7 @@ interface RadioStationDao {
 
     @Query("SELECT * FROM radio_stations")
     fun getAllStationsForSorting(): List<RadioStationEntity>
+
+    @Query("SELECT * FROM radio_stations WHERE streamUrl = :url LIMIT 1")
+    fun getStationByUrl(url: String): Flow<RadioStationEntity?>
 }
