@@ -49,7 +49,7 @@ fun RadioListAllScreen(
         is LoadState.Error -> {
             areStationsLoading(false)
             TunifyErrorScreen(message = "Something went wrong \n Please try again later") {
-                areStationsLoading(true)
+                areStationsLoading(false)
                 radioStations.retry()
             }
         }
