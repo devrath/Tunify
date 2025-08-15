@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import com.istudio.tunify.core.presentation.ui.TunifyLoader
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListFavouritesScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,7 +47,8 @@ fun RadioTabHostScreen(
     val tabs = listOf(
         stringResource(id = R.string.str_all_stations),
         stringResource(id = R.string.str_countries),
-        stringResource(id = R.string.str_languages)
+        stringResource(id = R.string.str_languages),
+        stringResource(id = R.string.str_favourites)
     )
 
     // Track selected tab index using mutable state
@@ -185,6 +187,16 @@ fun RadioTabHostScreen(
             2 -> RadioListLanguageScreen(
                 viewModel = radioListVm,
                 onLanguageClick = onLanguageSelected
+            )
+            3 -> RadioListFavouritesScreen(
+                viewModel = radioListVm,
+                isPlaying = isPlaying,
+                isBuffering = isBuffering,
+                currentPlayingStation = currentPlayingStation,
+                onStationClick = onStationSelected,
+                areStationsLoading = {
+                    isScreenLoadingState.value = it
+                }
             )
         }
     }

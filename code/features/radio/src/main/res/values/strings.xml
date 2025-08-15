@@ -8,4 +8,5 @@
     <string name="str_all_stations">All Stations</string>
     <string name="str_countries">Countries</string>
     <string name="str_languages">Languages</string>
+    <string name="str_favourites">Favourites</string>
 </resources>

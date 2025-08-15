@@ -21,6 +21,16 @@ interface RadioStationDao {
     """)
     fun getAllStations(searchQuery: String): PagingSource<Int, RadioStationEntity>
 
+    @Query("""
+        SELECT * FROM radio_stations
+        WHERE isFavourite = 1 AND (LOWER(country) LIKE '%' || LOWER(:searchQuery) || '%' OR 
+               LOWER(language) LIKE '%' || LOWER(:searchQuery) || '%' OR 
+               LOWER(state) LIKE '%' || LOWER(:searchQuery) || '%' OR
+               LOWER(name) LIKE '%' || LOWER(:searchQuery) || '%')
+        ORDER BY name ASC
+    """)
+    fun getAllFavouriteStations(searchQuery: String): PagingSource<Int, RadioStationEntity>
+
     @Query("SELECT * FROM radio_stations WHERE language = :language ORDER BY name ASC")
     fun getStationsByLanguage(language: String): PagingSource<Int, RadioStationEntity>
 

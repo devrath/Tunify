@@ -8,6 +8,7 @@ import com.istudio.tunify.core.domain.util.DataError
 import com.istudio.tunify.core.model.Country
 import com.istudio.tunify.core.model.Language
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.features.radio.domain.FetchAllFavouritesPagedStationsUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedCountriesUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedLanguagesUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsByCountryUseCase
@@ -35,6 +36,7 @@ import javax.inject.Inject
 @HiltViewModel
 class RadioListScreenVm @Inject constructor(
     private val fetchAllPagedStationsUseCase: FetchAllPagedStationsUseCase,
+    private val fetchAllFavouritesPagedStationsUseCase: FetchAllFavouritesPagedStationsUseCase,
     private val fetchAllPagedCountriesUseCase: FetchAllPagedCountriesUseCase,
     private val fetchAllPagedLanguagesUseCase: FetchAllPagedLanguagesUseCase,
     private val fetchAllPagedStationsByLanguageUseCase: FetchAllPagedStationsByLanguageUseCase,
@@ -112,6 +114,7 @@ class RadioListScreenVm @Inject constructor(
             0 -> fetchRadioStations() // Fetch all radio stations
             1 -> fetchCountries()     // Fetch countries
             2 -> fetchLanguages()     // Fetch languages
+            3 -> fetchFavouriteRadioStations() // Fetch all favourite radio stations
         }
     }
     /**************************** Search Logic (Fetch Data) *********************************/
@@ -137,6 +140,28 @@ class RadioListScreenVm @Inject constructor(
         _manualAllStationsFetchTrigger.value = true // Trigger manual fetch
     }
     /**************************** Radio Stations Logic *************************************/
+
+    /**************************** Favourite Radio Stations Logic *********************************/
+    // State to track if a manual fetch for radio stations is triggered
+    private val _manualFavouritesStationsFetchTrigger = MutableStateFlow(false)
+
+    // Radio stations data flow (with debounce for search query)
+    val favouriteRadioStations: Flow<PagingData<RadioStation>> = _searchQuery
+        .debounce(300) // Debounce the search query to limit the frequency of data fetches
+        .flatMapLatest { query ->
+            fetchAllFavouritesPagedStationsUseCase(query) // Fetch stations based on search query
+        }
+        .cachedIn(viewModelScope)
+        .onEach {
+            _manualFavouritesStationsFetchTrigger.value = false // Reset the manual fetch trigger once data is fetched
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
+
+    // Method to trigger manual fetch for radio stations
+    private fun fetchFavouriteRadioStations() {
+        _manualFavouritesStationsFetchTrigger.value = true // Trigger manual fetch
+    }
+    /**************************** Favourite Radio Stations Logic **********************************/
 
     /**************************** Countries Logic ******************************************/
     // State to track if a manual fetch for countries is triggered

@@ -20,5 +20,7 @@ data class RadioStationEntity(
     val bitrate: Int,
     val votes: Int,
     val latitude: Double?,
-    val longitude: Double?
+    val longitude: Double?,
+    // Add other properties as needed within app
+    val isFavourite: Boolean = false
 )

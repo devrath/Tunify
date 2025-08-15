@@ -103,6 +103,20 @@ class RadioRepositoryImpl @Inject constructor(
         }
     }
 
+    @OptIn(ExperimentalPagingApi::class)
+    override fun getPagedFavouriteRadioStations(searchQuery: String): Flow<PagingData<RadioStation>> {
+        val pagingSourceFactory = { database.radioStationDao().getAllFavouriteStations(searchQuery) }
+        return Pager(
+            config = PagingConfig(pageSize = 10),
+            remoteMediator = RadioRemoteMediator(radioService, database, logger, userPreferences),
+            pagingSourceFactory = pagingSourceFactory
+        ).flow.map { pagingData ->
+            pagingData.map {
+                it.toDomain()
+            }
+        }
+    }
+
     override fun getStationByUrlUseCase(url: String): Flow<RadioStation> {
         return database.radioStationDao().getStationByUrl(url).map { it?.toDomain() ?: throw Exception("Station not found") }
     }
