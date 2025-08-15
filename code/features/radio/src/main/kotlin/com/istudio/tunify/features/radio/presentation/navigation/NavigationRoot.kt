@@ -67,7 +67,7 @@ fun NavigationRoot(
     }
 
     // 2) After hydration, if playback is active, push Player screen ONCE (RadioList remains underneath)
-    LaunchedEffect(uiState.value.playerState, uiState.value.radioStation) {
+    LaunchedEffect(Unit) {
         delay(PLAYER_HYDRATION_SYNC_TIME) // tune 150–400ms as needed
         val alreadyOnPlayer = backStack.lastOrNull() is Screen.RadioPlayer
         if(playerVm.isPlayerActive()){
