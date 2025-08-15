@@ -49,7 +49,10 @@ fun PlayerScreen(
     onPlayPauseToggle: () -> Unit,
     onClickCarPlay: () -> Unit,
     onCastClick: () -> Unit,
-    onFavouriteChange: (Boolean) -> Unit
+    onFavouriteChange: (Boolean) -> Unit,
+    sleepTimerRemainingMs: Long?,
+    onStartSleepTimer: (Long) -> Unit,
+    onCancelSleepTimer: () -> Unit
 ) {
 
     val gradient = remember { randomGradientBackground() }
@@ -112,7 +115,10 @@ fun PlayerScreen(
                 isPlaying = isPlaying,
                 isBuffering = isBuffering,
                 isConnectedToInternet = isConnectedToInternet,
-                onFavouriteChange = onFavouriteChange
+                onFavouriteChange = onFavouriteChange,
+                sleepTimerRemainingMs = sleepTimerRemainingMs,
+                onStartSleepTimer = onStartSleepTimer,
+                onCancelSleepTimer = onCancelSleepTimer
             )
         }
         if (!isConnectedToInternet) {
@@ -170,7 +176,12 @@ fun PlayerScreenPreview() {
             onPlayPauseToggle = {},
             onClickCarPlay = {},
             onCastClick = {},
-            onFavouriteChange = {}
+            onFavouriteChange = {},
+            isSameNetwork = true,
+            isConnectedToInternet = true,
+            sleepTimerRemainingMs = 30000L,
+            onStartSleepTimer = {},
+            onCancelSleepTimer = {}
         )
     }
 }

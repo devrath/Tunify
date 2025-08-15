@@ -18,6 +18,7 @@ import com.istudio.tunify.features.radio.managers.casting.CastPlayerManager
 import com.istudio.tunify.features.radio.managers.deviceplayer.DevicePlayerManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,8 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import android.os.SystemClock
+import kotlinx.coroutines.delay
 
 @UnstableApi
 @HiltViewModel
@@ -38,6 +41,8 @@ class PlayerViewModel @Inject constructor(
     private val fetchStationByUrlUseCase: FetchStationByUrlUseCase, // Fetch station by URL
     @ApplicationContext private val context: Context        // Required for Media3 or CastPlayer initialization
 ) : ViewModel() {
+
+    private var sleepTimerJob: Job? = null
 
     // Holds the entire player screen UI state
     private val _uiState = MutableStateFlow(PlayerUiState())
@@ -55,6 +60,7 @@ class PlayerViewModel @Inject constructor(
     }
 
     override fun onCleared() {
+        sleepTimerJob?.cancel()
         stopDevicePlayer()         // Ensure ExoPlayer is stopped and released
         castPlayerManager.release()// Clean up Cast resources
         super.onCleared()
@@ -398,6 +404,42 @@ class PlayerViewModel @Inject constructor(
             false
         }
     }
+
+
+    /** Start sleep timer for [durationMs]. Continues to run; auto-pauses on completion. */
+    fun startSleepTimer(durationMs: Long) {
+        // cancel any existing timer
+        sleepTimerJob?.cancel()
+
+        val endAt = SystemClock.elapsedRealtime() + durationMs
+        sleepTimerJob = viewModelScope.launch {
+            while (true) {
+                val remaining = endAt - SystemClock.elapsedRealtime()
+                if (remaining > 0) {
+                    _uiState.update { it.copy(sleepTimerRemainingMs = remaining) }
+                    delay(1_000)
+                } else {
+                    _uiState.update { it.copy(sleepTimerRemainingMs = 0L) }
+                    // Pause playback when we hit zero (don't stop)
+                    when (_uiState.value.isCasting) {
+                        true  -> castPlayerManager.pause()
+                        false -> devicePlayerManager.pause()
+                    }
+                    _uiState.update {
+                        it.copy(isPlaying = false, playerState = PlayerState.PlayerPaused, sleepTimerRemainingMs = null)
+                    }
+                    break
+                }
+            }
+        }
+    }
+
+    /** Cancel any running sleep timer. */
+    fun cancelSleepTimer() {
+        sleepTimerJob?.cancel()
+        sleepTimerJob = null
+        _uiState.update { it.copy(sleepTimerRemainingMs = null) }
+    }
 }
 
 data class PlayerUiState(
@@ -410,4 +452,5 @@ data class PlayerUiState(
     val isCasting: Boolean = false,
     val isCastingOnSameNetwork: Boolean = false,
     val isSystemConnectedToInternet: Boolean = true,
+    val sleepTimerRemainingMs: Long? = null
 )

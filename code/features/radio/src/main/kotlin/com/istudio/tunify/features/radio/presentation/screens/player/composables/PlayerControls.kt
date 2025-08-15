@@ -34,7 +34,10 @@ fun PlayerControls(
     isPlaying: Boolean,
     isBuffering: Boolean,
     isConnectedToInternet: Boolean,
-    onFavouriteChange: (Boolean) -> Unit
+    onFavouriteChange: (Boolean) -> Unit,
+    sleepTimerRemainingMs: Long?,
+    onStartSleepTimer: (Long) -> Unit,
+    onCancelSleepTimer: () -> Unit
 ) {
     var fav by rememberSaveable(data.id) { mutableStateOf(data.isFavourite) }
     LaunchedEffect(data.isFavourite) { fav = data.isFavourite }
@@ -43,6 +46,14 @@ fun PlayerControls(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(24.dp)
     ) {
+
+        SleepTimerChip(
+            remainingMs = sleepTimerRemainingMs,
+            onStart = onStartSleepTimer,
+            onCancel = onCancelSleepTimer,
+            modifier = Modifier.size(48.dp)
+        )
+
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(72.dp)

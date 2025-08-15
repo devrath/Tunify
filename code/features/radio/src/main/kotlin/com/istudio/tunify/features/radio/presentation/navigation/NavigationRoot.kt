@@ -161,7 +161,10 @@ fun NavigationRoot(
                     onFavouriteChange = {
                         radioListVm.onFavouriteChange(it, key.radioStation)
                     },
-                    onClickCarPlay = {  }
+                    onClickCarPlay = {  },
+                    sleepTimerRemainingMs = uiState.value.sleepTimerRemainingMs,
+                    onStartSleepTimer = { durationMs -> playerVm.startSleepTimer(durationMs) },
+                    onCancelSleepTimer = { playerVm.cancelSleepTimer() }
                 )
             }
         },
@@ -185,7 +188,10 @@ private fun RadioPlayerEntry(
     onPlayPauseToggle: () -> Unit,
     onClickCarPlay: () -> Unit,
     onCastClick: () -> Unit,
-    onFavouriteChange: (Boolean) -> Unit
+    onFavouriteChange: (Boolean) -> Unit,
+    sleepTimerRemainingMs: Long?,
+    onStartSleepTimer: (Long) -> Unit,
+    onCancelSleepTimer: () -> Unit
 ) {
     // It is displayed on top of the screen if there is an error in playback
     TunifyErrorDialog(
@@ -207,7 +213,10 @@ private fun RadioPlayerEntry(
         onPlayPauseToggle = onPlayPauseToggle,
         onClickCarPlay = onClickCarPlay,
         onCastClick = onCastClick,
-        onFavouriteChange = onFavouriteChange
+        onFavouriteChange = onFavouriteChange,
+        sleepTimerRemainingMs = sleepTimerRemainingMs,
+        onStartSleepTimer = onStartSleepTimer,
+        onCancelSleepTimer = onCancelSleepTimer
     )
 }
 
