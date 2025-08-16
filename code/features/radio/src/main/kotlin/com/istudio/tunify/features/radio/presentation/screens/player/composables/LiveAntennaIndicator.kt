@@ -10,6 +10,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -23,9 +25,14 @@ import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,9 +40,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 @Composable
 fun LiveAntennaIndicator(
@@ -53,6 +64,14 @@ fun LiveAntennaIndicator(
     val pillHeight = 36.dp
     val iconSize   = pillHeight - 4.dp   // almost full height
     val iconFillScale = 1.12f            // gentle overscale to look "filled"
+
+    // Tooltip state + scope
+    val tooltipState = rememberTooltipState(isPersistent = false)
+    val scope = rememberCoroutineScope()
+    val showTip: () -> Unit = { scope.launch { tooltipState.show() } }
+
+    // Common tooltip content text
+    val tipText = if (isLive) "Live" else "Not live"
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         if (isLive) {
@@ -85,44 +104,106 @@ fun LiveAntennaIndicator(
                     )
                 }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .height(pillHeight)
-                        .clip(CircleShape)
-                        .background(red)
-                        .padding(horizontal = 3.dp)
+                TooltipBox(
+                    positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                    state = tooltipState,
+                    tooltip = {
+                        PlainTooltip {
+                            Text(
+                                text = tipText,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.WifiTethering,
-                        contentDescription = "Live",
-                        tint = onRed,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .size(iconSize)
-                            .graphicsLayer {
-                                // make the glyph visually fill the pill
-                                scaleX = iconFillScale
-                                scaleY = iconFillScale
+                            .height(pillHeight)
+                            .clip(CircleShape)
+                            .background(red)
+                            .padding(horizontal = 3.dp)
+                            .clickable(
+                                role = Role.Button,
+                                onClick = showTip
+                            )
+                            .semantics {
+                                onClick(label = "Show live status") { showTip(); true }
                             }
-                    )
-                    // Optional: if you want JUST the icon, remove this Text
-                    Text(
-                        text = "LIVE",
-                        color = onRed,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 0.6.sp
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.WifiTethering,
+                            contentDescription = "Live",
+                            tint = onRed,
+                            modifier = Modifier
+                                .size(iconSize)
+                                .graphicsLayer {
+                                    // make the glyph visually fill the pill
+                                    scaleX = iconFillScale
+                                    scaleY = iconFillScale
+                                }
                         )
-                    )
+                        Text(
+                            text = "LIVE",
+                            color = onRed,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 0.6.sp
+                            )
+                        )
+                    }
                 }
             }
         } else {
-            Icon(
-                imageVector = Icons.Default.NetworkCell,
-                contentDescription = "Not Live",
-                tint = idle,
-                modifier = Modifier.size(22.dp)
-            )
+            // Neutral pill matching the LIVE chip geometry/feel
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                state = tooltipState,
+                tooltip = {
+                    PlainTooltip {
+                        Text(
+                            text = tipText,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(0.dp),
+                    modifier = Modifier
+                        .height(pillHeight)
+                        .clip(CircleShape)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+                                )
+                            )
+                        )
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.20f),
+                            CircleShape
+                        )
+                        .padding(horizontal = 10.dp)
+                        .clickable(role = Role.Button, onClick = showTip)
+                        .semantics { onClick(label = "Show live status") { showTip(); true } }
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.NetworkCell,
+                        contentDescription = "Not Live",
+                        tint = idle,
+                        modifier = Modifier
+                            .size(iconSize - 2.dp)
+                            .graphicsLayer {
+                                scaleX = 1.08f
+                                scaleY = 1.08f
+                            }
+                    )
+                }
+            }
         }
     }
 }
