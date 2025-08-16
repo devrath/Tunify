@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
@@ -41,6 +42,9 @@ fun RowAudioVisualizer(
     isPlaying: Boolean = false
 ) {
     if (!isPlaying) return
+    val shadowColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)
+
+    val colors = listOf(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.primary)
 
     val animatedHeights = remember { mutableStateListOf<Animatable<Float, *>>() }
     val density = LocalDensity.current
@@ -93,12 +97,12 @@ fun RowAudioVisualizer(
                                 cornerRadiusPx * 2,
                                 0f,
                                 0f,
-                                vibrantMagenta.copy(alpha = 0.4f).toArgb()
+                                shadowColor.toArgb()
                             )
                         }
 
                         val brush = Brush.verticalGradient(
-                            colors = listOf(vibrantMagenta, calmBlue),
+                            colors = colors,
                             startY = size.height - barHeightPx,
                             endY = size.height
                         )
