@@ -15,26 +15,28 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
+import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
 import com.istudio.tunify.core.presentation.designsystem.theme.previews.CompletePreviews
 
 @Composable
 fun TunifyErrorScreen(
     modifier: Modifier = Modifier,
-    title: String = "Something went wrong",
-    message: String = "An unexpected error occurred. Please try again.",
+    title: String? = null,                       // falls back to R.string.tunify_error_default_title
+    message: String? = null,                     // falls back to R.string.tunify_error_default_message
     icon: ImageVector = Icons.Filled.Warning,
 
     // Optional diagnostics
-    errorCode: String? = null,          // e.g., "ERR-42"
-    details: String? = null,            // e.g., throwable.message (safe string)
+    errorCode: String? = null,                   // e.g., "ERR-42"
+    details: String? = null,                     // throwable.message (safe string)
 
     // Actions (null = hide)
-    primaryActionLabel: String = "Retry",
+    primaryActionLabel: String? = null,          // falls back to R.string.tunify_retry
     onRetryAction: (() -> Unit)? = null,
 
     // Visuals
-    useErrorContainer: Boolean = true,  // true = errorContainer/onErrorContainer background
+    useErrorContainer: Boolean = true,           // true = errorContainer/onErrorContainer background
     testTag: String? = null
 ) {
     val bg = if (useErrorContainer) MaterialTheme.colorScheme.errorContainer
@@ -44,6 +46,11 @@ fun TunifyErrorScreen(
 
     var showDetails by remember { mutableStateOf(false) }
     val onPrimaryState = rememberUpdatedState(onRetryAction)
+
+    // Resolve strings from resources when caller didn't provide custom text
+    val resolvedTitle = title ?: stringResource(R.string.tunify_error_default_title)
+    val resolvedMessage = message ?: stringResource(R.string.tunify_error_default_message)
+    val resolvedPrimary = primaryActionLabel ?: stringResource(R.string.tunify_retry)
 
     Surface(
         modifier = modifier
@@ -55,31 +62,31 @@ fun TunifyErrorScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(TunifyDimen.current.dimen24),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,
+                contentDescription = null, // decorative
                 tint = fg,
-                modifier = Modifier.size(72.dp)
+                modifier = Modifier.size(TunifyDimen.current.dimen72)
             )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(TunifyDimen.current.dimen16))
 
             Text(
-                text = title,
+                text = resolvedTitle,
                 style = MaterialTheme.typography.headlineSmall,
                 color = fg,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() }
             )
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(TunifyDimen.current.dimen8))
 
             Text(
-                text = message,
+                text = resolvedMessage,
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (useErrorContainer)
                     MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f)
@@ -89,9 +96,9 @@ fun TunifyErrorScreen(
             )
 
             if (errorCode != null) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(TunifyDimen.current.dimen8))
                 Text(
-                    text = "Error code: $errorCode",
+                    text = stringResource(R.string.tunify_error_code_label, errorCode),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (useErrorContainer)
                         MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
@@ -101,20 +108,25 @@ fun TunifyErrorScreen(
             }
 
             if (!details.isNullOrBlank()) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(TunifyDimen.current.dimen4))
                 TextButton(onClick = { showDetails = !showDetails }) {
-                    Text(if (showDetails) "Hide details" else "Show details")
+                    Text(
+                        if (showDetails)
+                            stringResource(R.string.tunify_hide_details)
+                        else
+                            stringResource(R.string.tunify_show_details)
+                    )
                 }
                 AnimatedVisibility(visible = showDetails) {
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .padding(top = 4.dp)
-                            .defaultMinSize(minHeight = 48.dp),
+                            .padding(top = TunifyDimen.current.dimen4)
+                            .defaultMinSize(minHeight = TunifyDimen.current.dimen48),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = details!!,
+                            text = details,
                             style = MaterialTheme.typography.bodySmall,
                             color = if (useErrorContainer)
                                 MaterialTheme.colorScheme.onErrorContainer
@@ -123,23 +135,24 @@ fun TunifyErrorScreen(
                             fontFamily = FontFamily.Monospace,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
-                                .padding(12.dp)
-                                .fillMaxWidth().align(Alignment.Center)
+                                .padding(TunifyDimen.current.dimen12)
+                                .fillMaxWidth()
+                                .align(Alignment.Center)
                         )
                     }
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(TunifyDimen.current.dimen24))
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(TunifyDimen.current.dimen12),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (onPrimaryState.value != null) {
-                    Button(
-                        onClick = { onPrimaryState.value?.invoke() }
-                    ) { Text(primaryActionLabel) }
+                    Button(onClick = { onPrimaryState.value?.invoke() }) {
+                        Text(resolvedPrimary)
+                    }
                 }
             }
         }
@@ -151,8 +164,9 @@ fun TunifyErrorScreen(
 private fun TunifyErrorScreenPreview() {
     TunifyAppTheme {
         TunifyErrorScreen(
-            title = "Something went wrong",
-            message = "We couldn't load the stations. Please try again.",
+            // Example: override with screen-specific strings if desired
+            title = stringResource(R.string.tunify_radio_error_title),
+            message = stringResource(R.string.tunify_radio_error_message),
             errorCode = "RADIO-LOAD-001",
             details = "Timeout while fetching /stations (504)",
             onRetryAction = {},

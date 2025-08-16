@@ -3,7 +3,7 @@
 ## Access your responsive dimensions like this:
 
 ```kotlin
-Modifier.padding(TunifyDimenHelper.current.spacing16)
+Modifier.padding(TunifyDimen.current.dimen8)
 ```
 
 

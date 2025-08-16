@@ -20,22 +20,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
+import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
 import com.istudio.tunify.core.presentation.designsystem.theme.previews.CompletePreviews
 
 @Composable
 fun TunifyNoConnectivity(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    title: String = "No internet connection",
-    message: String = "Please check your network settings or try again.",
+    title: String? = null,
+    message: String? = null,
     icon: ImageVector = Icons.Outlined.WifiOff,
-    testTag: String? = null
+    testTag: String? = null,
+    primaryActionLabel: String? = null
 ) {
+    val resolvedTitle = title ?: stringResource(R.string.tunify_no_connection_title)
+    val resolvedMessage = message ?: stringResource(R.string.tunify_no_connection_message)
+    val resolvedPrimary = primaryActionLabel ?: stringResource(R.string.tunify_retry)
 
     Surface(
         modifier = modifier
@@ -47,7 +53,7 @@ fun TunifyNoConnectivity(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp)
+                .padding(TunifyDimen.current.dimen24)
                 .semantics { }, // merge not needed; text provides semantics
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
@@ -56,27 +62,27 @@ fun TunifyNoConnectivity(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(72.dp)
+                modifier = Modifier.size(TunifyDimen.current.dimen72)
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(TunifyDimen.current.dimen16))
             Text(
-                text = title,
+                text = resolvedTitle,
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() }
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(TunifyDimen.current.dimen8))
             Text(
-                text = message,
+                text = resolvedMessage,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(24.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Spacer(Modifier.height(TunifyDimen.current.dimen24))
+            Row(horizontalArrangement = Arrangement.spacedBy(TunifyDimen.current.dimen12)) {
                 Button(onClick = onRetry) {
-                    Text("Retry")
+                    Text(resolvedPrimary)
                 }
             }
         }
@@ -90,7 +96,7 @@ private fun TunifyNoConnectivityScreenPreview() {
     TunifyAppTheme {
         TunifyNoConnectivity(
             onRetry = {
-                
+
             }
         )
     }

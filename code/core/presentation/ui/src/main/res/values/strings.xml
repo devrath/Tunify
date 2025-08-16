@@ -8,4 +8,14 @@
     <string name="error_server_error">Oops, something went wrong, please try again.</string>
     <string name="error_serialization">Oops, couldn\'t parse data.</string>
     <string name="error_unknown">An unknown error occurred.</string>
+    <string name="tunify_error_default_title">Something went wrong</string>
+    <string name="tunify_error_default_message">An unexpected error occurred. Please try again.</string>
+    <string name="tunify_retry">Retry</string>
+    <string name="tunify_show_details">Show details</string>
+    <string name="tunify_hide_details">Hide details</string>
+    <string name="tunify_error_code_label">Error code: %1$s</string>
+    <string name="tunify_radio_error_title">Something went wrong</string>
+    <string name="tunify_radio_error_message">We couldn`t load the stations. Please try again.</string>
+    <string name="tunify_no_connection_title">No internet connection</string>
+    <string name="tunify_no_connection_message">Please check your network settings or try again.</string>
 </resources>
