@@ -21,8 +21,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
+import com.istudio.tunify.features.radio.R
 
 /* ----------------------------------------------------------
  * Public API (unchanged)
@@ -44,24 +47,24 @@ fun PlayerControls(
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(24.dp)
+        horizontalArrangement = Arrangement.spacedBy(TunifyDimen.current.dimen24)
     ) {
 
         SleepTimerChip(
             remainingMs = sleepTimerRemainingMs,
             onStart = onStartSleepTimer,
             onCancel = onCancelSleepTimer,
-            modifier = Modifier.size(48.dp)
+            modifier = Modifier.size(TunifyDimen.current.dimen48)
         )
 
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(72.dp)
+            modifier = Modifier.size(TunifyDimen.current.dimen72)
         ) {
             if (isBuffering) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(72.dp),
-                    strokeWidth = 4.dp,
+                    modifier = Modifier.size(TunifyDimen.current.dimen72),
+                    strokeWidth = TunifyDimen.current.dimen4,
                     color = MaterialTheme.colorScheme.onPrimary
                 )
             }
@@ -70,7 +73,7 @@ fun PlayerControls(
                 onClick = onPlayPauseToggle,
                 enabled = isConnectedToInternet && !isBuffering,
                 modifier = Modifier
-                    .size(64.dp)
+                    .size(TunifyDimen.current.dimen64)
                     .background(
                         if (isConnectedToInternet) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.surfaceVariant,
@@ -79,10 +82,10 @@ fun PlayerControls(
             ) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    contentDescription = if (isPlaying) stringResource(R.string.str_action_pause) else stringResource(R.string.str_action_play),
                     tint = if (isConnectedToInternet) MaterialTheme.colorScheme.onPrimary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(TunifyDimen.current.dimen36)
                 )
             }
         }
@@ -93,7 +96,7 @@ fun PlayerControls(
                 fav = newVal
                 onFavouriteChange(newVal)
             },
-            modifier = Modifier.size(48.dp)
+            modifier = Modifier.size(TunifyDimen.current.dimen48)
         )
     }
 }

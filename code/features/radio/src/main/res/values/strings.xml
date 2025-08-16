@@ -3,6 +3,8 @@
     <string name="str_casting_error_title">Casting Error</string>
     <string name="str_casting_error_message">The device and the casting device are on different networks.</string>
     <string name="str_action_ok">OK</string>
+    <string name="str_action_play">Play</string>
+    <string name="str_action_pause">Pause</string>
     <string name="str_try_another_station">"Please try another station"</string>
     <string name="str_something_went_wrong">"Something went wrong"</string>
     <string name="str_all_stations">All Stations</string>
@@ -12,6 +14,8 @@
     <string name="str_no_favourites">"Your favourite radio stations \n will appear here"</string>
     <string name="str_no_countries">"No countries are available"</string>
     <string name="str_no_languages">"No languages are available"</string>
+    <string name="str_no_internet">"Not connected to the internet"</string>
+    <string name="str_album_art">"Album Art"</string>
 
     <!-- Error codes (usually not localized, but you can) -->
     <string name="err_offline_code">OFFLINE</string>

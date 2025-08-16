@@ -19,11 +19,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
+import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.AudioVisualizer
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerControls
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerCoverArt
@@ -65,12 +68,12 @@ fun PlayerScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(TunifyDimen.current.dimen24),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(TunifyDimen.current.dimen16))
 
             PlayerExtensions(
                 isLiveStream = isLiveStream,
@@ -80,11 +83,11 @@ fun PlayerScreen(
                 onCastClick = onCastClick
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(TunifyDimen.current.dimen16))
 
             PlayerCoverArt(data)
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(TunifyDimen.current.dimen24))
 
             MarqueText(data.name,textStyle = MaterialTheme.typography.headlineMedium)
 
@@ -99,7 +102,7 @@ fun PlayerScreen(
                 isConnectedToInternet = isConnectedToInternet
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(TunifyDimen.current.dimen24))
 
             VolumeSlider(
                 volume = volume,
@@ -107,7 +110,7 @@ fun PlayerScreen(
                 isConnectedToInternet = isConnectedToInternet
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(TunifyDimen.current.dimen24))
 
             PlayerControls(
                 data = data,
@@ -129,11 +132,11 @@ fun PlayerScreen(
                     .background(MaterialTheme.colorScheme.error)
             ) {
                 Text(
-                    text = "Not connected to the internet",
+                    text = stringResource(R.string.str_no_internet),
                     color = MaterialTheme.colorScheme.onError,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier
-                        .padding(8.dp)
+                        .padding(TunifyDimen.current.dimen8)
                         .fillMaxWidth(),
                     textAlign = TextAlign.Center
                 )
