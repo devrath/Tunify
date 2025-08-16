@@ -21,6 +21,9 @@ interface RadioStationDao {
     """)
     fun getAllStations(searchQuery: String): PagingSource<Int, RadioStationEntity>
 
+    @Query("SELECT COUNT(*) FROM radio_stations")
+    suspend fun countAll(): Int
+
     @Query("""
         SELECT * FROM radio_stations
         WHERE isFavourite = 1 AND (LOWER(country) LIKE '%' || LOWER(:searchQuery) || '%' OR 
@@ -42,7 +45,6 @@ interface RadioStationDao {
 
     @Query("DELETE FROM radio_stations")
     suspend fun clearAll()
-
 
     @Query("SELECT * FROM radio_stations")
     fun getAllStationsForSorting(): List<RadioStationEntity>

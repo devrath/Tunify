@@ -14,6 +14,7 @@ import androidx.paging.map
 import com.istudio.tunify.core.database.RadioDatabase
 import com.istudio.tunify.core.logger.Logger
 import com.istudio.tunify.core.model.Language
+import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
 import com.istudio.tunify.core.preferences.service.UserPreferences
 import com.istudio.tunify.features.radio.data.paging.LanguagesRemoteMediator
 import com.istudio.tunify.features.radio.data.paging.RadioByCountryRemoteMediator
@@ -27,7 +28,8 @@ class RadioRepositoryImpl @Inject constructor(
     private val radioService: RadioService,
     private val database: RadioDatabase,
     private val logger: Logger,
-    private val userPreferences: UserPreferences
+    private val userPreferences: UserPreferences,
+    private val networkMonitor: NetworkMonitor
 ): RadioRepository {
 
     override fun getPagedCountries(searchQuery: String):Flow<PagingData<Country>> {
@@ -68,7 +70,7 @@ class RadioRepositoryImpl @Inject constructor(
         val pagingSourceFactory = { database.radioStationDao().getAllStations(searchQuery) }
         return Pager(
             config = PagingConfig(pageSize = 10),
-            remoteMediator = RadioRemoteMediator(radioService, database, logger, userPreferences),
+            remoteMediator = RadioRemoteMediator(radioService, database, logger, userPreferences, networkMonitor),
             pagingSourceFactory = pagingSourceFactory
         ).flow.map { pagingData ->
             pagingData.map {
@@ -108,7 +110,7 @@ class RadioRepositoryImpl @Inject constructor(
         val pagingSourceFactory = { database.radioStationDao().getAllFavouriteStations(searchQuery) }
         return Pager(
             config = PagingConfig(pageSize = 10),
-            remoteMediator = RadioRemoteMediator(radioService, database, logger, userPreferences),
+            remoteMediator = RadioRemoteMediator(radioService, database, logger, userPreferences, networkMonitor),
             pagingSourceFactory = pagingSourceFactory
         ).flow.map { pagingData ->
             pagingData.map {

@@ -8,6 +8,7 @@ import com.istudio.tunify.core.domain.util.DataError
 import com.istudio.tunify.core.model.Country
 import com.istudio.tunify.core.model.Language
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
 import com.istudio.tunify.features.radio.domain.FetchAllFavouritesPagedStationsUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedCountriesUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedLanguagesUseCase
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
@@ -43,8 +45,8 @@ class RadioListScreenVm @Inject constructor(
     private val fetchAllPagedStationsByLanguageUseCase: FetchAllPagedStationsByLanguageUseCase,
     private val fetchAllPagedStationsByCountryUseCase: FetchAllPagedStationsByCountryUseCase,
     private val updateFavouriteUseCase: UpdateFavouriteUseCase,
-
-    ) : ViewModel() {
+    private val networkMonitor: NetworkMonitor
+) : ViewModel() {
 
     /**************************** Mutable States *********************************************/
     // Search State
@@ -65,6 +67,13 @@ class RadioListScreenVm @Inject constructor(
     // Filter Selections (Language & Country)
     private val selectedLanguage = MutableStateFlow<String?>(null)
     private val selectedCountry = MutableStateFlow<String?>(null)
+
+    private val _online: StateFlow<Boolean> = networkMonitor.isOnline.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = networkMonitor.isConnected()
+    )
+    val online: StateFlow<Boolean> get() = _online
     /**************************** Mutable States *********************************************/
 
     /**************************** UI State Methods *******************************************/
@@ -127,16 +136,20 @@ class RadioListScreenVm @Inject constructor(
     private val _manualAllStationsFetchTrigger = MutableStateFlow(false)
 
     // Radio stations data flow (with debounce for search query)
-    val radioStations: Flow<PagingData<RadioStation>> = _searchQuery
-        .debounce(300) // Debounce the search query to limit the frequency of data fetches
-        .flatMapLatest { query ->
-            fetchAllPagedStationsUseCase(query) // Fetch stations based on search query
-        }
-        .cachedIn(viewModelScope)
-        .onEach {
-            _manualAllStationsFetchTrigger.value = false // Reset the manual fetch trigger once data is fetched
-        }
-        .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
+    val radioStations: Flow<PagingData<RadioStation>> =
+        _searchQuery
+            .debounce(300)
+            .flatMapLatest { query -> fetchAllPagedStationsUseCase(query) }
+            .cachedIn(viewModelScope)
+            .cachedIn(viewModelScope)
+            .onEach {
+                _manualAllStationsFetchTrigger.value = false // Reset
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.Lazily,
+                initialValue = PagingData.empty()
+            )
 
     // Method to trigger manual fetch for radio stations
     private fun fetchRadioStations() {

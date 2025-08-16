@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
@@ -37,8 +39,28 @@ fun RadioListAllScreen(
     onStationClick: (RadioStation) -> Unit,
     areStationsLoading: (Boolean) -> Unit
 ) {
-    val radioStations: LazyPagingItems<RadioStation> =
-        viewModel.radioStations.collectAsLazyPagingItems()
+    val radioStations: LazyPagingItems<RadioStation> = viewModel.radioStations.collectAsLazyPagingItems()
+    val isOnline = viewModel.online.collectAsState().value
+    val radioStationsCount = radioStations.itemCount
+    val hasItems = radioStationsCount > 0
+    val isInitialLoading = radioStations.loadState.refresh is LoadState.Loading
+
+    // Auto-retry when back online (useful if we started offline with an empty DB)
+    LaunchedEffect(isOnline) {
+        // Retry only when we have no items to show & connectivity gets available
+        if (isOnline && !hasItems) radioStations.retry()
+    }
+
+    // Offline + no cache: show connectivity error immediately
+    if (!isOnline && !hasItems && !isInitialLoading) {
+        areStationsLoading(false)
+        TunifyErrorScreen(
+            message = "You're offline.\nNo cached stations to show."
+        ) {
+            radioStations.retry() // will work once network is back
+        }
+        return
+    }
 
     when (val state = radioStations.loadState.refresh) {
         is LoadState.Loading -> {
