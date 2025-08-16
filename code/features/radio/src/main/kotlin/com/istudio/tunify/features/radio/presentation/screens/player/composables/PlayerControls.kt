@@ -4,7 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
@@ -42,14 +44,16 @@ fun PlayerControls(
     onFavouriteChange: (Boolean) -> Unit,
     sleepTimerRemainingMs: Long?,
     onStartSleepTimer: (Long) -> Unit,
-    onCancelSleepTimer: () -> Unit
+    onCancelSleepTimer: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var fav by rememberSaveable(data.id) { mutableStateOf(data.isFavourite) }
     LaunchedEffect(data.isFavourite) { fav = data.isFavourite }
 
     Row(
+        modifier = modifier.fillMaxWidth().wrapContentHeight(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(TunifyDimen.current.dimen24)
+        horizontalArrangement = Arrangement.SpaceEvenly
     ) {
 
         SleepTimerChip(

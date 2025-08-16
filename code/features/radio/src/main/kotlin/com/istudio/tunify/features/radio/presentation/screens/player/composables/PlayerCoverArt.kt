@@ -10,15 +10,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
 import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
+import com.istudio.tunify.core.presentation.designsystem.theme.previews.CompletePreviews
 import com.istudio.tunify.features.radio.R
+
+private val artSize = 300.dp
 
 @Composable
 fun PlayerCoverArt(data: RadioStation) {
     if (data.favicon.isEmpty()) {
         VinylRecordDisc(
             Modifier
-                .size(TunifyDimen.current.dimen300)
+                .size(artSize)
                 .clip(RoundedCornerShape(TunifyDimen.current.dimen24))
         )
     } else {
@@ -27,8 +31,54 @@ fun PlayerCoverArt(data: RadioStation) {
             contentDescription = stringResource(id = R.string.str_album_art),
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(TunifyDimen.current.dimen300)
+                .size(artSize)
                 .clip(RoundedCornerShape(TunifyDimen.current.dimen24))
         )
     }
 }
+
+
+@CompletePreviews
+@Composable
+private fun PlayerCoverArt_WithImage_Preview() {
+    TunifyAppTheme {
+        PlayerCoverArt(
+            data = previewStation().copy(
+                // Any valid image URL is fine for preview
+                favicon = "https://picsum.photos/600"
+            )
+        )
+    }
+}
+
+@CompletePreviews
+@Composable
+private fun PlayerCoverArt_VinylFallback_Preview() {
+    TunifyAppTheme {
+        // Empty favicon triggers the VinylRecordDisc path
+        PlayerCoverArt(
+            data = previewStation().copy(favicon = "")
+        )
+    }
+}
+
+// --- Preview helpers ---
+private fun previewStation() = RadioStation(
+    id = "station-001",
+    name = "BBC World Service",
+    streamUrl = "https://example.com/stream.m3u8",
+    homepage = "https://www.bbc.co.uk/worldserviceradio",
+    favicon = "https://example.com/favicon.ico",
+    country = "United Kingdom",
+    countryCode = "GB",
+    countryFlag = "🇬🇧",
+    state = "England",
+    language = "English",
+    tags = "news,world,public radio",
+    codec = "AAC",
+    bitrate = 128,
+    votes = 5234,
+    latitude = 51.5074,
+    longitude = -0.1278,
+    isFavourite = false
+)

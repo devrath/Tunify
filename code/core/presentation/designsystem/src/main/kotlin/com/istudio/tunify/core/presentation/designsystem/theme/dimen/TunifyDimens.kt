@@ -117,7 +117,6 @@ class TunifyDimens internal constructor(
     val dimen98 get() = this[98]
     val dimen99 get() = this[99]
     val dimen100 get() = this[100]
-    val dimen300 get() = this[300]
 }
 
 private fun generateDimens(scale: Float): TunifyDimens {
