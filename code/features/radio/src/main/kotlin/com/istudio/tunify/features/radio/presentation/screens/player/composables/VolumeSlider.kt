@@ -39,7 +39,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -73,6 +72,7 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import androidx.compose.ui.graphics.lerp as colorLerp
 
 @Composable
 fun VolumeSlider(
@@ -82,58 +82,52 @@ fun VolumeSlider(
     modifier: Modifier = Modifier,
     onValueChangeFinished: (() -> Unit)? = null,
     // Tunables
-    trackHeight: Dp = 48.dp,
+    trackHeight: Dp = 50.dp,
     thumbSize: Dp = 28.dp,
-    steps: Int = 20,                  // visible ticks also mirror this (10 looks classy too)
+    steps: Int = 20,
     showTicks: Boolean = true,
-    snapOnRelease: Boolean = true,    // snap to the nearest step when the user lets go
+    snapOnRelease: Boolean = true
 ) {
     val enabled = isConnectedToInternet
     val disabledAlpha = 0.45f
     val haptics = LocalHapticFeedback.current
 
-    // Animated sweep for the active track
-    val shimmer = rememberInfiniteTransition(label = "volume-sweep")
+    // Animated prism + micro-oscillation
+    val shimmer = rememberInfiniteTransition(label = "prism")
     val phase by shimmer.animateFloat(
         initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(animation = tween(durationMillis = 4200, easing = LinearEasing)),
+        targetValue = 1200f,
+        animationSpec = infiniteRepeatable(tween(4200, easing = LinearEasing)),
         label = "phase"
     )
+    val twinkle by shimmer.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * PI).toFloat(),
+        animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing)),
+        label = "twinkle"
+    )
 
-    // Floating bubble visibility while adjusting
+    // Bubble while adjusting
     var showBubble by remember { mutableStateOf(false) }
     LaunchedEffect(showBubble, volume) {
         if (showBubble) {
-            delay(900) // auto-hide shortly after last move
+            delay(900)
             showBubble = false
         }
     }
 
-    // Discrete-step haptics
-    var lastStep by remember { mutableIntStateOf((volume * steps).roundToInt()) }
-
-    // Colors & brushes
+    // Colors
     val baseTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
-    val edgeGlowAlpha = (0.18f + 0.32f * volume).coerceIn(0f, 0.55f)
-    val glowColor = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) edgeGlowAlpha else 0f)
-
-    // Richer prism: slight color shift with volume
+    val prismA = MaterialTheme.colorScheme.primary
+    val prismB = colorLerp(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary, volume)
     val prism = Brush.linearGradient(
-        colors = listOf(
-            MaterialTheme.colorScheme.primary,
-            Color(
-                red = MaterialTheme.colorScheme.secondary.red,
-                green = (MaterialTheme.colorScheme.secondary.green * (0.9f + 0.1f * volume)),
-                blue = MaterialTheme.colorScheme.secondary.blue
-            ),
-            MaterialTheme.colorScheme.tertiary,
-            MaterialTheme.colorScheme.primary
-        ),
+        colors = listOf(prismA, prismB, prismA),
         start = Offset(-phase, 0f),
         end = Offset(600f - phase, 0f),
         tileMode = TileMode.Mirror
     )
+    val edgeGlowAlpha = (0.20f + 0.35f * volume).coerceIn(0f, 0.6f)
+    val glowColor = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) edgeGlowAlpha else 0f)
 
     Column(
         verticalArrangement = Arrangement.Center,
@@ -155,17 +149,16 @@ fun VolumeSlider(
             GlassIconButton(
                 icon = Icons.Filled.VolumeDown,
                 contentDescription = "Volume down",
-                enabled = enabled,
-                onClick = {
-                    val new = (volume - 0.05f).coerceIn(0f, 1f)
-                    if (((new * steps).roundToInt()) != lastStep) {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    }
-                    onVolumeChange(new)
+                enabled = enabled
+            ) {
+                val new = (volume - 0.05f).coerceIn(0f, 1f)
+                if (stepIndex(new, steps) != stepIndex(volume, steps)) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 }
-            )
+                onVolumeChange(new)
+            }
 
-            // Width-aware container for bubble positioning
+            // Width-aware track container
             BoxWithConstraints(
                 modifier = Modifier
                     .weight(1f)
@@ -178,7 +171,7 @@ fun VolumeSlider(
                 val sidePadPx = with(density) { 8.dp.toPx() }
                 val thumbRadiusPx = with(density) { (thumbSize / 2f).toPx() }
 
-                // Draw depth (inner shadow) under everything for a “milled” look
+                // Subtle inner shadow
                 Canvas(Modifier.fillMaxSize()) {
                     val r = size.height / 2f
                     drawRoundRect(
@@ -193,25 +186,24 @@ fun VolumeSlider(
                     )
                 }
 
-                // Base visuals
+                // Track visuals
                 PremiumTrack(
                     volume = volume,
                     baseTrackColor = baseTrackColor,
                     prism = prism,
                     glowColor = glowColor,
                     showTicks = showTicks,
-                    tickCount = steps
+                    tickCount = steps,
+                    twinkle = twinkle
                 )
 
-                // Interaction layer: Slider (visuals are custom; slider keeps a11y/focus)
+                // Slider interaction layer (custom visuals underneath)
                 Slider(
                     value = volume,
                     onValueChange = {
                         onVolumeChange(it)
                         showBubble = true
-                        val stepNow = (it * steps).roundToInt()
-                        if (stepNow != lastStep) {
-                            lastStep = stepNow
+                        if (stepIndex(it, steps) != stepIndex(volume, steps)) {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         }
                     },
@@ -219,7 +211,7 @@ fun VolumeSlider(
                     steps = steps,
                     onValueChangeFinished = {
                         if (snapOnRelease) {
-                            val snapped = (volume * steps).roundToInt() / steps.toFloat()
+                            val snapped = snap(volume, steps)
                             if (snapped != volume) onVolumeChange(snapped)
                         }
                         onValueChangeFinished?.invoke()
@@ -237,24 +229,23 @@ fun VolumeSlider(
                         PremiumThumb(
                             enabled = enabled,
                             size = thumbSize,
-                            pulsing = showBubble // pulse while the user is dragging/moving
+                            pulsing = showBubble
                         )
                     }
                 )
 
-                // Floating value bubble (centered over thumb)
+                // Floating bubble
                 if (enabled && showBubble) {
                     val usable = (trackWidthPx - 2 * sidePadPx).coerceAtLeast(0f)
                     val xPx = (sidePadPx + (usable * volume)).roundToInt()
                     Bubble(
                         text = "${(volume * 100).toInt()}%",
-                        modifier = Modifier
-                            .offset {
-                                IntOffset(
-                                    (xPx - thumbRadiusPx).roundToInt(),
-                                    (with(density) { -(thumbSize * 1.9f).toPx() }).roundToInt()
-                                )
-                            }
+                        modifier = Modifier.offset {
+                            IntOffset(
+                                (xPx - thumbRadiusPx).roundToInt(),
+                                (with(density) { -(thumbSize * 2.0f).toPx() }).roundToInt()
+                            )
+                        }
                     )
                 }
             }
@@ -262,20 +253,19 @@ fun VolumeSlider(
             GlassIconButton(
                 icon = Icons.Filled.VolumeUp,
                 contentDescription = "Volume up",
-                enabled = enabled,
-                onClick = {
-                    val new = (volume + 0.05f).coerceIn(0f, 1f)
-                    if (((new * steps).roundToInt()) != lastStep) {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    }
-                    onVolumeChange(new)
+                enabled = enabled
+            ) {
+                val new = (volume + 0.05f).coerceIn(0f, 1f)
+                if (stepIndex(new, steps) != stepIndex(volume, steps)) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 }
-            )
+                onVolumeChange(new)
+            }
         }
     }
 }
 
-/* ------------------------------- Pieces ------------------------------------ */
+/* -------------------------------- Pieces ----------------------------------- */
 
 @Composable
 private fun PremiumTrack(
@@ -284,7 +274,8 @@ private fun PremiumTrack(
     prism: Brush,
     glowColor: Color,
     showTicks: Boolean,
-    tickCount: Int
+    tickCount: Int,
+    twinkle: Float
 ) {
     Canvas(modifier = Modifier.fillMaxSize()) {
         val radius = size.height / 2f
@@ -295,18 +286,20 @@ private fun PremiumTrack(
             cornerRadius = CornerRadius(radius, radius)
         )
 
-        // Optional tick marks (match steps for consistency)
+        // Animated micro-ticks
         if (showTicks && tickCount > 0) {
             val tickColor = baseTrackColor.copy(alpha = 0.9f)
-            val tickHeight = size.height * 0.36f
             val step = size.width / tickCount.toFloat()
+            val baseH = size.height * 0.32f
             for (i in 0..tickCount) {
                 val x = step * i
+                val wobble = (sin(twinkle + i * 0.7f) * 0.08f + 0.92f)
+                val tickH = baseH * wobble
                 drawRoundRect(
                     color = tickColor,
-                    topLeft = Offset(x - 0.75f, (size.height - tickHeight) / 2f),
-                    size = Size(1.5f, tickHeight),
-                    cornerRadius = CornerRadius(1.5f, 1.5f)
+                    topLeft = Offset(x - 0.7f, (size.height - tickH) / 2f),
+                    size = Size(1.4f, tickH),
+                    cornerRadius = CornerRadius(1.4f, 1.4f)
                 )
             }
         }
@@ -319,7 +312,7 @@ private fun PremiumTrack(
             cornerRadius = CornerRadius(radius, radius)
         )
 
-        // Edge glow
+        // Edge glow + sparkles
         val edgeX = activeWidth
         if (edgeX > 0f) {
             withTransform({
@@ -333,17 +326,15 @@ private fun PremiumTrack(
                 )
             }
 
-            // Subtle “sparkles” near the edge (ultra-light; premium feel)
-            val t = edgeX / size.width
             val sparkleBase = 6f
             for (i in 0 until 3) {
-                val angle = (t * 2f * PI + i * (2f * PI / 3f)).toFloat()
+                val angle = (volume * 2f * PI + i * (2f * PI / 3f)).toFloat()
                 val dx = cos(angle) * sparkleBase
                 val dy = sin(angle) * (sparkleBase / 1.8f)
                 val cx = (edgeX - 6f + dx).coerceIn(2f, size.width - 2f)
                 val cy = (size.height / 2f + dy).coerceIn(2f, size.height - 2f)
                 drawCircle(
-                    color = glowColor.copy(alpha = 0.45f),
+                    color = glowColor.copy(alpha = 0.42f),
                     radius = 1.6f,
                     center = Offset(cx, cy),
                     blendMode = BlendMode.Plus
@@ -351,7 +342,7 @@ private fun PremiumTrack(
             }
         }
 
-        // Top highlight sheen for depth
+        // Upper sheen
         drawIntoCanvas {
             drawRoundRect(
                 brush = Brush.verticalGradient(
@@ -379,18 +370,14 @@ private fun PremiumThumb(
         animationSpec = tween(260),
         label = "thumb-base-scale"
     )
-
-    // Gentle pulse while user is interacting
     val pulse = rememberInfiniteTransition(label = "thumb-pulse")
     val pulseScale by pulse.animateFloat(
         initialValue = 1f,
         targetValue = 1.06f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 900, easing = LinearEasing)
-        ),
+        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing)),
         label = "pulse"
     )
-    val finalScale = if (pulsing && enabled) pulseScale else baseScale
+    val scale = if (pulsing && enabled) pulseScale else baseScale
 
     val outer = Brush.radialGradient(
         listOf(
@@ -410,9 +397,9 @@ private fun PremiumThumb(
         modifier = Modifier
             .size(size)
             .graphicsLayer {
-                scaleX = finalScale
-                scaleY = finalScale
-                shadowElevation = if (enabled) 8f else 2f
+                scaleX = scale
+                scaleY = scale
+                shadowElevation = if (enabled) 10f else 2f
             }
             .clip(CircleShape)
             .background(outer)
@@ -480,7 +467,6 @@ private fun Bubble(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
     ) {
-        // Capsule
         Box(
             modifier = Modifier
                 .background(
@@ -504,8 +490,6 @@ private fun Bubble(
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
-
-        // Pointer (rotated square)
         Box(
             modifier = Modifier
                 .size(8.dp)
@@ -521,3 +505,8 @@ private fun Bubble(
         )
     }
 }
+
+/* ----------------------------- Utilities ----------------------------------- */
+
+private fun stepIndex(v: Float, steps: Int): Int = (v * steps).roundToInt()
+private fun snap(v: Float, steps: Int): Float = stepIndex(v, steps) / steps.toFloat()
