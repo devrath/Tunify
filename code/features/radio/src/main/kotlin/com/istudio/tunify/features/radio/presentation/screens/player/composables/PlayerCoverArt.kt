@@ -6,9 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
 import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
@@ -19,22 +22,34 @@ private val artSize = 300.dp
 
 @Composable
 fun PlayerCoverArt(data: RadioStation) {
-    if (data.favicon.isEmpty()) {
-        VinylRecordDisc(
-            Modifier
-                .size(artSize)
-                .clip(RoundedCornerShape(TunifyDimen.current.dimen24))
-        )
-    } else {
-        AsyncImage(
-            model = data.favicon,
-            contentDescription = stringResource(id = R.string.str_album_art),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(artSize)
-                .clip(RoundedCornerShape(TunifyDimen.current.dimen24))
-        )
+    val modifier = Modifier
+        .size(artSize)
+        .clip(RoundedCornerShape(TunifyDimen.current.dimen24))
+
+    // If there's no URL at all, show the disc immediately.
+    if (data.favicon.isBlank()) {
+        VinylRecordDisc(modifier)
+        return
     }
+
+    // Try to load the image; on error, show the disc.
+    SubcomposeAsyncImage(
+        model = ImageRequest.Builder(LocalContext.current)
+            .data(data.favicon)
+            .crossfade(true)
+            .build(),
+        contentDescription = stringResource(id = R.string.str_album_art),
+        contentScale = ContentScale.Crop,
+        modifier = modifier,
+        loading = {
+            // Optional: while loading, also show the disc (or your own placeholder)
+            VinylRecordDisc(modifier)
+        },
+        error = {
+            // If the image fails to load, show the disc.
+            VinylRecordDisc(modifier)
+        }
+    )
 }
 
 
