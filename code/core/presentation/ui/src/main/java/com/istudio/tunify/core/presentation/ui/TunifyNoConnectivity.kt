@@ -24,6 +24,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
+import com.istudio.tunify.core.presentation.designsystem.theme.previews.CompletePreviews
 
 @Composable
 fun TunifyNoConnectivity(
@@ -78,5 +80,18 @@ fun TunifyNoConnectivity(
                 }
             }
         }
+    }
+}
+
+
+@CompletePreviews
+@Composable
+private fun TunifyNoConnectivityScreenPreview() {
+    TunifyAppTheme {
+        TunifyNoConnectivity(
+            onRetry = {
+                
+            }
+        )
     }
 }

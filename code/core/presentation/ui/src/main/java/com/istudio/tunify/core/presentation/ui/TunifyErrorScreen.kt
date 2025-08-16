@@ -15,7 +15,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
+import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
+import com.istudio.tunify.core.presentation.designsystem.theme.previews.CompletePreviews
 
 @Composable
 fun TunifyErrorScreen(
@@ -145,10 +146,10 @@ fun TunifyErrorScreen(
     }
 }
 
-@Preview(name = "Error • Light", showBackground = true)
+@CompletePreviews
 @Composable
-private fun TunifyErrorScreenPreview_Light() {
-    MaterialTheme(colorScheme = lightColorScheme()) {
+private fun TunifyErrorScreenPreview() {
+    TunifyAppTheme {
         TunifyErrorScreen(
             title = "Something went wrong",
             message = "We couldn't load the stations. Please try again.",

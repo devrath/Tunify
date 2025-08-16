@@ -1,7 +1,6 @@
 package com.istudio.tunify.presentation
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -14,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.istudio.tunify.core.presentation.designsystem.theme.MaterialAppTheme
+import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
 import com.istudio.tunify.features.radio.presentation.navigation.NavigationRoot
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -28,7 +27,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
 
         setContent {
-            MaterialAppTheme {
+            TunifyAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
                         NavigationRoot()
@@ -58,7 +57,7 @@ class MainActivity : AppCompatActivity() {
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
-    MaterialAppTheme {
+    TunifyAppTheme {
         NavigationRoot()
     }
 }

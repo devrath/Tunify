@@ -143,7 +143,9 @@ fun RadioListFavouritesScreen(
 }
 
 @Composable
-private fun NoFavouriteStations(modifier: Modifier) {
+private fun NoFavouriteStations(
+    modifier: Modifier = Modifier
+) {
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -155,8 +157,7 @@ private fun NoFavouriteStations(modifier: Modifier) {
     ) {
         Text(
             text = stringResource(id = R.string.str_no_favourites),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
             textAlign = TextAlign.Center,
         )
@@ -166,38 +167,15 @@ private fun NoFavouriteStations(modifier: Modifier) {
         FavoriteHeartButton(
             selected = true,
             onToggle = { },
-            modifier = Modifier.size(48.dp)
+            modifier = Modifier.size(60.dp)
         )
     }
 }
 
 @ThemePreviews
 @Composable
-private fun RadioStationListRetryPreview() {
+private fun RadioListFavouritesScreenNoFavouritesPreview() {
     MaterialTheme {
-        RadioListCardContainer(
-            onClick = {  },
-            content = {
-                RadioStationListRetry(message = "Failed to load more")
-            }
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun RadioStationListRowPreview() {
-    MaterialTheme {
-        RadioListCardContainer(
-            onClick = {  },
-            content = {
-                RadioStationListCard(
-                    stationName = "Station Name",
-                    stationIconUrl = "",
-                    countryName = "Country Name",
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
-        )
+        NoFavouriteStations()
     }
 }

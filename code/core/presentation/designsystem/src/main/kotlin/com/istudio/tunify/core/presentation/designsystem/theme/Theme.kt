@@ -472,7 +472,7 @@ private val highContrastDarkColorScheme = darkColorScheme(
 )
 
 @Composable
-fun MaterialAppTheme(
+fun TunifyAppTheme(
     // Flag to determine the dark/light theme
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Window Size class to determine the screen size
