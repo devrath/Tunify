@@ -25,8 +25,6 @@ fun MarqueText(
 ) {
     if(stationName.isNotBlank()){
         val scrollState = rememberScrollState()
-        val coroutineScope = rememberCoroutineScope()
-
         // Start scrolling animation
         LaunchedEffect(key1 = stationName) {
             while (true) {
@@ -45,8 +43,7 @@ fun MarqueText(
         }
 
         Row(
-            modifier = modifier
-                .horizontalScroll(scrollState, enabled = false) // disable manual scroll
+            modifier = modifier.horizontalScroll(scrollState, enabled = false)
         ) {
             Text(
                 text = stationName,

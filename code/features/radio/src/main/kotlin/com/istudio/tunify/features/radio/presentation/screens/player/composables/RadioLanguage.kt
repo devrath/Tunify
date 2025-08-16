@@ -14,9 +14,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
+import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
+import com.istudio.tunify.core.presentation.designsystem.theme.previews.CompletePreviews
+import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
+import com.istudio.tunify.features.radio.R
 
 @Composable
 fun RadioLanguage(data: RadioStation) {
@@ -28,19 +34,48 @@ fun RadioLanguage(data: RadioStation) {
             // Language icon
             Icon(
                 imageVector = Icons.Default.Language,
-                contentDescription = "Language",
-                tint = Color.White,
+                contentDescription = stringResource(R.string.str_language),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
-                    .size(18.dp)
-                    .padding(end = 4.dp)
+                    .size(TunifyDimen.current.dimen18)
+                    .padding(end = TunifyDimen.current.dimen4)
             )
 
             // Language name
             Text(
                 text = data.language,
                 style = MaterialTheme.typography.titleLarge,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }
 }
+
+@CompletePreviews
+@Composable
+private fun TunifyErrorScreenPreview() {
+    TunifyAppTheme {
+        RadioLanguage(
+            data = RadioStation(
+                id = "station-001",
+                name = "BBC World Service",
+                streamUrl = "https://example.com/stream.m3u8",
+                homepage = "https://www.bbc.co.uk/worldserviceradio",
+                favicon = "https://example.com/favicon.ico",
+                country = "United Kingdom",
+                countryCode = "GB",
+                countryFlag = "🇬🇧",
+                state = "England",
+                language = "English",
+                tags = "news,world,public radio",
+                codec = "AAC",
+                bitrate = 128,
+                votes = 5234,
+                latitude = 51.5074,
+                longitude = -0.1278,
+                isFavourite = false
+            )
+        )
+    }
+}
+

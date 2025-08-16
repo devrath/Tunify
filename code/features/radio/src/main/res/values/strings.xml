@@ -5,6 +5,7 @@
     <string name="str_action_ok">OK</string>
     <string name="str_action_play">Play</string>
     <string name="str_action_pause">Pause</string>
+    <string name="str_language">Language</string>
     <string name="str_try_another_station">"Please try another station"</string>
     <string name="str_something_went_wrong">"Something went wrong"</string>
     <string name="str_all_stations">All Stations</string>

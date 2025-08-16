@@ -24,7 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
 import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
+import com.istudio.tunify.core.presentation.designsystem.theme.previews.CompletePreviews
 import com.istudio.tunify.features.radio.R
 
 /* ----------------------------------------------------------
@@ -97,6 +99,43 @@ fun PlayerControls(
                 onFavouriteChange(newVal)
             },
             modifier = Modifier.size(TunifyDimen.current.dimen48)
+        )
+    }
+}
+
+
+@CompletePreviews
+@Composable
+private fun PlayerControlsPreview() {
+    TunifyAppTheme {
+        PlayerControls(
+            onPlayPauseToggle = {},
+            data = RadioStation(
+                id = "station-001",
+                name = "BBC World Service",
+                streamUrl = "https://example.com/stream.m3u8",
+                homepage = "https://www.bbc.co.uk/worldserviceradio",
+                favicon = "https://example.com/favicon.ico",
+                country = "United Kingdom",
+                countryCode = "GB",
+                countryFlag = "🇬🇧",
+                state = "England",
+                language = "English",
+                tags = "news,world,public radio",
+                codec = "AAC",
+                bitrate = 128,
+                votes = 5234,
+                latitude = 51.5074,
+                longitude = -0.1278,
+                isFavourite = false
+            ),
+            isPlaying = true,
+            isBuffering = false,
+            isConnectedToInternet = true,
+            onFavouriteChange = {},
+            sleepTimerRemainingMs = null,
+            onStartSleepTimer = {},
+            onCancelSleepTimer = {}
         )
     }
 }
