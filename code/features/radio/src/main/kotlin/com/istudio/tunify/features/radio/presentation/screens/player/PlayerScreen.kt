@@ -79,7 +79,6 @@ fun PlayerScreen(
                 isLiveStream = isLiveStream,
                 isBuffering = isBuffering,
                 isSameNetwork = isSameNetwork,
-                onClickCarPlay = onClickCarPlay,
                 onCastClick = onCastClick
             )
 
