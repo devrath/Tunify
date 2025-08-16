@@ -5,9 +5,15 @@ package com.istudio.tunify.features.radio.presentation.screens.player.composable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -19,7 +25,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -39,15 +56,28 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
@@ -59,9 +89,16 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.times
 import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
 import kotlinx.coroutines.launch
+import kotlin.math.PI
 import kotlin.math.absoluteValue
+import kotlin.math.cos
+import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
+/* ----------------------------------------------------------
+ * SleepTimerChip — premium look, same API
+ * ---------------------------------------------------------- */
 @Composable
 fun SleepTimerChip(
     remainingMs: Long?,
@@ -70,17 +107,30 @@ fun SleepTimerChip(
     modifier: Modifier = Modifier
 ) {
     var showSheet by remember { mutableStateOf(false) }
-    // We remember the last total set inside this chip so we can draw a progress ring.
     var lastSetTotalMs by remember { mutableStateOf<Long?>(null) }
 
-    // Idle vs Running background tint with a little motion
     val isRunning = (remainingMs ?: 0L) > 0L
+
+    // Idle vs Running background (animated)
     val bg by animateColorAsState(
         targetValue = if (isRunning)
             MaterialTheme.colorScheme.secondaryContainer
         else
             Color.Transparent,
         label = "chipBg"
+    )
+
+    // Gentle halo + prism phase (for progress & sheen)
+    val infinite = rememberInfiniteTransition(label = "sleepChip")
+    val phase by infinite.animateFloat(
+        initialValue = 0f, targetValue = 1200f,
+        animationSpec = infiniteRepeatable(tween(4200, easing = FastOutSlowInEasing)),
+        label = "phase"
+    )
+    val breath by infinite.animateFloat(
+        initialValue = 0.92f, targetValue = 1.06f,
+        animationSpec = infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing)),
+        label = "breath"
     )
 
     Box(
@@ -91,76 +141,134 @@ fun SleepTimerChip(
     ) {
         Crossfade(targetState = isRunning, label = "chipMorph") { running ->
             if (!running) {
-                // IDLE: compact icon button
-                IconButton(onClick = { showSheet = true }) {
-                    Icon(Icons.Outlined.Timer, contentDescription = "Set sleep timer")
-                }
-            } else {
-                // RUNNING: expandable pill with gradient border + progress ring
-                Row(
+                // IDLE: compact circular icon with subtle glass
+                IconButton(
+                    onClick = { showSheet = true },
                     modifier = Modifier
+                        .height(TunifyDimen.current.dimen48)
+                        .wrapContentWidth()
                         .clip(CircleShape)
-                        .background(bg)
-                        .border(
-                            BorderStroke(
-                                width = 1.dp,
-                                brush = Brush.horizontalGradient(
-                                    listOf(
-                                        MaterialTheme.colorScheme.secondary,
-                                        MaterialTheme.colorScheme.tertiary
-                                    )
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.35f)
                                 )
                             ),
                             CircleShape
                         )
-                        .padding(
-                            horizontal = TunifyDimen.current.dimen12,
-                            vertical = TunifyDimen.current.dimen8
+                        .border(
+                            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.22f)),
+                            CircleShape
                         )
-                        .wrapContentWidth()
-                        .height(TunifyDimen.current.dimen40),
-                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val progress = remember(remainingMs, lastSetTotalMs) {
-                        val total = lastSetTotalMs
-                        if (total != null && total > 0) {
-                            (1f - (remainingMs ?: 0L).coerceAtLeast(0L) / total.toFloat())
-                                .coerceIn(0f, 1f)
-                        } else null
-                    }
-                    TimerIconWithProgress(
-                        progress = progress,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-
-                    Spacer(Modifier.width(TunifyDimen.current.dimen6))
-
-                    AnimatedContent(
-                        targetState = formatMmSs(remainingMs ?: 0L),
-                        transitionSpec = {
-                            (slideInVertically { it / 2 } + fadeIn())
-                                .togetherWith(slideOutVertically { -it / 2 } + fadeOut())
-                        },
-                        label = "timeTick"
-                    ) { value ->
-                        Text(
-                            text = value,
-                            style = MaterialTheme.typography.labelLarge.copy(
-                                fontWeight = FontWeight.Medium
+                    Icon(Icons.Outlined.Timer, contentDescription = "Set sleep timer")
+                }
+            } else {
+                // RUNNING: glassy pill with gradient border + breathing halo + progress ring
+                val colors = listOf(
+                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.28f),
+                    Color.Transparent
+                )
+                Box(
+                    contentAlignment = Alignment.Center
+                ) {
+                    // Breathing halo behind the pill
+                    Canvas(
+                        Modifier
+                            .height(TunifyDimen.current.dimen40 * 1.6f)
+                            .wrapContentWidth()
+                    ) {
+                        val w = size.width
+                        val h = size.height
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = colors
                             ),
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                            radius = min(w, h) / 2f * breath
                         )
                     }
 
-                    Spacer(Modifier.width(TunifyDimen.current.dimen4))
+                    Row(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(bg)
+                            .border(
+                                BorderStroke(
+                                    width = 1.dp,
+                                    brush = Brush.horizontalGradient(
+                                        listOf(
+                                            MaterialTheme.colorScheme.secondary,
+                                            MaterialTheme.colorScheme.tertiary
+                                        )
+                                    )
+                                ),
+                                CircleShape
+                            )
+                            .padding(
+                                horizontal = TunifyDimen.current.dimen12,
+                                vertical = TunifyDimen.current.dimen8
+                            )
+                            .wrapContentWidth()
+                            .height(TunifyDimen.current.dimen40),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // progress 0..1 based on last set
+                        val progress = remember(remainingMs, lastSetTotalMs) {
+                            val total = lastSetTotalMs
+                            if (total != null && total > 0) {
+                                (1f - (remainingMs ?: 0L).coerceAtLeast(0L) / total.toFloat())
+                                    .coerceIn(0f, 1f)
+                            } else null
+                        }
 
-                    // Keep the cancel affordance small without 48dp enforcement
-                    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                        IconButton(
-                            onClick = onCancel,
-                            modifier = Modifier.size(TunifyDimen.current.dimen24)
-                        ) {
-                            Icon(Icons.Filled.Close, contentDescription = "Cancel timer")
+                        TimerIconWithPrismProgress(
+                            progress = progress,
+                            phase = phase,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+
+                        Spacer(Modifier.width(TunifyDimen.current.dimen6))
+
+                        // mm:ss with upward tick animation
+                        AnimatedContent(
+                            targetState = formatMmSs(remainingMs ?: 0L),
+                            transitionSpec = {
+                                (slideInVertically { it / 2 } + fadeIn())
+                                    .togetherWith(slideOutVertically { -it / 2 } + fadeOut())
+                            },
+                            label = "timeTick"
+                        ) { value ->
+                            Text(
+                                text = value,
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontWeight = FontWeight.Medium
+                                ),
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+
+                        Spacer(Modifier.width(TunifyDimen.current.dimen4))
+
+                        // Cancel (dense)
+                        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                            IconButton(
+                                onClick = onCancel,
+                                modifier = Modifier
+                                    .height(TunifyDimen.current.dimen24)
+                                    .wrapContentWidth()
+                                    .clip(CircleShape)
+                                    .background(
+                                        MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.10f),
+                                        CircleShape
+                                    )
+                            ) {
+                                Icon(
+                                    Icons.Filled.Close,
+                                    contentDescription = "Cancel timer",
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            }
                         }
                     }
                 }
@@ -195,6 +303,7 @@ private fun SleepTimerPickerSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -213,12 +322,12 @@ private fun SleepTimerPickerSheet(
                 modifier = Modifier.padding(bottom = TunifyDimen.current.dimen8)
             )
 
-            // Quick presets row
+            // Quick presets
             val presets = listOf(5, 10, 15, 30, 45, 60)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(TunifyDimen.current.dimen8),
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .wrapContentWidth()
                     .horizontalScroll(rememberScrollState())
                     .padding(vertical = TunifyDimen.current.dimen8)
             ) {
@@ -249,7 +358,7 @@ private fun SleepTimerPickerSheet(
             Row(
                 horizontalArrangement = Arrangement.spacedBy(TunifyDimen.current.dimen12),
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .wrapContentWidth()
                     .padding(vertical = TunifyDimen.current.dimen8)
             ) {
                 if (running) {
@@ -284,7 +393,7 @@ private fun MinutesWheelPicker(
     onChanged: (Int) -> Unit
 ) {
     val itemHeight = 44.dp
-    val visibleSlots = 5 // must be odd for a clear centre
+    val visibleSlots = 5
     val contentPadding = (visibleSlots / 2) * itemHeight
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = (initial - range.first).coerceIn(0, range.count() - 1)
@@ -293,7 +402,6 @@ private fun MinutesWheelPicker(
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
 
-    // Compute current centred index
     val selectedIndex by remember {
         derivedStateOf {
             val offsetPx = listState.firstVisibleItemScrollOffset
@@ -304,7 +412,6 @@ private fun MinutesWheelPicker(
         }
     }
 
-    // Notify when selection settles
     LaunchedEffect(selectedIndex, listState.isScrollInProgress) {
         if (!listState.isScrollInProgress) {
             onChanged(range.elementAt(selectedIndex))
@@ -314,23 +421,20 @@ private fun MinutesWheelPicker(
 
     Box(
         modifier = Modifier
-            .fillMaxWidth()
             .height(itemHeight * visibleSlots)
+            .wrapContentWidth()
     ) {
-        // The list
         LazyColumn(
             state = listState,
             flingBehavior = flingBehavior,
             contentPadding = PaddingValues(vertical = contentPadding),
-            modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxWidth()
+            modifier = Modifier.align(Alignment.Center)
         ) {
             items(range.count()) { idx ->
                 val minute = range.elementAt(idx)
                 val distance = (idx - selectedIndex).absoluteValue
 
-                // Depth effect: scale + alpha by distance from center (animated)
+                // Depth effect
                 val targetScale = when (distance) {
                     0 -> 1f
                     1 -> 0.94f
@@ -356,8 +460,8 @@ private fun MinutesWheelPicker(
 
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
                         .height(itemHeight)
+                        .wrapContentWidth()
                         .graphicsLayer {
                             scaleX = scale
                             scaleY = scale
@@ -374,7 +478,7 @@ private fun MinutesWheelPicker(
                                 fontWeight = FontWeight.SemiBold
                             )
                         else
-                            MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
+                            MaterialTheme.typography.bodyLarge,
                         color = if (isSelected)
                             MaterialTheme.colorScheme.onSurface
                         else
@@ -384,16 +488,23 @@ private fun MinutesWheelPicker(
             }
         }
 
-        // Center highlight bar
+        // Center highlight bar (glassy)
         Box(
             modifier = Modifier
                 .align(Alignment.Center)
-                .fillMaxWidth()
+                .wrapContentWidth()
                 .height(itemHeight)
-                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.25f))
+                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.22f), CircleShape)
+                .border(
+                    BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.18f)
+                    ),
+                    CircleShape
+                )
         )
 
-        // Top/Bottom fade for a “wheel” look
+        // Top/Bottom fades
         Box(
             modifier = Modifier
                 .matchParentSize()
@@ -412,18 +523,18 @@ private fun MinutesWheelPicker(
 /* -------------------------- Bits & Pieces -------------------------- */
 
 @Composable
-private fun TimerIconWithProgress(
+private fun TimerIconWithPrismProgress(
     progress: Float?,
+    phase: Float,
     tint: Color
 ) {
-    // Read theme colors here (composable scope), not inside Canvas
     val secondary = MaterialTheme.colorScheme.secondary
     val tertiary = MaterialTheme.colorScheme.tertiary
-    // Build and remember the gradient brush from those colors
-    val gradientBrush = remember(secondary, tertiary) {
-        Brush.sweepGradient(listOf(secondary, tertiary))
-    }
 
+    val ringSize = TunifyDimen.current.dimen20
+    val strokeWidth = 3.dp
+
+    // Spark size & heartbeat if near completion (<10s glow idea can be added with remainingMs)
     val pulse by animateFloatAsState(
         targetValue = if (progress != null) 1.0f else 0f,
         animationSpec = spring(stiffness = Spring.StiffnessVeryLow),
@@ -432,28 +543,57 @@ private fun TimerIconWithProgress(
 
     Box(
         modifier = Modifier
-            .size(TunifyDimen.current.dimen20 + (pulse * 2f).dp),
+            .height(ringSize + (pulse * 2f).dp)
+            .wrapContentWidth(),
         contentAlignment = Alignment.Center
     ) {
-        if (progress != null) {
-            Canvas(modifier = Modifier.matchParentSize()) {
-                val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
-                // background ring
-                drawArc(
-                    color = tint.copy(alpha = 0.25f),
-                    startAngle = -90f,
-                    sweepAngle = 360f,
-                    useCenter = false,
-                    style = stroke
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val s: Size = this.size
+            val w = s.width
+            val h = s.height
+            val r = min(w, h) / 2f
+
+            val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
+
+            // Base ring
+            drawArc(
+                color = tint.copy(alpha = 0.25f),
+                startAngle = -90f,
+                sweepAngle = 360f,
+                useCenter = false,
+                style = stroke
+            )
+
+            if (progress != null) {
+                val p = progress.coerceIn(0f, 1f)
+                val sweep = 360f * p
+
+                // Prism sweep brush shifts with phase
+                val prism = Brush.sweepGradient(
+                    colors = listOf(secondary, tertiary, secondary),
+                    center = Offset(w / 2f, h / 2f)
                 )
-                // progress ring
-                val sweep = 360f * progress.coerceIn(0f, 1f)
-                drawArc(
-                    brush = gradientBrush,
-                    startAngle = -90f,
-                    sweepAngle = sweep,
-                    useCenter = false,
-                    style = stroke
+
+                // Progress arc
+                rotate(phase / 6f) { // slow drift
+                    drawArc(
+                        brush = prism,
+                        startAngle = -90f,
+                        sweepAngle = sweep,
+                        useCenter = false,
+                        style = stroke
+                    )
+                }
+
+                // Orbiting spark at arc end (tiny dot)
+                val endAngle = Math.toRadians((sweep - 90f + phase / 6f).toDouble())
+                val sparkX = (w / 2f + (r - strokeWidth.toPx() / 2f) * cos(endAngle)).toFloat()
+                val sparkY = (h / 2f + (r - strokeWidth.toPx() / 2f) * sin(endAngle)).toFloat()
+                drawCircle(
+                    color = tertiary.copy(alpha = 0.65f),
+                    radius = strokeWidth.toPx() * 0.65f,
+                    center = Offset(sparkX, sparkY),
+                    blendMode = BlendMode.Plus
                 )
             }
         }
@@ -462,7 +602,7 @@ private fun TimerIconWithProgress(
             imageVector = Icons.Outlined.Timer,
             contentDescription = null,
             tint = tint,
-            modifier = Modifier.size(TunifyDimen.current.dimen18)
+            modifier = Modifier.height(TunifyDimen.current.dimen18)
         )
     }
 }
