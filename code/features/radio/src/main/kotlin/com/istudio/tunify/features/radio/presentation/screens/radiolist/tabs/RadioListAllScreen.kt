@@ -22,6 +22,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.core.model.helpers.InitialScreenStates
 import com.istudio.tunify.core.presentation.designsystem.theme.previews.ThemePreviews
 import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
 import com.istudio.tunify.core.presentation.ui.TunifyLoader
@@ -42,7 +43,7 @@ fun RadioListAllScreen(
     isPlaying: Boolean,
     currentPlayingStation: RadioStation?,
     onStationClick: (RadioStation) -> Unit,
-    areStationsLoading: (Boolean) -> Unit
+    initialScreenStates: (InitialScreenStates) -> Unit
 ) {
     val radioStations: LazyPagingItems<RadioStation> = viewModel.radioStations.collectAsLazyPagingItems()
     val isOnline = viewModel.online.collectAsState().value
@@ -58,23 +59,19 @@ fun RadioListAllScreen(
 
     // Offline + no cache: show connectivity error immediately
     if (!isOnline && !hasItems && !isInitialLoading) {
-        areStationsLoading(false)
-        TunifyNoConnectivity(
-            onRetry = {
-                radioStations.retry()
-            }
-        )
+        initialScreenStates(InitialScreenStates().offlineState())
+        TunifyNoConnectivity(onRetry = { radioStations.retry() })
         return
     }
 
     when (val state = radioStations.loadState.refresh) {
         is LoadState.Loading -> {
-            areStationsLoading(true)
+            initialScreenStates(InitialScreenStates().loadingState())
             TunifyLoader()
         }
 
         is LoadState.Error -> {
-            areStationsLoading(false)
+            initialScreenStates(InitialScreenStates().errorState())
             val ui = state.error.toUiError(LocalContext.current)
             TunifyErrorScreen(
                 title = stringResource(id = R.string.str_something_went_wrong),
@@ -82,20 +79,21 @@ fun RadioListAllScreen(
                 errorCode = ui.code,
                 details = ui.details,
                 onRetryAction = {
-                    areStationsLoading(false)
                     radioStations.retry()
                 }
             )
         }
 
         is LoadState.NotLoading -> {
-            areStationsLoading(false)
+            initialScreenStates(InitialScreenStates().successState())
             LazyColumn(
                 contentPadding = PaddingValues(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = modifier.fillMaxSize().background(
-                    MaterialTheme.colorScheme.background
-                )
+                modifier = modifier
+                    .fillMaxSize()
+                    .background(
+                        MaterialTheme.colorScheme.background
+                    )
             ) {
                 items(
                     count = radioStations.itemCount,
