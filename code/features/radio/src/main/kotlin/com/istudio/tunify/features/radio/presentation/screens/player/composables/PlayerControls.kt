@@ -79,25 +79,14 @@ fun PlayerControls(
                 )
             }
 
-            IconButton(
+            PremiumPlayPauseButton(
+                isPlaying = isPlaying,
+                isBuffering = isBuffering,
+                isConnectedToInternet = isConnectedToInternet,
                 onClick = onPlayPauseToggle,
-                enabled = isConnectedToInternet && !isBuffering,
-                modifier = Modifier
-                    .size(TunifyDimen.current.dimen64)
-                    .background(
-                        if (isConnectedToInternet) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surfaceVariant,
-                        CircleShape
-                    )
-            ) {
-                Icon(
-                    imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    contentDescription = if (isPlaying) stringResource(R.string.str_action_pause) else stringResource(R.string.str_action_play),
-                    tint = if (isConnectedToInternet) MaterialTheme.colorScheme.onPrimary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(TunifyDimen.current.dimen36)
-                )
-            }
+                buttonSize = TunifyDimen.current.dimen64,
+                iconSize = TunifyDimen.current.dimen36
+            )
         }
 
         FavoriteHeartButton(
