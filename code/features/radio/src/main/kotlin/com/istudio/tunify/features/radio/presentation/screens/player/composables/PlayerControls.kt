@@ -63,7 +63,6 @@ fun PlayerControls(
             onStart = onStartSleepTimer,
             onCancel = onCancelSleepTimer,
             modifier = Modifier
-                .wrapContentWidth()
                 .height(TunifyDimen.current.dimen48)
         )
 
