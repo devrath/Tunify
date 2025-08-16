@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -23,6 +25,9 @@ import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.presentation.designsystem.theme.previews.ThemePreviews
 import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
 import com.istudio.tunify.core.presentation.ui.TunifyLoader
+import com.istudio.tunify.core.presentation.ui.TunifyNoConnectivity
+import com.istudio.tunify.features.radio.R
+import com.istudio.tunify.features.radio.data.mappers.toUiError
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreenVm
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioListCardContainer
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListCard
@@ -54,11 +59,11 @@ fun RadioListAllScreen(
     // Offline + no cache: show connectivity error immediately
     if (!isOnline && !hasItems && !isInitialLoading) {
         areStationsLoading(false)
-        TunifyErrorScreen(
-            message = "You're offline.\nNo cached stations to show."
-        ) {
-            radioStations.retry() // will work once network is back
-        }
+        TunifyNoConnectivity(
+            onRetry = {
+                radioStations.retry()
+            }
+        )
         return
     }
 
@@ -70,10 +75,17 @@ fun RadioListAllScreen(
 
         is LoadState.Error -> {
             areStationsLoading(false)
-            TunifyErrorScreen(message = "Something went wrong \n Please try again later") {
-                areStationsLoading(false)
-                radioStations.retry()
-            }
+            val ui = state.error.toUiError(LocalContext.current)
+            TunifyErrorScreen(
+                title = stringResource(id = R.string.str_something_went_wrong),
+                message = ui.message,
+                errorCode = ui.code,
+                details = ui.details,
+                onRetryAction = {
+                    areStationsLoading(false)
+                    radioStations.retry()
+                }
+            )
         }
 
         is LoadState.NotLoading -> {

@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -20,6 +22,8 @@ import androidx.paging.compose.itemKey
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
 import com.istudio.tunify.core.presentation.ui.TunifyLoader
+import com.istudio.tunify.features.radio.R
+import com.istudio.tunify.features.radio.data.mappers.toUiError
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,9 +81,16 @@ fun RadioListCountriesScreen(
             }
 
             is LoadState.Error -> {
-                TunifyErrorScreen(message = state.error.localizedMessage ?: "Unknown error") {
-                    radioStations.retry()
-                }
+                val ui = state.error.toUiError(LocalContext.current)
+                TunifyErrorScreen(
+                    title = stringResource(id = R.string.str_something_went_wrong),
+                    message = ui.message,
+                    errorCode = ui.code,
+                    details = ui.details,
+                    onRetryAction = {
+                        radioStations.retry()
+                    }
+                )
             }
 
             is LoadState.NotLoading -> {

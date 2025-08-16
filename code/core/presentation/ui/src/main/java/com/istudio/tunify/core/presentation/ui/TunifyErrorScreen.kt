@@ -1,63 +1,161 @@
 package com.istudio.tunify.core.presentation.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun TunifyErrorScreen(
     modifier: Modifier = Modifier,
-    message: String = "Something went wrong.",
-    onRetry: () -> Unit
+    title: String = "Something went wrong",
+    message: String = "An unexpected error occurred. Please try again.",
+    icon: ImageVector = Icons.Filled.Warning,
+
+    // Optional diagnostics
+    errorCode: String? = null,          // e.g., "ERR-42"
+    details: String? = null,            // e.g., throwable.message (safe string)
+
+    // Actions (null = hide)
+    primaryActionLabel: String = "Retry",
+    onRetryAction: (() -> Unit)? = null,
+
+    // Visuals
+    useErrorContainer: Boolean = true,  // true = errorContainer/onErrorContainer background
+    testTag: String? = null
 ) {
-    Box(
+    val bg = if (useErrorContainer) MaterialTheme.colorScheme.errorContainer
+    else MaterialTheme.colorScheme.background
+    val fg = if (useErrorContainer) MaterialTheme.colorScheme.onErrorContainer
+    else MaterialTheme.colorScheme.onBackground
+
+    var showDetails by remember { mutableStateOf(false) }
+    val onPrimaryState = rememberUpdatedState(onRetryAction)
+
+    Surface(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(32.dp),
-        contentAlignment = Alignment.Center
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
+        color = bg,
+        contentColor = fg
     ) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
-                imageVector = Icons.Default.Warning,
+                imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(64.dp)
+                tint = fg,
+                modifier = Modifier.size(72.dp)
             )
+
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall,
+                color = fg,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() }
+            )
+
+            Spacer(Modifier.height(8.dp))
 
             Text(
                 text = message,
-                color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (useErrorContainer)
+                    MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f)
+                else
+                    MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
             )
 
-            Button(
-                onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
+            if (errorCode != null) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "Error code: $errorCode",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (useErrorContainer)
+                        MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
+                    else
+                        MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            if (!details.isNullOrBlank()) {
+                Spacer(Modifier.height(4.dp))
+                TextButton(onClick = { showDetails = !showDetails }) {
+                    Text(if (showDetails) "Hide details" else "Show details")
+                }
+                AnimatedVisibility(visible = showDetails) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp)
+                            .defaultMinSize(minHeight = 48.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = details!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (useErrorContainer)
+                                MaterialTheme.colorScheme.onErrorContainer
+                            else
+                                MaterialTheme.colorScheme.onBackground,
+                            fontFamily = FontFamily.Monospace,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .padding(12.dp)
+                                .fillMaxWidth().align(Alignment.Center)
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Retry", style = MaterialTheme.typography.labelLarge)
+                if (onPrimaryState.value != null) {
+                    Button(
+                        onClick = { onPrimaryState.value?.invoke() }
+                    ) { Text(primaryActionLabel) }
+                }
             }
         }
+    }
+}
+
+@Preview(name = "Error • Light", showBackground = true)
+@Composable
+private fun TunifyErrorScreenPreview_Light() {
+    MaterialTheme(colorScheme = lightColorScheme()) {
+        TunifyErrorScreen(
+            title = "Something went wrong",
+            message = "We couldn't load the stations. Please try again.",
+            errorCode = "RADIO-LOAD-001",
+            details = "Timeout while fetching /stations (504)",
+            onRetryAction = {},
+            useErrorContainer = true
+        )
     }
 }

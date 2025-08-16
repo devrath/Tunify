@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -42,6 +43,7 @@ import com.istudio.tunify.features.radio.presentation.screens.radiolist.composab
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.itemKey
 import com.istudio.tunify.features.radio.R
+import com.istudio.tunify.features.radio.data.mappers.toUiError
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.FavoriteHeartButton
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.CountryCard
 
@@ -59,9 +61,16 @@ fun RadioListLanguageScreen(
         }
 
         is LoadState.Error -> {
-            TunifyErrorScreen(message = state.error.localizedMessage ?: "Unknown error") {
-                languages.retry()
-            }
+            val ui = state.error.toUiError(LocalContext.current)
+            TunifyErrorScreen(
+                title = stringResource(id = R.string.str_something_went_wrong),
+                message = ui.message,
+                errorCode = ui.code,
+                details = ui.details,
+                onRetryAction = {
+                    languages.retry()
+                }
+            )
         }
 
         is LoadState.NotLoading -> {

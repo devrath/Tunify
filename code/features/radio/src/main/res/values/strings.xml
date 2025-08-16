@@ -12,4 +12,21 @@
     <string name="str_no_favourites">"Your favourite radio stations \n will appear here"</string>
     <string name="str_no_countries">"No countries are available"</string>
     <string name="str_no_languages">"No languages are available"</string>
+
+    <!-- Error codes (usually not localized, but you can) -->
+    <string name="err_offline_code">OFFLINE</string>
+    <string name="err_timeout_code">TIMEOUT</string>
+    <string name="err_network_code">NETWORK</string>
+    <string name="err_unexpected_code">UNEXPECTED</string>
+    <string name="err_http_code">HTTP %1$d</string>
+
+    <!-- User-facing messages -->
+    <string name="err_offline_message">No internet connection. Check your network and try again.</string>
+    <string name="err_timeout_message">The request timed out. Please try again.</string>
+    <string name="err_network_message">A network error occurred. Please try again.</string>
+    <string name="err_unexpected_message">Unexpected error occurred.</string>
+    <string name="err_http_message">Request failed with status %1$d.</string>
+
+    <!-- (Optional) Label if you print code like "Error code: OFFLINE" -->
+    <string name="err_code_label">Error code: %1$s</string>
 </resources>

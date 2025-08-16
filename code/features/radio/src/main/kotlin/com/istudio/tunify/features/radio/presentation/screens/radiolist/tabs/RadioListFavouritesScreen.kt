@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -32,6 +33,7 @@ import com.istudio.tunify.core.presentation.designsystem.theme.previews.ThemePre
 import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
 import com.istudio.tunify.core.presentation.ui.TunifyLoader
 import com.istudio.tunify.features.radio.R
+import com.istudio.tunify.features.radio.data.mappers.toUiError
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.FavoriteHeartButton
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreenVm
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioListCardContainer
@@ -60,10 +62,17 @@ fun RadioListFavouritesScreen(
 
         is LoadState.Error -> {
             areStationsLoading(false)
-            TunifyErrorScreen(message = state.error.localizedMessage ?: "Unknown error") {
-                areStationsLoading(true)
-                radioStations.retry()
-            }
+            val ui = state.error.toUiError(LocalContext.current)
+            TunifyErrorScreen(
+                title = stringResource(id = R.string.str_something_went_wrong),
+                message = ui.message,
+                errorCode = ui.code,
+                details = ui.details,
+                onRetryAction = {
+                    areStationsLoading(true)
+                    radioStations.retry()
+                }
+            )
         }
 
         is LoadState.NotLoading -> {
