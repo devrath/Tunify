@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
@@ -60,8 +62,11 @@ fun PlayerControls(
             remainingMs = sleepTimerRemainingMs,
             onStart = onStartSleepTimer,
             onCancel = onCancelSleepTimer,
-            modifier = Modifier.size(TunifyDimen.current.dimen48)
+            modifier = Modifier
+                .wrapContentWidth()
+                .height(TunifyDimen.current.dimen48)
         )
+
 
         Box(
             contentAlignment = Alignment.Center,

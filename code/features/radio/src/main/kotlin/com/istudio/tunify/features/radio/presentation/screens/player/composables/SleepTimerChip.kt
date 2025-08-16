@@ -1,5 +1,6 @@
 package com.istudio.tunify.features.radio.presentation.screens.player.composables
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,10 +15,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
+import androidx.compose.material3.LocalMinimumInteractiveComponentEnforcement
+import androidx.compose.ui.unit.Dp
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SleepTimerChip(
     remainingMs: Long?,
@@ -27,45 +32,78 @@ fun SleepTimerChip(
 ) {
     var showMenu by remember { mutableStateOf(false) }
 
-    // Idle: show a small icon that opens a preset menu
-    if (remainingMs == null || remainingMs <= 0L) {
-        Box(modifier, contentAlignment = Alignment.Center) {
+    // Use a Box as a stable anchor for DropdownMenu in both states
+    Box(
+        modifier = modifier
+            .height(TunifyDimen.current.dimen48)
+            .wrapContentWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        if (remainingMs == null || remainingMs <= 0L) {
+            // IDLE: compact icon button
             IconButton(onClick = { showMenu = true }) {
                 Icon(Icons.Outlined.Timer, contentDescription = "Set sleep timer")
             }
-            DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                listOf(5, 10, 15, 30, 45, 60).forEach { min ->
-                    DropdownMenuItem(
-                        text = { Text("$min min") },
-                        onClick = {
-                            showMenu = false
-                            onStart(min * 60_000L)
-                        }
+        } else {
+            // RUNNING: expandable pill
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .clickable { showMenu = true }
+                    .padding(
+                        horizontal = TunifyDimen.current.dimen12,
+                        vertical = TunifyDimen.current.dimen8
                     )
+                    .wrapContentWidth()
+                    .height(TunifyDimen.current.dimen40)
+                    .animateContentSize(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    Icons.Outlined.Timer,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                Spacer(Modifier.width(TunifyDimen.current.dimen6))
+                Text(
+                    text = formatMmSs(remainingMs),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                Spacer(Modifier.width(TunifyDimen.current.dimen4))
+
+                // Keep the cancel affordance small without 48dp enforcement
+                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                    IconButton(
+                        onClick = onCancel,
+                        modifier = Modifier.size(TunifyDimen.current.dimen24)
+                    ) {
+                        Icon(Icons.Filled.Close, contentDescription = "Cancel timer")
+                    }
                 }
-                // You can add a "Cancel" here too if you want symmetry when idle
             }
         }
-    } else {
-        // Running: show a little pill with the countdown and an X to cancel
-        Row(
-            modifier = modifier
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .clickable { showMenu = true }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(Icons.Outlined.Timer, contentDescription = null)
-            Spacer(Modifier.width(6.dp))
-            Text(
-                text = formatMmSs(remainingMs),
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.width(4.dp))
-            IconButton(onClick = onCancel, modifier = Modifier.size(24.dp)) {
-                Icon(Icons.Filled.Close, contentDescription = "Cancel timer")
+
+        // Menu available in BOTH states (anchored to the Box)
+        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+            listOf(5, 10, 15, 30, 45, 60).forEach { min ->
+                DropdownMenuItem(
+                    text = { Text("$min min") },
+                    onClick = {
+                        showMenu = false
+                        onStart(min * 60_000L)
+                    }
+                )
+            }
+            if (remainingMs != null && remainingMs > 0L) {
+                DropdownMenuItem(
+                    text = { Text("Cancel") },
+                    onClick = {
+                        showMenu = false
+                        onCancel()
+                    }
+                )
             }
         }
     }
