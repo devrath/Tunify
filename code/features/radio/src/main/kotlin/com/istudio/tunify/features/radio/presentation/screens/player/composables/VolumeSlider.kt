@@ -138,7 +138,7 @@ fun VolumeSlider(
                     onValueChangeFinished = onValueChangeFinished,
                     enabled = enabled,
                     modifier = Modifier
-                        .fillMaxSize() // <-- replaces matchParentSize()
+                        .fillMaxSize()
                         .padding(horizontal = 8.dp),
                     colors = SliderDefaults.colors(
                         activeTrackColor = Color.Transparent,
@@ -247,6 +247,7 @@ private fun PremiumThumb(
     )
     val border = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 0.55f else 0.25f)
 
+    // No content to align, so just give an empty content lambda.
     Box(
         modifier = Modifier
             .size(size)
@@ -268,9 +269,8 @@ private fun PremiumThumb(
                     )
                 ),
                 CircleShape
-            ),
-        //contentAlignment = Alignment.Center
-    )
+            )
+    ) { }
 }
 
 @Composable
@@ -285,7 +285,7 @@ private fun GlassTactileIconButton(
         if (enabled) MaterialTheme.colorScheme.onSurface
         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
 
-    // Use IconButton so we get Material3's modern ripple (no deprecated rememberRipple)
+    // Use IconButton so we get Material3's modern ripple
     IconButton(
         onClick = onClick,
         enabled = enabled,
