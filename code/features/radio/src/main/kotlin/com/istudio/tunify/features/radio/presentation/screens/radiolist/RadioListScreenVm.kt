@@ -141,7 +141,6 @@ class RadioListScreenVm @Inject constructor(
             .debounce(300)
             .flatMapLatest { query -> fetchAllPagedStationsUseCase(query) }
             .cachedIn(viewModelScope)
-            .cachedIn(viewModelScope)
             .onEach {
                 _manualAllStationsFetchTrigger.value = false // Reset
             }
