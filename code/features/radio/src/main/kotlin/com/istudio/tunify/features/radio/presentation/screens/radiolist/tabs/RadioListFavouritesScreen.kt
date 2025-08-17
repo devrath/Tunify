@@ -36,6 +36,7 @@ import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.data.mappers.toUiError
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.FavoriteHeartButton
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreenVm
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.NoFavouriteStations
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioListCardContainer
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListCard
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListLoader
@@ -139,43 +140,5 @@ fun RadioListFavouritesScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun NoFavouriteStations(
-    modifier: Modifier = Modifier
-) {
-    Column(
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .fillMaxSize()
-            .background(
-                MaterialTheme.colorScheme.background
-            )
-    ) {
-        Text(
-            text = stringResource(id = R.string.str_no_favourites),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            textAlign = TextAlign.Center,
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        FavoriteHeartButton(
-            selected = true,
-            onToggle = { },
-            modifier = Modifier.size(60.dp)
-        )
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun RadioListFavouritesScreenNoFavouritesPreview() {
-    MaterialTheme {
-        NoFavouriteStations()
     }
 }

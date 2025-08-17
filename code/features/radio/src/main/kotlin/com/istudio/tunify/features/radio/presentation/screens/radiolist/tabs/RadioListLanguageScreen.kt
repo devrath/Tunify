@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListLoader
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListRetry
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.LanguageCard
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.NoLanguages
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.itemKey
 import com.istudio.tunify.features.radio.R
@@ -116,41 +117,6 @@ fun RadioListLanguageScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun NoLanguages(modifier: Modifier) {
-    Column(
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        Text(
-            text = stringResource(id = R.string.str_no_languages),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            textAlign = TextAlign.Center,
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Language,
-                contentDescription = null, // decorative
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(28.dp)
-            )
         }
     }
 }

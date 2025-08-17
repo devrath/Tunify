@@ -48,6 +48,7 @@ import com.istudio.tunify.features.radio.data.mappers.toUiError
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreenVm
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.CountryCard
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.LanguageCard
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.NoCountries
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioListCardContainer
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListCard
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListLoader
@@ -127,41 +128,6 @@ fun RadioListCountryScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun NoCountries(modifier: Modifier) {
-    Column(
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        Text(
-            text = stringResource(id = R.string.str_no_countries),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            textAlign = TextAlign.Center,
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Place,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(28.dp)
-            )
         }
     }
 }
