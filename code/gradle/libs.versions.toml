@@ -105,6 +105,7 @@ projectVersionCode = "1"
 projectMinSdkVersion = "24"
 projectTargetSdkVersion = "36"
 projectCompileSdkVersion = "36"
+jvmTarget = "11"
 roomRuntimeAndroid = "2.7.2"
 
 [libraries]
