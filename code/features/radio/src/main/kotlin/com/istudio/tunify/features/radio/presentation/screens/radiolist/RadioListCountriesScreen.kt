@@ -47,31 +47,9 @@ fun RadioListCountriesScreen(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ShareLocation,
-                            contentDescription = "Countries",
-                            modifier = Modifier.padding(end = 8.dp),
-                            tint = MaterialTheme.colorScheme.onBackground
-                        )
-                        Text(
-                            text = country.replaceFirstChar { it.uppercaseChar() },
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                }
+            PremiumCountryTopAppBar(
+                country = country,
+                onBackClick = onBackClick
             )
         }
     ) { innerPadding ->
