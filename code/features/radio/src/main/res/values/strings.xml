@@ -17,6 +17,7 @@
     <string name="str_no_favourites">"Your favourite radio stations \n will appear here"</string>
     <string name="str_no_countries">"No countries are available"</string>
     <string name="str_no_languages">"No languages are available"</string>
+    <string name="str_no_stations">"No stations are available"</string>
     <string name="str_no_internet">"Not connected to the internet"</string>
     <string name="str_album_art">"Album Art"</string>
 

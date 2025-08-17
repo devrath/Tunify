@@ -30,6 +30,8 @@ import com.istudio.tunify.core.presentation.ui.TunifyNoConnectivity
 import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.data.mappers.toUiError
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreenVm
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.NoCountries
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.NoStations
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioListCardContainer
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListCard
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.RadioStationListLoader
@@ -86,61 +88,65 @@ fun RadioListAllScreen(
 
         is LoadState.NotLoading -> {
             initialScreenStates(InitialScreenStates().successState())
-            LazyColumn(
-                contentPadding = PaddingValues(vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = modifier
-                    .fillMaxSize()
-                    .background(
-                        MaterialTheme.colorScheme.background
-                    )
-            ) {
-                items(
-                    count = radioStations.itemCount,
-                    key = radioStations.itemKey { it.id }
-                ) { index ->
-
-                    val station = radioStations[index]
-                    val isCurrentPlaying = (station?.id == currentPlayingStation?.id) && isPlaying
-                    val isCurrentBuffering = (station?.id == currentPlayingStation?.id) && isBuffering
-
-                    if (station != null) {
-                        RadioListCardContainer(
-                            onClick = { onStationClick(station) },
-                            content = {
-                                RadioStationListCard(
-                                    stationName = station.name,
-                                    stationIconUrl = station.favicon,
-                                    countryName = station.country,
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    isPlaying = isCurrentPlaying
-                                )
-                            }
+            if(radioStations.itemCount==0){
+                NoStations(modifier)
+            }else{
+                LazyColumn(
+                    contentPadding = PaddingValues(vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = modifier
+                        .fillMaxSize()
+                        .background(
+                            MaterialTheme.colorScheme.background
                         )
+                ) {
+                    items(
+                        count = radioStations.itemCount,
+                        key = radioStations.itemKey { it.id }
+                    ) { index ->
+
+                        val station = radioStations[index]
+                        val isCurrentPlaying = (station?.id == currentPlayingStation?.id) && isPlaying
+                        val isCurrentBuffering = (station?.id == currentPlayingStation?.id) && isBuffering
+
+                        if (station != null) {
+                            RadioListCardContainer(
+                                onClick = { onStationClick(station) },
+                                content = {
+                                    RadioStationListCard(
+                                        stationName = station.name,
+                                        stationIconUrl = station.favicon,
+                                        countryName = station.country,
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        isPlaying = isCurrentPlaying
+                                    )
+                                }
+                            )
+                        }
                     }
-                }
 
-                // Show loader at the bottom if appending
-                if (radioStations.loadState.append is LoadState.Loading) {
-                    item {
-                        RadioListCardContainer(
-                            onClick = {  },
-                            content = { RadioStationListLoader() }
-                        )
+                    // Show loader at the bottom if appending
+                    if (radioStations.loadState.append is LoadState.Loading) {
+                        item {
+                            RadioListCardContainer(
+                                onClick = {  },
+                                content = { RadioStationListLoader() }
+                            )
+                        }
                     }
-                }
 
-                // Show retry at bottom if appending failed
-                if (radioStations.loadState.append is LoadState.Error) {
-                    item {
-                        val message =
-                            (radioStations.loadState.append as LoadState.Error).error.localizedMessage
-                        RadioListCardContainer(
-                            onClick = { radioStations.retry() },
-                            content = {
-                                RadioStationListRetry(message = message ?: "Failed to load more")
-                            }
-                        )
+                    // Show retry at bottom if appending failed
+                    if (radioStations.loadState.append is LoadState.Error) {
+                        item {
+                            val message =
+                                (radioStations.loadState.append as LoadState.Error).error.localizedMessage
+                            RadioListCardContainer(
+                                onClick = { radioStations.retry() },
+                                content = {
+                                    RadioStationListRetry(message = message ?: "Failed to load more")
+                                }
+                            )
+                        }
                     }
                 }
             }
