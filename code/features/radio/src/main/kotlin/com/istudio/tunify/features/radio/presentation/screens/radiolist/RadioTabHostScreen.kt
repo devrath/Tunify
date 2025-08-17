@@ -1,18 +1,41 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.istudio.tunify.features.radio.presentation.screens.radiolist
 
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.*
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -21,16 +44,14 @@ import androidx.compose.ui.unit.dp
 import com.istudio.tunify.core.model.Country
 import com.istudio.tunify.core.model.Language
 import com.istudio.tunify.core.model.RadioStation
+import com.istudio.tunify.core.model.helpers.InitialScreenStates
 import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListAllScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListCountryScreen
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListFavouritesScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListLanguageScreen
 import kotlinx.coroutines.flow.MutableStateFlow
-import androidx.compose.runtime.collectAsState
-import com.istudio.tunify.core.model.helpers.InitialScreenStates
-import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListFavouritesScreen
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RadioTabHostScreen(
     radioListVm: RadioListScreenVm,
@@ -48,7 +69,6 @@ fun RadioTabHostScreen(
         stringResource(id = R.string.str_favourites)
     )
 
-    // Track selected tab index using mutable state
     val selectedTabIndex = remember { mutableIntStateOf(0) }
 
     val isSearching by radioListVm.isSearching.collectAsState()
@@ -56,113 +76,118 @@ fun RadioTabHostScreen(
     val isMenuExpanded by radioListVm.isMenuExpanded.collectAsState()
 
     val initialScreenState = remember { MutableStateFlow(InitialScreenStates()) }
-    val initialScreenStateValue = initialScreenState.collectAsState().value.canWeDisplayScreen
 
-    Column(modifier = Modifier.fillMaxSize().padding(top = 0.dp)) {
-        if(initialScreenStateValue){
-            CenterAlignedTopAppBar(
-                navigationIcon = {
-                    Icon(
-                        painter = painterResource(id = com.istudio.tunify.core.presentation.designsystem.R.mipmap.ic_launcher),
-                        contentDescription = "App Logo",
+    // Focus helpers
+    val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    // Auto focus when entering search
+    LaunchedEffect(isSearching) {
+        if (isSearching) focusRequester.requestFocus() else focusManager.clearFocus()
+    }
+    // Back exits search first
+    BackHandler(enabled = isSearching) { radioListVm.resetSearchState() }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = 0.dp)
+    ) {
+        // ALWAYS visible: Top bar with search field/title
+        CenterAlignedTopAppBar(
+            navigationIcon = {
+                Icon(
+                    painter = painterResource(
+                        id = com.istudio.tunify.core.presentation.designsystem.R.mipmap.ic_launcher
+                    ),
+                    contentDescription = "App Logo",
+                    modifier = Modifier
+                        .padding(start = 16.dp)
+                        .size(32.dp),
+                    tint = Color.Unspecified
+                )
+            },
+            title = {
+                if (isSearching) {
+                    val keyboardController = LocalSoftwareKeyboardController.current
+
+                    TextField(
+                        value = searchQuery,
+                        onValueChange = { radioListVm.updateSearchQuery(it) },
+                        placeholder = { Text("Search") },
+                        singleLine = true,
                         modifier = Modifier
-                            .padding(start = 16.dp)
-                            .size(32.dp),
-                        tint = Color.Unspecified
-                    )
-                },
-                title = {
-                    if (isSearching) {
-                        val keyboardController = LocalSoftwareKeyboardController.current
-                        TextField(
-                            value = searchQuery,
-                            onValueChange = { radioListVm.updateSearchQuery(it) },
-                            placeholder = { Text("Search") },
-                            singleLine = true,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp)
-                                .pointerInput(Unit) {
-                                    detectTapGestures(
-                                        onTap = {
-                                            keyboardController?.hide()
-                                            radioListVm.resetSearchState()
-                                        }
-                                    )
-                                },
-                            keyboardOptions = KeyboardOptions.Default.copy(
-                                imeAction = ImeAction.Search
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onSearch = {
-                                    radioListVm.updateSearchQuery(searchQuery)
-                                    keyboardController?.hide()
-                                }
-                            ),
-                            colors = TextFieldDefaults.colors(
-                                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                                unfocusedIndicatorColor = MaterialTheme.colorScheme.surface,
-                                focusedIndicatorColor = MaterialTheme.colorScheme.surface
-                            )
-                        )
-                    } else {
-                        Text(
-                            text = "Radio",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(
-                        onClick = { radioListVm.toggleSearch() }) {
-                        Icon(
-                            imageVector = if (isSearching) Icons.Default.Close else Icons.Default.Search,
-                            contentDescription = "Toggle Search"
-                        )
-                    }
-
-                    IconButton(
-                        onClick = { radioListVm.setMenuExpanded(true) }) {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Menu"
-                        )
-                    }
-
-                    DropdownMenu(
-                        expanded = isMenuExpanded,
-                        onDismissRequest = { radioListVm.setMenuExpanded(false) }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("Refresh") },
-                            onClick = {
-                                radioListVm.setMenuExpanded(false)
-                                // radioListVm.refreshAll()
+                            .fillMaxSize()
+                            .padding(horizontal = 8.dp)
+                            .focusRequester(focusRequester),
+                        keyboardOptions = KeyboardOptions.Default.copy(
+                            imeAction = ImeAction.Search
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onSearch = {
+                                radioListVm.updateSearchQuery(searchQuery)
+                                keyboardController?.hide()
+                                // do NOT forcibly hide keyboard; user may continue editing
                             }
+                        ),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedIndicatorColor = MaterialTheme.colorScheme.surface,
+                            focusedIndicatorColor = MaterialTheme.colorScheme.surface
                         )
-                    }
-                },
-            )
-
-            // Use TabRow for fixed tabs
-            TabRow(
-                selectedTabIndex = selectedTabIndex.value,
-            ) {
-                tabs.forEachIndexed { index, title ->
-                    Tab(
-                        selected = selectedTabIndex.value == index,
-                        onClick = {
-                            selectedTabIndex.value = index
-                            radioListVm.onTabSelected(index)
-                        },
-                        text = { Text(title) }
+                    )
+                } else {
+                    Text(
+                        text = "Radio",
+                        style = MaterialTheme.typography.titleLarge
                     )
                 }
+            },
+            actions = {
+                IconButton(onClick = { radioListVm.toggleSearch() }) {
+                    Icon(
+                        imageVector = if (isSearching) Icons.Default.Close else Icons.Default.Search,
+                        contentDescription = "Toggle Search"
+                    )
+                }
+
+                IconButton(onClick = { radioListVm.setMenuExpanded(true) }) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = "Menu"
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = isMenuExpanded,
+                    onDismissRequest = { radioListVm.setMenuExpanded(false) }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Refresh") },
+                        onClick = {
+                            radioListVm.setMenuExpanded(false)
+                            // radioListVm.refreshAll()
+                        }
+                    )
+                }
+            },
+        )
+
+        // ALWAYS visible: tabs
+        TabRow(selectedTabIndex = selectedTabIndex.value) {
+            tabs.forEachIndexed { index, title ->
+                Tab(
+                    selected = selectedTabIndex.value == index,
+                    onClick = {
+                        selectedTabIndex.value = index
+                        radioListVm.onTabSelected(index)
+                    },
+                    text = { Text(title) }
+                )
             }
         }
 
-        // Show content for the selected tab
+        // Content area — RadioListAllScreen still controls loading/error internally
         when (selectedTabIndex.intValue) {
             0 -> RadioListAllScreen(
                 viewModel = radioListVm,
@@ -170,7 +195,7 @@ fun RadioTabHostScreen(
                 isBuffering = isBuffering,
                 currentPlayingStation = currentPlayingStation,
                 onStationClick = onStationSelected,
-                initialScreenStates = { initialScreenState.value = it }
+                initialScreenStates = { initialScreenState.value = it } // keep this for the list area ONLY
             )
             1 -> RadioListCountryScreen(
                 viewModel = radioListVm,
@@ -186,9 +211,7 @@ fun RadioTabHostScreen(
                 isBuffering = isBuffering,
                 currentPlayingStation = currentPlayingStation,
                 onStationClick = onStationSelected,
-                areStationsLoading = {
-                    //radioListLoadingState.value = it
-                }
+                areStationsLoading = { /* optional hook */ }
             )
         }
     }
