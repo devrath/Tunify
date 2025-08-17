@@ -50,7 +50,6 @@ dependencies {
     implementation(projects.core.presentation.designsystem)
     implementation(projects.features.radio)
     implementation(projects.core.preferences)
-    implementation(projects.core.location)
     implementation(projects.core.common)
     implementation(projects.core.logger)
     implementation(projects.core.appupdate)

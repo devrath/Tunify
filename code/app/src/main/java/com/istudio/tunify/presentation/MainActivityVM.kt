@@ -1,14 +1,9 @@
 package com.istudio.tunify.presentation
 
-import android.app.Activity
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import com.istudio.tunify.core.location.services.location.LocationService
-import com.istudio.tunify.core.location.services.permission.PermissionHandlerService
 import com.istudio.tunify.core.preferences.service.UserPreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
