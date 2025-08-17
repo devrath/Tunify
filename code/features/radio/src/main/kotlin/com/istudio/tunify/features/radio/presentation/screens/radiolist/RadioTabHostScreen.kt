@@ -11,7 +11,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenu
@@ -35,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -62,12 +67,13 @@ fun RadioTabHostScreen(
     onCountrySelected: (Country) -> Unit,
     onLanguageSelected: (Language) -> Unit
 ) {
-    val tabs = listOf(
-        stringResource(id = R.string.str_all_stations),
-        stringResource(id = R.string.str_countries),
-        stringResource(id = R.string.str_languages),
-        stringResource(id = R.string.str_favourites)
+    val tabItems = listOf(
+        TabItem(Icons.Filled.Radio,     stringResource(id = R.string.str_all_stations)),
+        TabItem(Icons.Filled.Public,    stringResource(id = R.string.str_countries)),
+        TabItem(Icons.Filled.Language,  stringResource(id = R.string.str_languages)),
+        TabItem(Icons.Filled.Favorite,  stringResource(id = R.string.str_favourites))
     )
+
 
     val selectedTabIndex = remember { mutableIntStateOf(0) }
 
@@ -174,15 +180,25 @@ fun RadioTabHostScreen(
         )
 
         // ALWAYS visible: tabs
-        TabRow(selectedTabIndex = selectedTabIndex.value) {
-            tabs.forEachIndexed { index, title ->
+        TabRow(selectedTabIndex = selectedTabIndex.intValue) {
+            tabItems.forEachIndexed { index, item ->
+                val selected = selectedTabIndex.intValue == index
                 Tab(
-                    selected = selectedTabIndex.value == index,
+                    selected = selected,
                     onClick = {
-                        selectedTabIndex.value = index
+                        selectedTabIndex.intValue = index
                         radioListVm.onTabSelected(index)
                     },
-                    text = { Text(title) }
+                    icon = {
+                        Icon(
+                            imageVector = item.icon,
+                            contentDescription = item.label, // a11y label
+                            tint = if (selected)
+                                MaterialTheme.colorScheme.onSurface
+                            else
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 )
             }
         }
@@ -216,3 +232,6 @@ fun RadioTabHostScreen(
         }
     }
 }
+
+private data class TabItem(val icon: ImageVector, val label: String)
+
