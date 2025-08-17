@@ -36,6 +36,8 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.logger)
+
     implementation(libs.bundles.room)
     ksp(libs.room.compiler)
 
