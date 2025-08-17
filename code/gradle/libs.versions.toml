@@ -1,6 +1,8 @@
 [versions]
 # Kotlin and AGP
 agp = "8.10.1"
+appUpdate = "2.1.0"
+appUpdateKtx = "2.1.0"
 foundation = "1.8.3"
 kotlin = "2.0.21"
 ksp = "2.0.21-1.0.28"
@@ -48,7 +50,6 @@ playServicesMaps = "18.2.0"
 maps = "4.3.3"
 mapsUtils = "5.0.0"
 gmsLocation = "21.2.0"
-playCore = "1.10.3"
 
 # Serialization and Coroutines
 kotlinx-serialization = "1.8.1"
@@ -104,6 +105,7 @@ projectVersionCode = "1"
 projectMinSdkVersion = "24"
 projectTargetSdkVersion = "36"
 projectCompileSdkVersion = "36"
+roomRuntimeAndroid = "2.7.2"
 
 [libraries]
 # Core & Lifecycle
@@ -132,6 +134,10 @@ androidx-material-icons-extended = { module = "androidx.compose.material:materia
 androidx-material3-window-size = { module = "androidx.compose.material3:material3-window-size-class", version.ref = "material3-window-size" }
 androidx-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "foundation" }
 
+# AppUpdate
+app-update = { module = "com.google.android.play:app-update", version.ref = "appUpdate" }
+app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "appUpdateKtx" }
+
 # Material
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 
@@ -154,7 +160,6 @@ play-services-maps = { group = "com.google.android.gms", name = "play-services-m
 google-maps-android-compose = { module = "com.google.maps.android:maps-compose", version.ref = "maps" }
 google-maps-android-utils-ktx = { module = "com.google.maps.android:maps-utils-ktx", version.ref = "mapsUtils" }
 google-android-gms-play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "gmsLocation" }
-core = { module = "com.google.android.play:core", version.ref = "playCore" }
 
 # Serialization
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinx-serialization" }
@@ -218,6 +223,7 @@ androidx-media = { module = "androidx.media:media", version.ref = "androidxMedia
 androidx-mediarouter = { group = "androidx.mediarouter", name = "mediarouter", version.ref = "mediarouter" }
 google-cast-framework = { group = "com.google.android.gms", name = "play-services-cast-framework", version.ref = "cast-framework" }
 androidx-media3-cast = { group = "androidx.media3", name = "media3-cast", version.ref = "media3Cast" }
+androidx-room-runtime-android = { group = "androidx.room", name = "room-runtime-android", version.ref = "roomRuntimeAndroid" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -319,7 +325,6 @@ google-maps-location = [
     "google-maps-android-compose",
     "google-maps-android-utils-ktx",
     "google-android-gms-play-services-location",
-    "core"
 ]
 
 # Media3
@@ -347,4 +352,10 @@ firebase = ["firebase-crashlytics"]
 androidx-paging = [
     "androidx-paging-compose",
     "androidx-paging-runtime"
+]
+
+# AppUpdate
+android-app-update = [
+    "app-update",
+    "app-update-ktx"
 ]

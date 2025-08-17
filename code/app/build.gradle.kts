@@ -53,10 +53,9 @@ dependencies {
     implementation(projects.core.location)
     implementation(projects.core.common)
     implementation(projects.core.logger)
+    implementation(projects.core.appupdate)
 
     implementation(libs.androidx.appcompat)
-
-    api(libs.core)
 
     // Firebase
     implementation(platform(libs.firebase.bom))
@@ -70,6 +69,7 @@ dependencies {
 
     // Hilt
     implementation(libs.dagger.hilt)
+    implementation(libs.androidx.room.runtime.android)
     ksp(libs.dagger.hilt.compiler)
 
     // Location
