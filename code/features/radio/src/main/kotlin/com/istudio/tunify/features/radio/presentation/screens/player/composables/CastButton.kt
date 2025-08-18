@@ -28,6 +28,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.mediarouter.app.MediaRouteButton
 import androidx.mediarouter.media.MediaControlIntent
 import androidx.mediarouter.media.MediaRouteSelector
+import com.istudio.tunify.core.presentation.ui.TunifyOneActionAlert
 import com.istudio.tunify.features.radio.R
 
 @Composable
@@ -40,14 +41,15 @@ fun CastButton(
 
     // Error dialog (unchanged)
     if (showDialog.value) {
-        AlertDialog(
-            onDismissRequest = { showDialog.value = false },
-            title = { Text(stringResource(id = R.string.str_casting_error_title)) },
-            text = { Text(stringResource(id = R.string.str_casting_error_message)) },
-            confirmButton = {
-                Button(onClick = { showDialog.value = false }) {
-                    Text(stringResource(id = R.string.str_action_ok))
-                }
+        TunifyOneActionAlert(
+            title = stringResource(id = R.string.str_casting_error_title),
+            text = stringResource(id = R.string.str_casting_error_message),
+            actionText = stringResource(id = R.string.str_action_ok),
+            onConfirmButton = {
+                showDialog.value = false
+            },
+            onDismissRequest = {
+                showDialog.value = false
             }
         )
     }
