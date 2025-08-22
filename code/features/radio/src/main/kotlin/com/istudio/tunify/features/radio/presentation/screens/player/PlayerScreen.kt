@@ -103,23 +103,23 @@ fun PlayerScreen(
             /* -------------------- MIDDLE: Visualizer (flex, height-safe) -------------------- */
             BoxWithConstraints(
                 modifier = Modifier
-                    .weight(1f) // consume remaining space between top and bottom blocks
-                    .fillMaxWidth()
-                    .background(Color.Red),
-                contentAlignment = Alignment.Center // ensures child is absolute center
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
             ) {
-                val safeGap = d.dimen12 // guard so glow never touches edges
+                val safeGap = d.dimen12
                 val diameter = (minOf(maxWidth, maxHeight) - safeGap * 2).coerceAtLeast(0.dp)
 
                 Box(
                     modifier = Modifier
-                        .size(diameter)
-                        .padding(safeGap).background(Color.Green),
+                        .size(diameter),
                     contentAlignment = Alignment.Center
                 ) {
                     AudioVisualizer(
                         modifier = Modifier
                             .fillMaxSize()
+                            .padding(d.dimen24)
+                            .aspectRatio(1f)
                             .wrapContentSize(Alignment.Center),
                         isPlaying = isPlaying,
                         isConnectedToInternet = isConnectedToInternet
