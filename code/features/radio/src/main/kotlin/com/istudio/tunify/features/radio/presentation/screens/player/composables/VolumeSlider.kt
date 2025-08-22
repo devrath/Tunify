@@ -70,6 +70,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import androidx.compose.ui.graphics.lerp as colorLerp
@@ -289,7 +290,7 @@ private fun PremiumTrack(
         // Animated micro-ticks
         if (showTicks && tickCount > 0) {
             val tickColor = baseTrackColor.copy(alpha = 0.9f)
-            val step = size.width / tickCount.toFloat()
+            val step = if (tickCount == 0) 0f else size.width / tickCount.toFloat()
             val baseH = size.height * 0.32f
             for (i in 0..tickCount) {
                 val x = step * i
@@ -326,13 +327,17 @@ private fun PremiumTrack(
                 )
             }
 
+            // Sparkles with safe clamping for tiny tracks
             val sparkleBase = 6f
+            val margin = 2f
             for (i in 0 until 3) {
                 val angle = (volume * 2f * PI + i * (2f * PI / 3f)).toFloat()
                 val dx = cos(angle) * sparkleBase
                 val dy = sin(angle) * (sparkleBase / 1.8f)
-                val cx = (edgeX - 6f + dx).coerceIn(2f, size.width - 2f)
-                val cy = (size.height / 2f + dy).coerceIn(2f, size.height - 2f)
+
+                val cx = (edgeX - 6f + dx).clampBetween(margin, size.width - margin)
+                val cy = (size.height / 2f + dy).clampBetween(margin, size.height - margin)
+
                 drawCircle(
                     color = glowColor.copy(alpha = 0.42f),
                     radius = 1.6f,
@@ -510,3 +515,10 @@ private fun Bubble(
 
 private fun stepIndex(v: Float, steps: Int): Int = (v * steps).roundToInt()
 private fun snap(v: Float, steps: Int): Float = stepIndex(v, steps) / steps.toFloat()
+
+// Safe clamp that tolerates inverted ranges (prevents IllegalArgumentException on tiny sizes)
+private fun Float.clampBetween(a: Float, b: Float): Float {
+    val lo = min(a, b)
+    val hi = max(a, b)
+    return this.coerceIn(lo, hi)
+}
