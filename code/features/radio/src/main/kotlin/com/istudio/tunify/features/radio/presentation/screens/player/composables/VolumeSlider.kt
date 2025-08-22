@@ -82,7 +82,7 @@ fun VolumeSlider(
     onVolumeChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     onValueChangeFinished: (() -> Unit)? = null,
-    // Tunables
+    // Nominal tunables (upper bounds; responsive scaling will shrink on compact)
     trackHeight: Dp = 50.dp,
     thumbSize: Dp = 28.dp,
     steps: Int = 20,
@@ -130,137 +130,160 @@ fun VolumeSlider(
     val edgeGlowAlpha = (0.20f + 0.35f * volume).coerceIn(0f, 0.6f)
     val glowColor = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) edgeGlowAlpha else 0f)
 
-    Column(
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+    // Width-aware scaling wrapper — BoxWithConstraints scope is used here
+    BoxWithConstraints(
         modifier = modifier
+            .fillMaxWidth()
             .alpha(if (enabled) 1f else disabledAlpha)
             .semantics {
                 val pct = (volume * 100).toInt()
                 contentDescription = if (pct == 0) "Muted" else "Volume $pct percent"
             }
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+        // Scale UI by available width; clamp to keep compact phones comfy
+        val scale = when {
+            maxWidth < 340.dp -> 0.78f
+            maxWidth < 380.dp -> 0.88f
+            maxWidth < 420.dp -> 0.95f
+            else -> 1.0f
+        }
+
+        val actualTrackHeight = (trackHeight * scale).coerceIn(32.dp, trackHeight)
+        val actualThumbSize = (thumbSize * scale).coerceIn(20.dp, thumbSize)
+        val iconButtonSize = (40.dp * scale).coerceIn(32.dp, 40.dp)
+        val horizontalPadding = (16.dp * scale).coerceIn(8.dp, 16.dp)
+        val slotSpacing = (14.dp * scale).coerceIn(8.dp, 14.dp)
+        val sidePad = (8.dp * scale).coerceIn(6.dp, 10.dp)
+
+        Column(
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            GlassIconButton(
-                icon = Icons.Filled.VolumeDown,
-                contentDescription = "Volume down",
-                enabled = enabled
-            ) {
-                val new = (volume - 0.05f).coerceIn(0f, 1f)
-                if (stepIndex(new, steps) != stepIndex(volume, steps)) {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                }
-                onVolumeChange(new)
-            }
-
-            // Width-aware track container
-            BoxWithConstraints(
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(slotSpacing),
                 modifier = Modifier
-                    .weight(1f)
-                    .height(trackHeight)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f))
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalPadding, vertical = 8.dp)
             ) {
-                val density = LocalDensity.current
-                val trackWidthPx = with(density) { maxWidth.toPx() }
-                val sidePadPx = with(density) { 8.dp.toPx() }
-                val thumbRadiusPx = with(density) { (thumbSize / 2f).toPx() }
-
-                // Subtle inner shadow
-                Canvas(Modifier.fillMaxSize()) {
-                    val r = size.height / 2f
-                    drawRoundRect(
-                        brush = Brush.verticalGradient(
-                            listOf(
-                                Color.Black.copy(alpha = 0.10f),
-                                Color.Transparent
-                            )
-                        ),
-                        cornerRadius = CornerRadius(r, r),
-                        blendMode = BlendMode.Multiply
-                    )
+                GlassIconButton(
+                    icon = Icons.Filled.VolumeDown,
+                    contentDescription = "Volume down",
+                    enabled = enabled,
+                    size = iconButtonSize
+                ) {
+                    val new = (volume - 0.05f).coerceIn(0f, 1f)
+                    if (stepIndex(new, steps) != stepIndex(volume, steps)) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                    onVolumeChange(new)
                 }
 
-                // Track visuals
-                PremiumTrack(
-                    volume = volume,
-                    baseTrackColor = baseTrackColor,
-                    prism = prism,
-                    glowColor = glowColor,
-                    showTicks = showTicks,
-                    tickCount = steps,
-                    twinkle = twinkle
-                )
-
-                // Slider interaction layer (custom visuals underneath)
-                Slider(
-                    value = volume,
-                    onValueChange = {
-                        onVolumeChange(it)
-                        showBubble = true
-                        if (stepIndex(it, steps) != stepIndex(volume, steps)) {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        }
-                    },
-                    valueRange = 0f..1f,
-                    steps = steps,
-                    onValueChangeFinished = {
-                        if (snapOnRelease) {
-                            val snapped = snap(volume, steps)
-                            if (snapped != volume) onVolumeChange(snapped)
-                        }
-                        onValueChangeFinished?.invoke()
-                    },
-                    enabled = enabled,
+                // Width-aware track container
+                BoxWithConstraints(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 8.dp),
-                    colors = SliderDefaults.colors(
-                        activeTrackColor = Color.Transparent,
-                        inactiveTrackColor = Color.Transparent,
-                        thumbColor = Color.Transparent
-                    ),
-                    thumb = {
-                        PremiumThumb(
-                            enabled = enabled,
-                            size = thumbSize,
-                            pulsing = showBubble
+                        .weight(1f)
+                        .height(actualTrackHeight)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f))
+                ) {
+                    val density = LocalDensity.current
+                    val trackWidthPx = with(density) { maxWidth.toPx() } // scope used
+                    val sidePadPx = with(density) { sidePad.toPx() }
+                    val thumbRadiusPx = with(density) { (actualThumbSize / 2f).toPx() }
+
+                    // Subtle inner shadow
+                    Canvas(Modifier.fillMaxSize()) {
+                        val r = size.height / 2f
+                        drawRoundRect(
+                            brush = Brush.verticalGradient(
+                                listOf(
+                                    Color.Black.copy(alpha = 0.10f),
+                                    Color.Transparent
+                                )
+                            ),
+                            cornerRadius = CornerRadius(r, r),
+                            blendMode = BlendMode.Multiply
                         )
                     }
-                )
 
-                // Floating bubble
-                if (enabled && showBubble) {
-                    val usable = (trackWidthPx - 2 * sidePadPx).coerceAtLeast(0f)
-                    val xPx = (sidePadPx + (usable * volume)).roundToInt()
-                    Bubble(
-                        text = "${(volume * 100).toInt()}%",
-                        modifier = Modifier.offset {
-                            IntOffset(
-                                (xPx - thumbRadiusPx).roundToInt(),
-                                (with(density) { -(thumbSize * 2.0f).toPx() }).roundToInt()
+                    // Track visuals
+                    PremiumTrack(
+                        volume = volume,
+                        baseTrackColor = baseTrackColor,
+                        prism = prism,
+                        glowColor = glowColor,
+                        showTicks = showTicks,
+                        tickCount = steps,
+                        twinkle = twinkle
+                    )
+
+                    // Slider interaction layer (custom visuals underneath)
+                    Slider(
+                        value = volume,
+                        onValueChange = {
+                            onVolumeChange(it)
+                            showBubble = true
+                            if (stepIndex(it, steps) != stepIndex(volume, steps)) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                        },
+                        valueRange = 0f..1f,
+                        steps = steps,
+                        onValueChangeFinished = {
+                            if (snapOnRelease) {
+                                val snapped = snap(volume, steps)
+                                if (snapped != volume) onVolumeChange(snapped)
+                            }
+                            onValueChangeFinished?.invoke()
+                        },
+                        enabled = enabled,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = sidePad),
+                        colors = SliderDefaults.colors(
+                            activeTrackColor = Color.Transparent,
+                            inactiveTrackColor = Color.Transparent,
+                            thumbColor = Color.Transparent
+                        ),
+                        thumb = {
+                            PremiumThumb(
+                                enabled = enabled,
+                                size = actualThumbSize,
+                                pulsing = showBubble
                             )
                         }
                     )
-                }
-            }
 
-            GlassIconButton(
-                icon = Icons.Filled.VolumeUp,
-                contentDescription = "Volume up",
-                enabled = enabled
-            ) {
-                val new = (volume + 0.05f).coerceIn(0f, 1f)
-                if (stepIndex(new, steps) != stepIndex(volume, steps)) {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    // Floating bubble
+                    if (enabled && showBubble) {
+                        val usable = (trackWidthPx - 2 * sidePadPx).coerceAtLeast(0f)
+                        val xPx = (sidePadPx + (usable * volume)).roundToInt()
+                        Bubble(
+                            text = "${(volume * 100).toInt()}%",
+                            modifier = Modifier.offset {
+                                IntOffset(
+                                    (xPx - thumbRadiusPx).roundToInt(),
+                                    (with(density) { -(actualThumbSize * 2.0f).toPx() }).roundToInt()
+                                )
+                            }
+                        )
+                    }
                 }
-                onVolumeChange(new)
+
+                GlassIconButton(
+                    icon = Icons.Filled.VolumeUp,
+                    contentDescription = "Volume up",
+                    enabled = enabled,
+                    size = iconButtonSize
+                ) {
+                    val new = (volume + 0.05f).coerceIn(0f, 1f)
+                    if (stepIndex(new, steps) != stepIndex(volume, steps)) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                    onVolumeChange(new)
+                }
             }
         }
     }
@@ -429,7 +452,8 @@ private fun GlassIconButton(
     icon: ImageVector,
     contentDescription: String,
     enabled: Boolean,
-    onClick: () -> Unit
+    size: Dp = 40.dp,
+    onClick: () -> Unit, // last param -> supports trailing lambda
 ) {
     val borderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
     val tint =
@@ -440,7 +464,7 @@ private fun GlassIconButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier
-            .size(40.dp)
+            .size(size)
             .clip(CircleShape)
             .background(
                 Brush.verticalGradient(
