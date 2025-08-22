@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -42,7 +43,7 @@ fun PlayerScreen(
     volume: Float = 0.7f,
     onVolumeChange: (Float) -> Unit = {},
     onPlayPauseToggle: () -> Unit,
-    onClickCarPlay: () -> Unit,
+    onClickCarPlay: () -> Unit, // retained for API parity
     onCastClick: () -> Unit,
     onFavouriteChange: (Boolean) -> Unit,
     sleepTimerRemainingMs: Long?,
@@ -61,7 +62,8 @@ fun PlayerScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(d.dimen24),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             /* -------------------- TOP: Info block -------------------- */
             Column(
@@ -98,17 +100,31 @@ fun PlayerScreen(
                 )
             }
 
-            /* -------------------- MIDDLE: Visualizer (flex) -------------------- */
-            Box(
+            /* -------------------- MIDDLE: Visualizer (flex, height-safe) -------------------- */
+            BoxWithConstraints(
                 modifier = Modifier
-                    .weight(1f) // take remaining space to push bottom block down
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center
+                    .weight(1f) // consume remaining space between top and bottom blocks
+                    .fillMaxWidth()
+                    .background(Color.Red),
+                contentAlignment = Alignment.Center // ensures child is absolute center
             ) {
-                AudioVisualizer(
-                    isPlaying = isPlaying,
-                    isConnectedToInternet = isConnectedToInternet
-                )
+                val safeGap = d.dimen12 // guard so glow never touches edges
+                val diameter = (minOf(maxWidth, maxHeight) - safeGap * 2).coerceAtLeast(0.dp)
+
+                Box(
+                    modifier = Modifier
+                        .size(diameter)
+                        .padding(safeGap).background(Color.Green),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AudioVisualizer(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .wrapContentSize(Alignment.Center),
+                        isPlaying = isPlaying,
+                        isConnectedToInternet = isConnectedToInternet
+                    )
+                }
             }
 
             /* -------------------- BOTTOM: Volume + Controls -------------------- */
@@ -161,6 +177,8 @@ fun PlayerScreen(
         }
     }
 }
+
+/* -------------------------------- Preview -------------------------------- */
 
 @Preview(showBackground = true, backgroundColor = 0xFF101010)
 @Composable
