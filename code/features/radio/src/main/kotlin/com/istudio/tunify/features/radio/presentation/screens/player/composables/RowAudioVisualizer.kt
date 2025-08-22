@@ -86,7 +86,7 @@ fun RowAudioVisualizer(
     LaunchedEffect(barCount) {
         when {
             heights.size < barCount -> repeat(barCount - heights.size) { heights.add(Animatable(minIdleFraction)) }
-            heights.size > barCount -> repeat(heights.size - barCount) { heights.removeLast() }
+            heights.size > barCount -> repeat(heights.size - barCount) { heights.removeAt(heights.lastIndex) }
         }
     }
 
