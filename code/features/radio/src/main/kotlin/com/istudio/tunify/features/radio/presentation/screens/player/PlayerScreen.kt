@@ -3,14 +3,7 @@
 package com.istudio.tunify.features.radio.presentation.screens.player
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,12 +20,12 @@ import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
 import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.AudioVisualizer
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.MarqueText
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerControls
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerCoverArt
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerExtensions
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.RadioLanguage
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.RadioLocation
-import com.istudio.tunify.features.radio.presentation.screens.player.composables.MarqueText
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.VolumeSlider
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.randomGradientBackground
 
@@ -57,8 +49,8 @@ fun PlayerScreen(
     onStartSleepTimer: (Long) -> Unit,
     onCancelSleepTimer: () -> Unit
 ) {
-
     val gradient = remember { randomGradientBackground() }
+    val d = TunifyDimen.current
 
     Box(
         modifier = modifier
@@ -68,61 +60,87 @@ fun PlayerScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(TunifyDimen.current.dimen24),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Top
+                .padding(d.dimen24),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            /* -------------------- TOP: Info block -------------------- */
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Top,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Spacer(modifier = Modifier.height(d.dimen16))
 
-            Spacer(modifier = Modifier.height(TunifyDimen.current.dimen16))
+                PlayerExtensions(
+                    isLiveStream = isLiveStream,
+                    isBuffering = isBuffering,
+                    isSameNetwork = isSameNetwork,
+                    onCastClick = onCastClick
+                )
 
-            PlayerExtensions(
-                isLiveStream = isLiveStream,
-                isBuffering = isBuffering,
-                isSameNetwork = isSameNetwork,
-                onCastClick = onCastClick
-            )
+                Spacer(modifier = Modifier.height(d.dimen16))
 
-            Spacer(modifier = Modifier.height(TunifyDimen.current.dimen16))
+                PlayerCoverArt(data)
 
-            PlayerCoverArt(data)
+                Spacer(modifier = Modifier.height(d.dimen24))
 
-            Spacer(modifier = Modifier.height(TunifyDimen.current.dimen24))
+                MarqueText(
+                    stationName = data.name,
+                    textStyle = MaterialTheme.typography.headlineMedium
+                )
 
-            MarqueText(data.name,textStyle = MaterialTheme.typography.headlineMedium)
+                RadioLanguage(data)
+                RadioLocation(data)
 
-            RadioLanguage(data)
+                MarqueText(
+                    stationName = data.state,
+                    textStyle = MaterialTheme.typography.labelMedium
+                )
+            }
 
-            RadioLocation(data)
+            /* -------------------- MIDDLE: Visualizer (flex) -------------------- */
+            Box(
+                modifier = Modifier
+                    .weight(1f) // take remaining space to push bottom block down
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                AudioVisualizer(
+                    isPlaying = isPlaying,
+                    isConnectedToInternet = isConnectedToInternet
+                )
+            }
 
-            MarqueText(data.state, textStyle = MaterialTheme.typography.labelMedium)
+            /* -------------------- BOTTOM: Volume + Controls -------------------- */
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Spacer(modifier = Modifier.height(d.dimen24))
 
-            AudioVisualizer(
-                isPlaying = isPlaying,
-                isConnectedToInternet = isConnectedToInternet
-            )
+                VolumeSlider(
+                    volume = volume,
+                    onVolumeChange = onVolumeChange,
+                    isConnectedToInternet = isConnectedToInternet
+                )
 
-            Spacer(modifier = Modifier.height(TunifyDimen.current.dimen24))
+                Spacer(modifier = Modifier.height(d.dimen24))
 
-            VolumeSlider(
-                volume = volume,
-                onVolumeChange = onVolumeChange,
-                isConnectedToInternet = isConnectedToInternet
-            )
-
-            Spacer(modifier = Modifier.height(TunifyDimen.current.dimen24))
-
-            PlayerControls(
-                data = data,
-                onPlayPauseToggle = onPlayPauseToggle,
-                isPlaying = isPlaying,
-                isBuffering = isBuffering,
-                isConnectedToInternet = isConnectedToInternet,
-                onFavouriteChange = onFavouriteChange,
-                sleepTimerRemainingMs = sleepTimerRemainingMs,
-                onStartSleepTimer = onStartSleepTimer,
-                onCancelSleepTimer = onCancelSleepTimer
-            )
+                PlayerControls(
+                    data = data,
+                    onPlayPauseToggle = onPlayPauseToggle,
+                    isPlaying = isPlaying,
+                    isBuffering = isBuffering,
+                    isConnectedToInternet = isConnectedToInternet,
+                    onFavouriteChange = onFavouriteChange,
+                    sleepTimerRemainingMs = sleepTimerRemainingMs,
+                    onStartSleepTimer = onStartSleepTimer,
+                    onCancelSleepTimer = onCancelSleepTimer
+                )
+            }
         }
+
+        // Bottom connectivity bar overlay
         if (!isConnectedToInternet) {
             Box(
                 modifier = Modifier
@@ -135,7 +153,7 @@ fun PlayerScreen(
                     color = MaterialTheme.colorScheme.onError,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier
-                        .padding(TunifyDimen.current.dimen8)
+                        .padding(d.dimen8)
                         .fillMaxWidth(),
                     textAlign = TextAlign.Center
                 )
