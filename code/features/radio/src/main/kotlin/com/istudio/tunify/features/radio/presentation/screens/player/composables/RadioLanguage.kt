@@ -1,59 +1,82 @@
 package com.istudio.tunify.features.radio.presentation.screens.player.composables
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import androidx.compose.ui.unit.isSpecified
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
 import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
 import com.istudio.tunify.core.presentation.designsystem.theme.previews.CompletePreviews
-import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
 import com.istudio.tunify.features.radio.R
 
 @Composable
-fun RadioLanguage(data: RadioStation) {
-    if(data.language.isNotBlank()){
+fun RadioLanguage(
+    data: RadioStation,
+    modifier: Modifier = Modifier
+) {
+    if (data.language.isBlank()) return
+
+    BoxWithConstraints(modifier = modifier) {
+        // Scale by available width, clamp to keep compact on small phones
+        val scale = when {
+            maxWidth < 320.dp -> 0.82f
+            maxWidth < 360.dp -> 0.90f
+            maxWidth < 400.dp -> 0.95f
+            else -> 1.0f
+        }
+
+        val iconSize = (TunifyDimen.current.dimen18 * scale).coerceIn(14.dp, TunifyDimen.current.dimen18)
+        val endPadding = (TunifyDimen.current.dimen4 * scale).coerceIn(2.dp, TunifyDimen.current.dimen4)
+
+        // Scale titleLarge font size if specified; never enlarge beyond theme
+        val titleLarge = MaterialTheme.typography.titleLarge.let { style ->
+            if (style.fontSize.isSpecified) style.copy(fontSize = style.fontSize * scale.coerceAtMost(1f))
+            else style
+        }
+
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            // Language icon
             Icon(
-                imageVector = Icons.Default.Language,
+                imageVector = Icons.Filled.Language,
                 contentDescription = stringResource(R.string.str_language),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
-                    .size(TunifyDimen.current.dimen18)
-                    .padding(end = TunifyDimen.current.dimen4)
+                    .size(iconSize)
+                    .padding(end = endPadding)
             )
 
-            // Language name
             Text(
                 text = data.language,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                style = titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
 }
 
+/* ---------------------------- Preview ---------------------------- */
+
 @CompletePreviews
 @Composable
-private fun TunifyErrorScreenPreview() {
+private fun RadioLanguage_Preview() {
     TunifyAppTheme {
         RadioLanguage(
             data = RadioStation(
@@ -66,7 +89,7 @@ private fun TunifyErrorScreenPreview() {
                 countryCode = "GB",
                 countryFlag = "🇬🇧",
                 state = "England",
-                language = "English",
+                language = "English – International Broadcast",
                 tags = "news,world,public radio",
                 codec = "AAC",
                 bitrate = 128,
@@ -78,4 +101,3 @@ private fun TunifyErrorScreenPreview() {
         )
     }
 }
-
