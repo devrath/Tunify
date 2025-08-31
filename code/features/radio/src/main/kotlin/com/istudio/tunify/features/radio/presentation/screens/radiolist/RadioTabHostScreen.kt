@@ -68,10 +68,10 @@ fun RadioTabHostScreen(
     onLanguageSelected: (Language) -> Unit
 ) {
     val tabItems = listOf(
-        TabItem(Icons.Filled.Radio,     stringResource(id = R.string.str_all_stations)),
-        TabItem(Icons.Filled.Public,    stringResource(id = R.string.str_countries)),
-        TabItem(Icons.Filled.Language,  stringResource(id = R.string.str_languages)),
-        TabItem(Icons.Filled.Favorite,  stringResource(id = R.string.str_favourites))
+        TabItem(Icons.Filled.Radio, stringResource(id = R.string.str_all_stations)),
+        TabItem(Icons.Filled.Public, stringResource(id = R.string.str_countries)),
+        TabItem(Icons.Filled.Language, stringResource(id = R.string.str_languages)),
+        TabItem(Icons.Filled.Favorite, stringResource(id = R.string.str_favourites))
     )
 
 
@@ -82,6 +82,7 @@ fun RadioTabHostScreen(
     val isMenuExpanded by radioListVm.isMenuExpanded.collectAsState()
 
     val initialScreenState = remember { MutableStateFlow(InitialScreenStates()) }
+    val dataLoading = initialScreenState.collectAsState().value.isLoading
 
     // Focus helpers
     val focusRequester = remember { FocusRequester() }
@@ -98,108 +99,111 @@ fun RadioTabHostScreen(
             .fillMaxSize()
             .padding(top = 0.dp)
     ) {
-        // ALWAYS visible: Top bar with search field/title
-        CenterAlignedTopAppBar(
-            navigationIcon = {
-                Icon(
-                    painter = painterResource(
-                        id = com.istudio.tunify.core.presentation.designsystem.R.mipmap.ic_launcher
-                    ),
-                    contentDescription = "App Logo",
-                    modifier = Modifier
-                        .padding(start = 16.dp)
-                        .size(32.dp),
-                    tint = Color.Unspecified
-                )
-            },
-            title = {
-                if (isSearching) {
-                    val keyboardController = LocalSoftwareKeyboardController.current
-
-                    TextField(
-                        value = searchQuery,
-                        onValueChange = { radioListVm.updateSearchQuery(it) },
-                        placeholder = { Text("Search") },
-                        singleLine = true,
+        if (!dataLoading) {
+            // ALWAYS visible: Top bar with search field/title
+            CenterAlignedTopAppBar(
+                navigationIcon = {
+                    Icon(
+                        painter = painterResource(
+                            id = com.istudio.tunify.core.presentation.designsystem.R.mipmap.ic_launcher
+                        ),
+                        contentDescription = "App Logo",
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 8.dp)
-                            .focusRequester(focusRequester),
-                        keyboardOptions = KeyboardOptions.Default.copy(
-                            imeAction = ImeAction.Search
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onSearch = {
-                                radioListVm.updateSearchQuery(searchQuery)
-                                keyboardController?.hide()
-                                // do NOT forcibly hide keyboard; user may continue editing
-                            }
-                        ),
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surface,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                            unfocusedIndicatorColor = MaterialTheme.colorScheme.surface,
-                            focusedIndicatorColor = MaterialTheme.colorScheme.surface
+                            .padding(start = 16.dp)
+                            .size(32.dp),
+                        tint = Color.Unspecified
+                    )
+                },
+                title = {
+                    if (isSearching) {
+                        val keyboardController = LocalSoftwareKeyboardController.current
+
+                        TextField(
+                            value = searchQuery,
+                            onValueChange = { radioListVm.updateSearchQuery(it) },
+                            placeholder = { Text("Search") },
+                            singleLine = true,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 8.dp)
+                                .focusRequester(focusRequester),
+                            keyboardOptions = KeyboardOptions.Default.copy(
+                                imeAction = ImeAction.Search
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onSearch = {
+                                    radioListVm.updateSearchQuery(searchQuery)
+                                    keyboardController?.hide()
+                                    // do NOT forcibly hide keyboard; user may continue editing
+                                }
+                            ),
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                unfocusedIndicatorColor = MaterialTheme.colorScheme.surface,
+                                focusedIndicatorColor = MaterialTheme.colorScheme.surface
+                            )
                         )
-                    )
-                } else {
-                    Text(
-                        text = "Radio",
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
-            },
-            actions = {
-                IconButton(onClick = { radioListVm.toggleSearch() }) {
-                    Icon(
-                        imageVector = if (isSearching) Icons.Default.Close else Icons.Default.Search,
-                        contentDescription = "Toggle Search"
-                    )
-                }
+                    } else {
+                        Text(
+                            text = "Radio",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { radioListVm.toggleSearch() }) {
+                        Icon(
+                            imageVector = if (isSearching) Icons.Default.Close else Icons.Default.Search,
+                            contentDescription = "Toggle Search"
+                        )
+                    }
 
-                IconButton(onClick = { radioListVm.setMenuExpanded(true) }) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Menu"
-                    )
-                }
+                    IconButton(onClick = { radioListVm.setMenuExpanded(true) }) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "Menu"
+                        )
+                    }
 
-                DropdownMenu(
-                    expanded = isMenuExpanded,
-                    onDismissRequest = { radioListVm.setMenuExpanded(false) }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("Refresh") },
+                    DropdownMenu(
+                        expanded = isMenuExpanded,
+                        onDismissRequest = { radioListVm.setMenuExpanded(false) }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Refresh") },
+                            onClick = {
+                                radioListVm.setMenuExpanded(false)
+                                // radioListVm.refreshAll()
+                            }
+                        )
+                    }
+                },
+            )
+
+            // ALWAYS visible: tabs
+
+            TabRow(selectedTabIndex = selectedTabIndex.intValue) {
+                tabItems.forEachIndexed { index, item ->
+                    val selected = selectedTabIndex.intValue == index
+                    Tab(
+                        selected = selected,
                         onClick = {
-                            radioListVm.setMenuExpanded(false)
-                            // radioListVm.refreshAll()
+                            selectedTabIndex.intValue = index
+                            radioListVm.onTabSelected(index)
+                        },
+                        icon = {
+                            Icon(
+                                imageVector = item.icon,
+                                contentDescription = item.label, // a11y label
+                                tint = if (selected)
+                                    MaterialTheme.colorScheme.onSurface
+                                else
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     )
                 }
-            },
-        )
-
-        // ALWAYS visible: tabs
-        TabRow(selectedTabIndex = selectedTabIndex.intValue) {
-            tabItems.forEachIndexed { index, item ->
-                val selected = selectedTabIndex.intValue == index
-                Tab(
-                    selected = selected,
-                    onClick = {
-                        selectedTabIndex.intValue = index
-                        radioListVm.onTabSelected(index)
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = item.icon,
-                            contentDescription = item.label, // a11y label
-                            tint = if (selected)
-                                MaterialTheme.colorScheme.onSurface
-                            else
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                )
             }
         }
 
@@ -211,16 +215,21 @@ fun RadioTabHostScreen(
                 isBuffering = isBuffering,
                 currentPlayingStation = currentPlayingStation,
                 onStationClick = onStationSelected,
-                initialScreenStates = { initialScreenState.value = it } // keep this for the list area ONLY
+                initialScreenStates = {
+                    initialScreenState.value = it
+                } // keep this for the list area ONLY
             )
+
             1 -> RadioListCountryScreen(
                 viewModel = radioListVm,
                 onCountryClick = onCountrySelected
             )
+
             2 -> RadioListLanguageScreen(
                 viewModel = radioListVm,
                 onLanguageClick = onLanguageSelected
             )
+
             3 -> RadioListFavouritesScreen(
                 viewModel = radioListVm,
                 isPlaying = isPlaying,
