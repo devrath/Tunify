@@ -1,10 +1,15 @@
+// features/radio/data/paging/RadioRemoteMediator.kt
 package com.istudio.tunify.features.radio.data.paging
 
 import androidx.paging.ExperimentalPagingApi
 import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
-import coil.network.HttpException
+import androidx.room.withTransaction
+import com.istudio.tunify.core.common.error.AppError
+import com.istudio.tunify.core.common.error.AppErrorException
+import com.istudio.tunify.core.common.error.DataResult
+import com.istudio.tunify.core.common.error.ErrorCodes
 import com.istudio.tunify.core.database.RadioDatabase
 import com.istudio.tunify.core.database.entities.RadioStationEntity
 import com.istudio.tunify.core.logger.Logger
@@ -15,7 +20,6 @@ import com.istudio.tunify.features.radio.data.mappers.toEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import java.io.IOException
 import javax.inject.Inject
 
 @OptIn(ExperimentalPagingApi::class)
@@ -31,18 +35,14 @@ class RadioRemoteMediator @Inject constructor(
         private const val ONE_WEEK_MILLIS = 7 * 24 * 60 * 60 * 1000L
     }
 
-    override suspend fun initialize(): InitializeAction {
-        // Keep default behaviour (initial refresh). We'll skip the network in load() if not needed.
-        return InitializeAction.LAUNCH_INITIAL_REFRESH
-    }
+    override suspend fun initialize(): InitializeAction = InitializeAction.LAUNCH_INITIAL_REFRESH
 
     override suspend fun load(
         loadType: LoadType,
         state: PagingState<Int, RadioStationEntity>
     ): MediatorResult {
-        logger.d("RadioRemoteMediator: LoadType = $loadType | Anchor = ${state.anchorPosition}")
+        logger.d("RadioRemoteMediator: LoadType=$loadType | Anchor=${state.anchorPosition}")
 
-        // We only support a single page (full refresh); no prepend/append
         if (loadType != LoadType.REFRESH) {
             return MediatorResult.Success(endOfPaginationReached = true)
         }
@@ -52,33 +52,33 @@ class RadioRemoteMediator @Inject constructor(
             val lastFetchTime = userPreferences.lastFetchTimestamp.first()
             val isStale = now - lastFetchTime >= ONE_WEEK_MILLIS
 
-            // If not stale, skip hitting network; DB keeps serving cached rows
             if (!isStale) {
-                logger.d("RadioRemoteMediator: Skipping fetch (cached within last 7 days)")
+                logger.d("RadioRemoteMediator: Skipping fetch (cached < 7 days)")
                 return MediatorResult.Success(endOfPaginationReached = true)
             }
 
-            // Connectivity-aware: if offline, only error when there's no cache
+            // If offline, only error if there is no cache to show
             if (!networkMonitor.isConnected()) {
                 val hasLocal = database.radioStationDao().countAll() > 0
                 if (hasLocal) {
-                    logger.d("RadioRemoteMediator: Offline, but cache exists → show cache")
+                    logger.d("RadioRemoteMediator: Offline but cache exists → serve cache")
                     return MediatorResult.Success(endOfPaginationReached = true)
-                } else {
-                    logger.d("RadioRemoteMediator: Offline and no cache → error to trigger UI")
-                    return MediatorResult.Error(IllegalStateException("offline"))
                 }
+                // Surface a typed error for UI
+                return MediatorResult.Error(
+                    AppErrorException(
+                        AppError.Network(
+                            code = ErrorCodes.NO_INTERNET,
+                            userMessage = "You’re offline. Please check your connection."
+                        )
+                    )
+                )
             }
 
-            // Online + stale → fetch and cache
             fetchFromRemoteAndCache(now)
-
             MediatorResult.Success(endOfPaginationReached = true)
-        } catch (e: IOException) {
-            logger.e(e, "RadioRemoteMediator: IO error")
-            MediatorResult.Error(e)
-        } catch (e: HttpException) {
-            logger.e(e, "RadioRemoteMediator: HTTP error")
+        } catch (e: AppErrorException) {
+            logger.e(e, "RadioRemoteMediator: AppError code=${e.appError.code} status=${e.appError.httpStatus}")
             MediatorResult.Error(e)
         } catch (e: Exception) {
             logger.e(e, "RadioRemoteMediator: Unexpected error")
@@ -89,13 +89,19 @@ class RadioRemoteMediator @Inject constructor(
     private suspend fun fetchFromRemoteAndCache(now: Long) = withContext(Dispatchers.IO) {
         logger.d("RadioRemoteMediator: Fetching data from server...")
 
-        database.radioStationDao().clearAll()
-
-        val stations = radioService.getAllStations()
-        database.radioStationDao().insertAll(stations.map { it.toEntity() })
-
-        userPreferences.updateLastFetchTimestamp(now)
-
-        logger.d("RadioRemoteMediator: Fetch + Cache completed")
+        when (val res = radioService.getAllStations()) {
+            is DataResult.Success -> {
+                val entities = res.data.map { it.toEntity() }
+                database.withTransaction {
+                    database.radioStationDao().clearAll()
+                    database.radioStationDao().insertAll(entities)
+                }
+                userPreferences.updateLastFetchTimestamp(now)
+                logger.d("RadioRemoteMediator: Fetch + Cache completed")
+            }
+            is DataResult.Error -> {
+                throw AppErrorException(res.error)
+            }
+        }
     }
 }

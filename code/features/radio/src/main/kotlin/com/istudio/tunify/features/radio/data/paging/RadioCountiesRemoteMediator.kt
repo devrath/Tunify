@@ -1,10 +1,13 @@
+// features/radio/data/paging/RadioCountiesRemoteMediator.kt
 package com.istudio.tunify.features.radio.data.paging
 
 import androidx.paging.ExperimentalPagingApi
 import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
-import coil.network.HttpException
+import androidx.room.withTransaction
+import com.istudio.tunify.core.common.error.AppErrorException
+import com.istudio.tunify.core.common.error.DataResult
 import com.istudio.tunify.core.database.RadioDatabase
 import com.istudio.tunify.core.database.entities.CountryEntity
 import com.istudio.tunify.core.logger.Logger
@@ -14,7 +17,6 @@ import com.istudio.tunify.features.radio.data.mappers.toEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import java.io.IOException
 import javax.inject.Inject
 
 @OptIn(ExperimentalPagingApi::class)
@@ -33,7 +35,7 @@ class RadioCountiesRemoteMediator @Inject constructor(
         loadType: LoadType,
         state: PagingState<Int, CountryEntity>
     ): MediatorResult {
-        logger.d("RadioCountiesRemoteMediator: LoadType = $loadType | Anchor = ${state.anchorPosition}")
+        logger.d("RadioCountiesRemoteMediator: LoadType=$loadType | Anchor=${state.anchorPosition}")
 
         if (loadType != LoadType.REFRESH) {
             return MediatorResult.Success(endOfPaginationReached = true)
@@ -42,22 +44,17 @@ class RadioCountiesRemoteMediator @Inject constructor(
         return try {
             val now = System.currentTimeMillis()
             val lastFetchTime = userPreferences.countriesLastFetchTimestamp.first()
-
             val isStale = now - lastFetchTime >= ONE_WEEK_MILLIS
 
             if (!isStale) {
-                logger.d("RadioCountiesRemoteMediator: Skipping fetch (cached within last 7 days)")
+                logger.d("RadioCountiesRemoteMediator: Skipping fetch (cached < 7 days)")
                 return MediatorResult.Success(endOfPaginationReached = true)
             }
 
             fetchFromRemoteAndCache(now)
-
             MediatorResult.Success(endOfPaginationReached = true)
-        } catch (e: IOException) {
-            logger.e(e, "RadioCountiesRemoteMediator: IO error")
-            MediatorResult.Error(e)
-        } catch (e: HttpException) {
-            logger.e(e, "RadioCountiesRemoteMediator: HTTP error")
+        } catch (e: AppErrorException) {
+            logger.e(e, "RadioCountiesRemoteMediator: AppError code=${e.appError.code} status=${e.appError.httpStatus}")
             MediatorResult.Error(e)
         } catch (e: Exception) {
             logger.e(e, "RadioCountiesRemoteMediator: Unexpected error")
@@ -68,26 +65,24 @@ class RadioCountiesRemoteMediator @Inject constructor(
     private suspend fun fetchFromRemoteAndCache(now: Long) = withContext(Dispatchers.IO) {
         logger.d("RadioCountiesRemoteMediator: Fetching data from server...")
 
-        // Step 1: Clear old cached countries
-        database.countriesDao().clearCountries()
+        // Build the country set that actually exists in stations
+        val stationCountries = database.radioStationDao()
+            .getAllStationsForSorting()
+            .map { it.country }
+            .toSet()
 
-        // Step 2: Get all stored radio stations
-        val allStations = database.radioStationDao().getAllStationsForSorting()
-        val stationCountries = allStations.map { it.country }.toSet()
-
-        // Step 3: Get full country list from server
-        val countriesFromServer = radioService.getCountries()
-
-        // Step 4: Filter countries that any station actually uses
-        val filteredCountries = countriesFromServer.filter { it.countryName in stationCountries }
-
-        // Step 5: Insert filtered list to DB
-        database.countriesDao().insertAll(filteredCountries.map { it.toEntity() })
-
-        // Step 6: Update fetch timestamp
-        userPreferences.updateCountriesLastFetchTimestamp(now)
-
-        logger.d("RadioCountiesRemoteMediator: Fetch + Cache completed")
+        when (val res = radioService.getCountries()) {
+            is DataResult.Success -> {
+                val filtered = res.data.filter { it.countryName in stationCountries }
+                val entities = filtered.map { it.toEntity() }
+                database.withTransaction {
+                    database.countriesDao().clearCountries()
+                    database.countriesDao().insertAll(entities)
+                }
+                userPreferences.updateCountriesLastFetchTimestamp(now)
+                logger.d("RadioCountiesRemoteMediator: Fetch + Cache completed")
+            }
+            is DataResult.Error -> throw AppErrorException(res.error)
+        }
     }
-
 }

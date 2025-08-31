@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.istudio.tunify.core.common.TunifyConstants.SEARCH_QUERY_DEBOUNCE_TIME_MILLIS
 import com.istudio.tunify.core.domain.util.DataError
 import com.istudio.tunify.core.model.Country
 import com.istudio.tunify.core.model.Language
@@ -138,7 +139,7 @@ class RadioListScreenVm @Inject constructor(
     // Radio stations data flow (with debounce for search query)
     val radioStations: Flow<PagingData<RadioStation>> =
         _searchQuery
-            .debounce(300)
+            .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS)
             .flatMapLatest { query -> fetchAllPagedStationsUseCase(query) }
             .cachedIn(viewModelScope)
             .onEach {
@@ -162,7 +163,7 @@ class RadioListScreenVm @Inject constructor(
 
     // Radio stations data flow (with debounce for search query)
     val favouriteRadioStations: Flow<PagingData<RadioStation>> = _searchQuery
-        .debounce(300) // Debounce the search query to limit the frequency of data fetches
+        .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS) // Debounce the search query to limit the frequency of data fetches
         .flatMapLatest { query ->
             fetchAllFavouritesPagedStationsUseCase(query) // Fetch stations based on search query
         }
@@ -184,7 +185,7 @@ class RadioListScreenVm @Inject constructor(
 
     // Countries data flow (with debounce for search query)
     val countries: Flow<PagingData<Country>> = _searchQuery
-        .debounce(300) // Debounce the search query to limit the frequency of data fetches
+        .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS) // Debounce the search query to limit the frequency of data fetches
         .flatMapLatest { query ->
             fetchAllPagedCountriesUseCase(query) // Fetch countries based on search query
         }
