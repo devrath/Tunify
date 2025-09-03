@@ -142,14 +142,8 @@ class RadioListScreenVm @Inject constructor(
             .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS)
             .flatMapLatest { query -> fetchAllPagedStationsUseCase(query) }
             .cachedIn(viewModelScope)
-            .onEach {
-                _manualAllStationsFetchTrigger.value = false // Reset
-            }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.Lazily,
-                initialValue = PagingData.empty()
-            )
+            .onEach { _manualAllStationsFetchTrigger.value = false }
+            .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
 
     // Method to trigger manual fetch for radio stations
     private fun fetchRadioStations() {
@@ -163,14 +157,10 @@ class RadioListScreenVm @Inject constructor(
 
     // Radio stations data flow (with debounce for search query)
     val favouriteRadioStations: Flow<PagingData<RadioStation>> = _searchQuery
-        .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS) // Debounce the search query to limit the frequency of data fetches
-        .flatMapLatest { query ->
-            fetchAllFavouritesPagedStationsUseCase(query) // Fetch stations based on search query
-        }
+        .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS)
+        .flatMapLatest { query -> fetchAllFavouritesPagedStationsUseCase(query) }
         .cachedIn(viewModelScope)
-        .onEach {
-            _manualFavouritesStationsFetchTrigger.value = false // Reset the manual fetch trigger once data is fetched
-        }
+        .onEach { _manualFavouritesStationsFetchTrigger.value = false }
         .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
 
     // Method to trigger manual fetch for radio stations
@@ -185,14 +175,10 @@ class RadioListScreenVm @Inject constructor(
 
     // Countries data flow (with debounce for search query)
     val countries: Flow<PagingData<Country>> = _searchQuery
-        .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS) // Debounce the search query to limit the frequency of data fetches
-        .flatMapLatest { query ->
-            fetchAllPagedCountriesUseCase(query) // Fetch countries based on search query
-        }
+        .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS)
+        .flatMapLatest { query -> fetchAllPagedCountriesUseCase(query) }
         .cachedIn(viewModelScope)
-        .onEach {
-            _manualCountriesFetchTrigger.value = false // Reset the manual fetch trigger once data is fetched
-        }
+        .onEach { _manualCountriesFetchTrigger.value = false }
         .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
 
     // Method to trigger manual fetch for countries
@@ -207,14 +193,10 @@ class RadioListScreenVm @Inject constructor(
 
     // Languages data flow (with debounce for search query)
     val languages: Flow<PagingData<Language>> = _searchQuery
-        .debounce(300) // Debounce the search query to limit the frequency of data fetches
-        .flatMapLatest { query ->
-            fetchAllPagedLanguagesUseCase(query) // Fetch languages based on search query
-        }
+        .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS)
+        .flatMapLatest { query -> fetchAllPagedLanguagesUseCase(query) }
         .cachedIn(viewModelScope)
-        .onEach {
-            _manualLanguageFetchTrigger.value = false // Reset the manual fetch trigger once data is fetched
-        }
+        .onEach { _manualLanguageFetchTrigger.value = false }
         .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
 
     // Method to trigger manual fetch for languages
@@ -227,7 +209,7 @@ class RadioListScreenVm @Inject constructor(
     // Filtered radio stations based on language selection
     val radioStationsByLanguage: StateFlow<PagingData<RadioStation>> =
         selectedLanguage
-            .filterNotNull() // Ensure language is selected
+            .filterNotNull()
             .flatMapLatest { language ->
                 fetchAllPagedStationsByLanguageUseCase(language).cachedIn(viewModelScope)
             }
@@ -236,7 +218,7 @@ class RadioListScreenVm @Inject constructor(
     // Filtered radio stations based on country selection
     val radioStationsByCountry: StateFlow<PagingData<RadioStation>> =
         selectedCountry
-            .filterNotNull() // Ensure country is selected
+            .filterNotNull()
             .flatMapLatest { country ->
                 fetchAllPagedStationsByCountryUseCase(country).cachedIn(viewModelScope)
             }
