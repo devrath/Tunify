@@ -1,3 +1,5 @@
+import com.android.build.gradle.internal.dsl.NdkOptions
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -24,12 +26,21 @@ android {
     }
 
     buildTypes {
-        release {
+        debug {
+            // Explicitly disable shrinking/obfuscation
             isMinifyEnabled = false
+        }
+        release {
+            // Enable shrinking/obfuscation for release builds
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            ndk {
+                // Kotlin DSL
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
         }
     }
     compileOptions {
