@@ -1,5 +1,6 @@
 package com.istudio.tunify.presentation
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -9,7 +10,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -27,6 +35,7 @@ import com.istudio.tunify.features.radio.presentation.navigation.NavigationRoot
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val viewModel: MainActivityVM by viewModels()
@@ -34,39 +43,51 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var appUpdateController: AppUpdateController
 
     private val updateFlowLauncher: ActivityResultLauncher<IntentSenderRequest> =
-        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
-            // Optional: inspect result.resultCode for analytics/telemetry if needed.
-            // Immediate updates often restart the app automatically.
-        }
+        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { /* optional analytics */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         splashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // 1) Initialize the controller with lifecycle + launcher
-        // WHY: so the controller can start Play UI and also auto-clean onDestroy.
+
+        // Init in-app updates
         appUpdateController.init(this, updateFlowLauncher)
+
+        // Initial data sync
         viewModel.syncData()
+
         setContent {
             TunifyAppTheme {
-                // Observe small UI state for FLEXIBLE flow (progress + ready-to-restart)
                 val updateUi by appUpdateController.uiState.collectAsState()
                 val mainScreenState by viewModel.uiState
 
-                Box(modifier = Modifier.fillMaxSize()) {
-                    when (val state = mainScreenState) {
-                        is MainUiState.Idle,
-                        is MainUiState.Loading -> TunifyLoader()
-                        is MainUiState.Error -> DisplayError(state)
-                        is MainUiState.Success -> NavigationRoot()
-                    }
-
-                    // Keep the banner overlaid
-                    UpdateBanner(
-                        ui = updateUi,
-                        onCompleteFlexible = { appUpdateController.completeFlexibleUpdate() },
+                Scaffold(
+                    // Remove ALL automatic insets from Scaffold (no top padding)
+                    contentWindowInsets = WindowInsets(0, 0, 0, 0)
+                ) { _ /* innerPadding is 0 because we zeroed insets */ ->
+                    Box(
                         modifier = Modifier
-                    )
+                            .fillMaxSize()
+                            // Apply ONLY bottom (and optional horizontal) nav-bar padding
+                            .windowInsetsPadding(
+                                WindowInsets.navigationBars.only(
+                                    WindowInsetsSides.Bottom // + WindowInsetsSides.Horizontal if needed
+                                )
+                            )
+                    ) {
+                        when (val state = mainScreenState) {
+                            is MainUiState.Idle,
+                            is MainUiState.Loading -> TunifyLoader()
+                            is MainUiState.Success -> NavigationRoot()
+                            is MainUiState.Error   -> DisplayError(state)
+                        }
+
+                        // Overlay flexible update banner
+                        UpdateBanner(
+                            ui = updateUi,
+                            onCompleteFlexible = { appUpdateController.completeFlexibleUpdate() }
+                        )
+                    }
                 }
             }
         }
@@ -74,7 +95,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Resume an in-progress Immediate flow if the app returns mid-update.
         appUpdateController.resumeIfNeeded()
     }
 
@@ -91,9 +111,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun splashScreen() {
         installSplashScreen().setOnExitAnimationListener { provider ->
-            // Safely try to get the icon view. The getter can throw on some setups.
             val icon = runCatching { provider.iconView }.getOrNull()
-
             val target = icon ?: provider.view
             target.animate()
                 .scaleX(if (icon != null) 2f else 1f)
@@ -110,6 +128,7 @@ class MainActivity : AppCompatActivity() {
 @Composable
 fun GreetingPreview() {
     TunifyAppTheme {
+        // In preview there’s no system bars, but NavigationRoot() is fine
         NavigationRoot()
     }
 }

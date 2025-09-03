@@ -57,6 +57,7 @@ import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.Rad
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListLanguageScreen
 import kotlinx.coroutines.flow.MutableStateFlow
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RadioTabHostScreen(
     radioListVm: RadioListScreenVm,
