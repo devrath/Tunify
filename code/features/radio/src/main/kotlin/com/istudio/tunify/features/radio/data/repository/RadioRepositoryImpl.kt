@@ -11,9 +11,11 @@ import javax.inject.Inject
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.map
+import com.istudio.tunify.core.common.error.DataResult
 import com.istudio.tunify.core.database.RadioDatabase
 import com.istudio.tunify.core.logger.Logger
 import com.istudio.tunify.core.model.Language
+import com.istudio.tunify.core.network.models.RadioStationDto
 import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
 import com.istudio.tunify.core.preferences.service.UserPreferences
 import com.istudio.tunify.features.radio.data.paging.LanguagesRemoteMediator
@@ -78,6 +80,8 @@ class RadioRepositoryImpl @Inject constructor(
             }
         }
     }
+
+    override suspend fun getRadioStations(searchQuery: String) = radioService.getAllStations()
 
     override fun getPagedRadioStationsByLanguage(languageName: String): Flow<PagingData<RadioStation>> {
         val pagingSourceFactory = { database.radioStationDao().getStationsByLanguage(languageName) }

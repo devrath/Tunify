@@ -5,6 +5,7 @@ import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import androidx.room.withTransaction
+import com.istudio.tunify.core.common.TunifyConstants.ONE_WEEK_MILLIS
 import com.istudio.tunify.core.common.error.AppErrorException
 import com.istudio.tunify.core.common.error.DataResult
 import com.istudio.tunify.core.database.RadioDatabase
@@ -25,10 +26,6 @@ class LanguagesRemoteMediator @Inject constructor(
     private val logger: Logger,
     private val userPreferences: UserPreferences
 ) : RemoteMediator<Int, LanguagesEntity>() {
-
-    companion object {
-        private const val ONE_WEEK_MILLIS = 7 * 24 * 60 * 60 * 1000L
-    }
 
     override suspend fun load(
         loadType: LoadType,

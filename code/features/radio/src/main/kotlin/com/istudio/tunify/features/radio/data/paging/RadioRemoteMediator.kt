@@ -1,4 +1,3 @@
-// features/radio/data/paging/RadioRemoteMediator.kt
 package com.istudio.tunify.features.radio.data.paging
 
 import androidx.paging.ExperimentalPagingApi
@@ -6,6 +5,7 @@ import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import androidx.room.withTransaction
+import com.istudio.tunify.core.common.TunifyConstants.ONE_WEEK_MILLIS
 import com.istudio.tunify.core.common.error.AppError
 import com.istudio.tunify.core.common.error.AppErrorException
 import com.istudio.tunify.core.common.error.DataResult
@@ -30,10 +30,6 @@ class RadioRemoteMediator @Inject constructor(
     private val userPreferences: UserPreferences,
     private val networkMonitor: NetworkMonitor
 ) : RemoteMediator<Int, RadioStationEntity>() {
-
-    companion object {
-        private const val ONE_WEEK_MILLIS = 7 * 24 * 60 * 60 * 1000L
-    }
 
     override suspend fun initialize(): InitializeAction = InitializeAction.LAUNCH_INITIAL_REFRESH
 

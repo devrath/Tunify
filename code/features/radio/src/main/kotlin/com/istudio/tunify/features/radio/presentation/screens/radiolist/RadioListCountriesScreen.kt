@@ -26,7 +26,6 @@ import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.data.mappers.toUiError
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RadioListCountriesScreen(
     modifier: Modifier = Modifier,
