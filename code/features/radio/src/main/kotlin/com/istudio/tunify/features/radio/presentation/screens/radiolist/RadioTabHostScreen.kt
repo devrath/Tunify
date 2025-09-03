@@ -51,6 +51,7 @@ import com.istudio.tunify.core.model.Language
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.model.helpers.InitialScreenStates
 import com.istudio.tunify.features.radio.R
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.AnimatedRadioTitle
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListAllScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListCountryScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListFavouritesScreen
@@ -144,10 +145,12 @@ fun RadioTabHostScreen(
                         )
                     )
                 } else {
-                    Text(
+                    AnimatedRadioTitle(
                         text = stringResource(com.istudio.tunify.core.player.R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge
+                        isPlaying = true, // set from your player state
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                     )
+
                 }
             },
             actions = {
