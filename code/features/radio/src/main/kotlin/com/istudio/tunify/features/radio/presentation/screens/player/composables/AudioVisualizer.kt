@@ -13,6 +13,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -26,9 +27,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -109,22 +112,26 @@ fun AudioVisualizer(
         // Time bases
         val infinite = rememberInfiniteTransition(label = "nebula-orb")
         val tWave by infinite.animateFloat(
-            initialValue = 0f, targetValue = (2f * PI).toFloat(),
+            initialValue = 0f,
+            targetValue = (2f * PI).toFloat(),
             animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing)),
             label = "tWave"
         )
         val tRot by infinite.animateFloat(
-            initialValue = 0f, targetValue = 360f,
+            initialValue = 0f,
+            targetValue = 360f,
             animationSpec = infiniteRepeatable(tween(4200, easing = LinearEasing)),
             label = "tRot"
         )
         val tParticles by infinite.animateFloat(
-            initialValue = 0f, targetValue = 360f,
+            initialValue = 0f,
+            targetValue = 360f,
             animationSpec = infiniteRepeatable(tween(6000, easing = LinearEasing)),
             label = "tParticles"
         )
         val breath by infinite.animateFloat(
-            initialValue = 0.92f, targetValue = 1.05f,
+            initialValue = 0.92f,
+            targetValue = 1.05f,
             animationSpec = infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing)),
             label = "breath"
         )
@@ -157,7 +164,18 @@ fun AudioVisualizer(
             }
         }
 
-        Box(Modifier.size(canvasSize), contentAlignment = Alignment.Center) {
+        // --- Circular clipping + offscreen compositing to remove rectangular edge ---
+        Box(
+            Modifier
+                .size(canvasSize)
+                .graphicsLayer {
+                    shape = CircleShape
+                    clip = true
+                    // Ensures Porter-Duff/BlendMode effects render cleanly at the clipped edge
+                    compositingStrategy = CompositingStrategy.Offscreen
+                },
+            contentAlignment = Alignment.Center
+        ) {
             Canvas(Modifier.size(canvasSize)) {
                 val center = Offset(size.width / 2f, size.height / 2f)
 
@@ -258,11 +276,13 @@ fun AudioVisualizer(
                     particles.forEachIndexed { idx, p ->
                         val theta = (p.baseAngle + tParticles * p.speedMul) % 360f
                         val rad = deg2rad(theta)
-                        val orbitR = innerPx + maxLenPx * (0.65f + 0.35f * playFactor) + p.radiusBiasPx
+                        val orbitR =
+                            innerPx + maxLenPx * (0.65f + 0.35f * playFactor) + p.radiusBiasPx
                         val cx = center.x + orbitR * cos(rad)
                         val cy = center.y + orbitR * sin(rad)
                         // gentle alpha shimmer
-                        val a = p.alphaBase * (0.6f + 0.4f * (0.5f + 0.5f * sin((tWave * 2f) + idx)))
+                        val a =
+                            p.alphaBase * (0.6f + 0.4f * (0.5f + 0.5f * sin((tWave * 2f) + idx)))
                         drawCircle(
                             color = primary.copy(alpha = a * playFactor),
                             radius = p.sizePx,
@@ -272,13 +292,14 @@ fun AudioVisualizer(
                     }
                 }
 
-                // 6) Subtle top sheen
+                // 6) Subtle top sheen (now safely clipped to circle)
                 drawRect(
                     brush = Brush.verticalGradient(
                         listOf(
                             Color.White.copy(alpha = 0.11f * playFactor),
                             Color.Transparent
-                        )
+                        ),
+                        tileMode = TileMode.Clamp
                     ),
                     topLeft = Offset(0f, 0f),
                     size = Size(size.width, size.height * 0.5f),
