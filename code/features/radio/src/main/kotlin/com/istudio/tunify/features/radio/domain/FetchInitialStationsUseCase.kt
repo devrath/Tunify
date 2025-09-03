@@ -1,5 +1,6 @@
 package com.istudio.tunify.features.radio.domain
 
+import androidx.room.withTransaction
 import com.istudio.tunify.core.common.TunifyConstants.ONE_WEEK_MILLIS
 import com.istudio.tunify.core.common.error.DataResult
 import com.istudio.tunify.core.database.RadioDatabase
@@ -7,7 +8,6 @@ import com.istudio.tunify.core.network.models.RadioStationDto
 import com.istudio.tunify.core.preferences.service.UserPreferences
 import com.istudio.tunify.features.radio.data.mappers.toEntity
 import com.istudio.tunify.features.radio.data.repository.RadioRepository
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
@@ -27,7 +27,12 @@ class FetchInitialStationsUseCase @Inject constructor(
                 when(val stationsApi = repository.getRadioStations(searchQuery)) {
                     is DataResult.Error -> DataResult.Error(stationsApi.error)
                     is DataResult.Success<List<RadioStationDto>> -> {
-                        database.radioStationDao().insertAll(stationsApi.data.map { it.toEntity() })
+                        val entities = stationsApi.data.map { it.toEntity() }
+                        database.withTransaction {
+                            database.radioStationDao().clearAll()
+                            database.radioStationDao().insertAll(entities)
+                        }
+                        userPreferences.updateLastFetchTimestamp(now)
                         DataResult.Success(true)
                     }
                 }

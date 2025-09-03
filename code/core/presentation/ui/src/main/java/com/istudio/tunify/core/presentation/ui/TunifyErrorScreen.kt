@@ -37,7 +37,10 @@ fun TunifyErrorScreen(
 
     // Visuals
     useErrorContainer: Boolean = true,           // true = errorContainer/onErrorContainer background
-    testTag: String? = null
+    testTag: String? = null,
+
+    // Flags
+    showMessageDetails: Boolean = false
 ) {
     val bg = if (useErrorContainer) MaterialTheme.colorScheme.errorContainer
     else MaterialTheme.colorScheme.background
@@ -107,7 +110,7 @@ fun TunifyErrorScreen(
                 )
             }
 
-            if (!details.isNullOrBlank()) {
+            if (!details.isNullOrBlank() && showMessageDetails) {
                 Spacer(Modifier.height(TunifyDimen.current.dimen4))
                 TextButton(onClick = { showDetails = !showDetails }) {
                     Text(
