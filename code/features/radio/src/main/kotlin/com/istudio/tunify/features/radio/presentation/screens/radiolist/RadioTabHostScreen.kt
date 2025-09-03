@@ -145,7 +145,7 @@ fun RadioTabHostScreen(
                     )
                 } else {
                     Text(
-                        text = "Radio",
+                        text = stringResource(com.istudio.tunify.core.player.R.string.app_name),
                         style = MaterialTheme.typography.titleLarge
                     )
                 }
@@ -155,26 +155,6 @@ fun RadioTabHostScreen(
                     Icon(
                         imageVector = if (isSearching) Icons.Default.Close else Icons.Default.Search,
                         contentDescription = "Toggle Search"
-                    )
-                }
-
-                IconButton(onClick = { radioListVm.setMenuExpanded(true) }) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Menu"
-                    )
-                }
-
-                DropdownMenu(
-                    expanded = isMenuExpanded,
-                    onDismissRequest = { radioListVm.setMenuExpanded(false) }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("Refresh") },
-                        onClick = {
-                            radioListVm.setMenuExpanded(false)
-                            // radioListVm.refreshAll()
-                        }
                     )
                 }
             },
