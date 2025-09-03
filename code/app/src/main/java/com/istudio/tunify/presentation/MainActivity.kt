@@ -52,17 +52,15 @@ class MainActivity : AppCompatActivity() {
                 // Observe small UI state for FLEXIBLE flow (progress + ready-to-restart)
                 val updateUi by appUpdateController.uiState.collectAsState()
 
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Box(modifier = Modifier.padding(innerPadding)) {
-                        // Your app content
-                        NavigationRoot()
+                Box(modifier = Modifier.fillMaxSize()) {
+                    // Your app content
+                    NavigationRoot()
 
-                        // Small, unobtrusive FLEXIBLE banner overlaid on top of app
-                        UpdateBanner(
-                            ui = updateUi,
-                            onCompleteFlexible = { appUpdateController.completeFlexibleUpdate() },
-                            modifier = Modifier)
-                    }
+                    // Small, unobtrusive FLEXIBLE banner overlaid on top of app
+                    UpdateBanner(
+                        ui = updateUi,
+                        onCompleteFlexible = { appUpdateController.completeFlexibleUpdate() },
+                        modifier = Modifier)
                 }
             }
         }
