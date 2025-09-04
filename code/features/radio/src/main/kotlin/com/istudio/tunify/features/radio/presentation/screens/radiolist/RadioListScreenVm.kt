@@ -17,6 +17,7 @@ import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsByCountryUs
 import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsByLanguageUseCase
 import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsUseCase
 import com.istudio.tunify.features.radio.domain.UpdateFavouriteUseCase
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.utils.buildPagedSearchResource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -133,76 +134,43 @@ class RadioListScreenVm @Inject constructor(
     /**************************** Search Logic (Fetch Data) *********************************/
 
     /**************************** Radio Stations Logic *************************************/
-    // State to track if a manual fetch for radio stations is triggered
-    private val _manualAllStationsFetchTrigger = MutableStateFlow(false)
+    private val allStationsSection = buildPagedSearchResource(
+        queryFlow = _searchQuery,
+        refetchOnManualTrigger = true // set true if you want the manual trigger to prefetch
+    ) { q -> fetchAllPagedStationsUseCase(q) }
 
-    // Radio stations data flow (with debounce for search query)
-    val radioStations: Flow<PagingData<RadioStation>> =
-        _searchQuery
-            .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS)
-            .flatMapLatest { query -> fetchAllPagedStationsUseCase(query) }
-            .cachedIn(viewModelScope)
-            .onEach { _manualAllStationsFetchTrigger.value = false }
-            .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
-
-    // Method to trigger manual fetch for radio stations
-    private fun fetchRadioStations() {
-        _manualAllStationsFetchTrigger.value = true // Trigger manual fetch
-    }
+    val radioStations: Flow<PagingData<RadioStation>> = allStationsSection.items
+    private fun fetchRadioStations() = allStationsSection.triggerManualFetch()
     /**************************** Radio Stations Logic *************************************/
 
-    /**************************** Favourite Radio Stations Logic *********************************/
-    // State to track if a manual fetch for radio stations is triggered
-    private val _manualFavouritesStationsFetchTrigger = MutableStateFlow(false)
+    /**************************** Favourite Radio Stations Logic **********************************/
+    private val favouritesSection = buildPagedSearchResource(
+        queryFlow = _searchQuery,
+        refetchOnManualTrigger = true
+    ) { q -> fetchAllFavouritesPagedStationsUseCase(q) }
 
-    // Radio stations data flow (with debounce for search query)
-    val favouriteRadioStations: Flow<PagingData<RadioStation>> = _searchQuery
-        .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS)
-        .flatMapLatest { query -> fetchAllFavouritesPagedStationsUseCase(query) }
-        .cachedIn(viewModelScope)
-        .onEach { _manualFavouritesStationsFetchTrigger.value = false }
-        .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
-
-    // Method to trigger manual fetch for radio stations
-    private fun fetchFavouriteRadioStations() {
-        _manualFavouritesStationsFetchTrigger.value = true // Trigger manual fetch
-    }
+    val favouriteRadioStations: Flow<PagingData<RadioStation>> = favouritesSection.items
+    private fun fetchFavouriteRadioStations() = favouritesSection.triggerManualFetch()
     /**************************** Favourite Radio Stations Logic **********************************/
 
     /**************************** Countries Logic ******************************************/
-    // State to track if a manual fetch for countries is triggered
-    private val _manualCountriesFetchTrigger = MutableStateFlow(false)
+    private val countriesSection = buildPagedSearchResource(
+        queryFlow = _searchQuery,
+        refetchOnManualTrigger = true
+    ) { q -> fetchAllPagedCountriesUseCase(q) }
 
-    // Countries data flow (with debounce for search query)
-    val countries: Flow<PagingData<Country>> = _searchQuery
-        .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS)
-        .flatMapLatest { query -> fetchAllPagedCountriesUseCase(query) }
-        .cachedIn(viewModelScope)
-        .onEach { _manualCountriesFetchTrigger.value = false }
-        .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
-
-    // Method to trigger manual fetch for countries
-    private fun fetchCountries() {
-        _manualCountriesFetchTrigger.value = true // Trigger manual fetch
-    }
+    val countries: Flow<PagingData<Country>> = countriesSection.items
+    private fun fetchCountries() = countriesSection.triggerManualFetch()
     /**************************** Countries Logic ******************************************/
 
     /**************************** Languages Logic ******************************************/
-    // State to track if a manual fetch for languages is triggered
-    private val _manualLanguageFetchTrigger = MutableStateFlow(false)
+    private val languagesSection = buildPagedSearchResource(
+        queryFlow = _searchQuery,
+        refetchOnManualTrigger = true
+    ) { q -> fetchAllPagedLanguagesUseCase(q) }
 
-    // Languages data flow (with debounce for search query)
-    val languages: Flow<PagingData<Language>> = _searchQuery
-        .debounce(SEARCH_QUERY_DEBOUNCE_TIME_MILLIS)
-        .flatMapLatest { query -> fetchAllPagedLanguagesUseCase(query) }
-        .cachedIn(viewModelScope)
-        .onEach { _manualLanguageFetchTrigger.value = false }
-        .stateIn(viewModelScope, SharingStarted.Lazily, PagingData.empty())
-
-    // Method to trigger manual fetch for languages
-    private fun fetchLanguages() {
-        _manualLanguageFetchTrigger.value = true // Trigger manual fetch
-    }
+    val languages: Flow<PagingData<Language>> = languagesSection.items
+    private fun fetchLanguages() = languagesSection.triggerManualFetch()
     /**************************** Languages Logic ******************************************/
 
     /**************************** Filtered Data Logic *************************************/
