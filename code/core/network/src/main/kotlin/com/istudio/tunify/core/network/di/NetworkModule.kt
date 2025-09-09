@@ -3,6 +3,7 @@ package com.istudio.tunify.core.network.di
 import android.content.Context
 import com.istudio.tunify.core.network.client.KtorHttpClient
 import com.istudio.tunify.core.network.observers.ConnectivityObserver
+import com.istudio.tunify.core.network.observers.NetworkMonitorImpl
 import com.istudio.tunify.core.network.providers.route.RouteProvider
 import com.istudio.tunify.core.network.providers.route.RouteProviderImpl
 import com.istudio.tunify.core.network.providers.url.BaseUrlProvider
@@ -50,4 +51,10 @@ object NetworkModule {
         @ApplicationContext context: Context
     ) : ConnectivityObserver = ConnectivityObserver(context)
 
+    @Provides
+    @Singleton
+    fun provideConnectivity(@ApplicationContext context: Context): NetworkMonitorImpl {
+        NetworkMonitorImpl.init(context)
+        return NetworkMonitorImpl
+    }
 }

@@ -18,4 +18,7 @@
     <string name="tunify_radio_error_message">We couldn`t load the stations. Please try again.</string>
     <string name="tunify_no_connection_title">No internet connection</string>
     <string name="tunify_no_connection_message">Please check your network settings or try again.</string>
+    <string name="tunify_location_permission_title">Location permission needed</string>
+    <string name="tunify_location_permission_message">Please enable location permission in Settings to continue.</string>
+    <string name="tunify_open_settings">Open Settings</string>
 </resources>

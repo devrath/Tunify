@@ -27,9 +27,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.istudio.tunify.appupdate.publicaccess.AppUpdateController
 import com.istudio.tunify.appupdate.ui.UpdateBanner
+import com.istudio.tunify.core.location.LocationPermissionRequester
 import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
 import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
 import com.istudio.tunify.core.presentation.ui.TunifyLoader
+import com.istudio.tunify.core.presentation.ui.TunifyLocationPermissionRequired
+import com.istudio.tunify.core.presentation.ui.TunifyNoConnectivity
 import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.navigation.NavigationRoot
 import dagger.hilt.android.AndroidEntryPoint
@@ -41,6 +44,7 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: MainActivityVM by viewModels()
 
     @Inject lateinit var appUpdateController: AppUpdateController
+    private val locationRequester by lazy { LocationPermissionRequester(this) }
 
     private val updateFlowLauncher: ActivityResultLauncher<IntentSenderRequest> =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { /* optional analytics */ }
@@ -52,9 +56,6 @@ class MainActivity : AppCompatActivity() {
 
         // Init in-app updates
         appUpdateController.init(this, updateFlowLauncher)
-
-        // Initial data sync
-        viewModel.syncData()
 
         setContent {
             TunifyAppTheme {
@@ -80,6 +81,13 @@ class MainActivity : AppCompatActivity() {
                             is MainUiState.Loading -> TunifyLoader()
                             is MainUiState.Success -> NavigationRoot()
                             is MainUiState.Error   -> DisplayError(state)
+                            is MainUiState.NoConnectivity -> TunifyNoConnectivity(
+                                onRetry = { viewModel.syncData() }
+                            )
+
+                            is MainUiState.DisplayLocationPermissionScreen -> TunifyLocationPermissionRequired(
+                                onOpenSettings = { locationRequester.openAppSettings() }
+                            )
                         }
 
                         // Overlay flexible update banner
@@ -91,6 +99,30 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        locationRequester.initialCheck(
+            permissionGranted = { viewModel.syncData() },
+            permissionDenied = { viewModel.displayPermissionScreen() },
+            continueRequest = {
+                locationRequester.request { outcome ->
+                    when (outcome) {
+                        LocationPermissionRequester.Outcome.Granted -> {
+                            viewModel.syncData()
+                        }
+                        LocationPermissionRequester.Outcome.Denied -> {
+                            viewModel.displayPermissionScreen()
+                        }
+                        LocationPermissionRequester.Outcome.PermanentlyDenied -> {
+                            viewModel.displayPermissionScreen()
+                        }
+                    }
+                }
+            }
+        )
     }
 
     override fun onResume() {

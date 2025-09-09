@@ -10,16 +10,25 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RadioStationDao {
-
     @Query("""
         SELECT * FROM radio_stations
-        WHERE (LOWER(country) LIKE '%' || LOWER(:searchQuery) || '%' OR 
-               LOWER(language) LIKE '%' || LOWER(:searchQuery) || '%' OR 
-               LOWER(state) LIKE '%' || LOWER(:searchQuery) || '%' OR
-               LOWER(name) LIKE '%' || LOWER(:searchQuery) || '%')
-        ORDER BY name ASC
+        WHERE (
+            LOWER(country)  LIKE '%' || LOWER(:searchQuery) || '%' OR 
+            LOWER(language) LIKE '%' || LOWER(:searchQuery) || '%' OR 
+            LOWER(state)    LIKE '%' || LOWER(:searchQuery) || '%' OR
+            LOWER(name)     LIKE '%' || LOWER(:searchQuery) || '%'
+        )
+        -- Put items with missing coords at the end
+        ORDER BY 
+          CASE WHEN latitude IS NULL OR longitude IS NULL THEN 1 ELSE 0 END,
+          ((latitude - :lat) * (latitude - :lat) + (longitude - :lng) * (longitude - :lng)) ASC,
+          name ASC
     """)
-    fun getAllStations(searchQuery: String): PagingSource<Int, RadioStationEntity>
+    fun getAllStationsByDistance(
+        searchQuery: String,
+        lat: Double,
+        lng: Double
+    ): PagingSource<Int, RadioStationEntity>
 
     @Query("SELECT COUNT(*) FROM radio_stations")
     suspend fun countAll(): Int

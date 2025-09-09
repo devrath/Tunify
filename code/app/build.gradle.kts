@@ -66,6 +66,7 @@ dependencies {
     implementation(projects.core.appupdate)
     implementation(projects.core.presentation.designsystem)
     implementation(projects.core.presentation.ui)
+    implementation(projects.core.location)
 
     implementation(libs.androidx.appcompat)
 

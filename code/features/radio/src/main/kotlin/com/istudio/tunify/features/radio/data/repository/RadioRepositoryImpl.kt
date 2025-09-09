@@ -23,6 +23,7 @@ import com.istudio.tunify.features.radio.data.paging.RadioByCountryRemoteMediato
 import com.istudio.tunify.features.radio.data.paging.RadioByLanguageRemoteMediator
 import com.istudio.tunify.features.radio.data.paging.RadioCountiesRemoteMediator
 import com.istudio.tunify.features.radio.data.paging.RadioRemoteMediator
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalPagingApi::class)
@@ -68,8 +69,16 @@ class RadioRepositoryImpl @Inject constructor(
     }
 
     @OptIn(ExperimentalPagingApi::class)
-    override fun getPagedRadioStations(searchQuery: String): Flow<PagingData<RadioStation>> {
-        val pagingSourceFactory = { database.radioStationDao().getAllStations(searchQuery) }
+    override fun getPagedRadioStations(
+        searchQuery: String,
+        latitude: Double,
+        longitude: Double
+    ): Flow<PagingData<RadioStation>> {
+        val pagingSourceFactory = {
+            database.radioStationDao().getAllStationsByDistance(
+                searchQuery = searchQuery, lat = latitude, lng =longitude
+            )
+        }
         return Pager(
             config = PagingConfig(pageSize = 10),
             remoteMediator = RadioRemoteMediator(radioService, database, logger, userPreferences, networkMonitor),

@@ -14,7 +14,9 @@ import kotlinx.coroutines.flow.Flow
 interface RadioRepository {
     fun getPagedCountries(searchQuery: String): Flow<PagingData<Country>>
     fun getPagedLanguages(searchQuery: String): Flow<PagingData<Language>>
-    fun getPagedRadioStations(searchQuery: String): Flow<PagingData<RadioStation>>
+    fun getPagedRadioStations(
+        searchQuery: String, latitude: Double, longitude: Double
+    ): Flow<PagingData<RadioStation>>
     fun getPagedFavouriteRadioStations(searchQuery: String): Flow<PagingData<RadioStation>>
     fun getPagedRadioStationsByLanguage(languageName: String): Flow<PagingData<RadioStation>>
     fun getPagedRadioStationsByCountry(countryName: String): Flow<PagingData<RadioStation>>
