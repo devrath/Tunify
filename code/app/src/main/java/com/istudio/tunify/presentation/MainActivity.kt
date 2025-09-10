@@ -37,6 +37,8 @@ import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.navigation.NavigationRoot
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import androidx.activity.SystemBarStyle
+import androidx.core.graphics.ColorUtils
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @AndroidEntryPoint
@@ -52,7 +54,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         splashScreen()
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        tunifyEdgeToEdge()
 
         // Init in-app updates
         appUpdateController.init(this, updateFlowLauncher)
@@ -99,6 +101,21 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun tunifyEdgeToEdge() {
+        // One-liner that works pre- and post-Android 15
+        val scrim = 0 // transparent; or use a subtle scrim if contrast is low
+        val isDarkTheme = false // or read from your theme if you have a dark mode flag
+
+        enableEdgeToEdge(
+            statusBarStyle = if (isDarkTheme) SystemBarStyle.dark(scrim) else SystemBarStyle.light(
+                scrim, /* dark icons on light bg */ ColorUtils.setAlphaComponent(0x000000, 0)
+            ),
+            navigationBarStyle = if (isDarkTheme) SystemBarStyle.dark(scrim) else SystemBarStyle.light(
+                scrim, ColorUtils.setAlphaComponent(0x000000, 0)
+            )
+        )
     }
 
     override fun onStart() {
