@@ -20,6 +20,8 @@ fun PlayerExtensions(
     isLiveStream: Boolean,
     isBuffering: Boolean,
     isSameNetwork: Boolean,
+    pipSupported: Boolean,
+    onPipClick: () -> Unit,
     onCastClick: () -> Unit
 ) {
     Row(
@@ -41,5 +43,10 @@ fun PlayerExtensions(
         )
 
         Spacer(modifier = Modifier.width(16.dp))
+
+        PipButton(
+            isPipAvailable = pipSupported,
+            onPipClick = onPipClick
+        )
     }
 }

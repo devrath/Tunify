@@ -37,6 +37,8 @@ const val PLAYER_HYDRATION_SYNC_TIME = 250L
 @Composable
 fun NavigationRoot(
     isInPipMode: Boolean,
+    pipSupported: Boolean,
+    onPipClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val backStack = remember{ mutableStateListOf<Screen>(Screen.RadioList) }
@@ -152,6 +154,7 @@ fun NavigationRoot(
                     isInPipMode = isInPipMode,
                     isPlayerError = isPlayerError,
                     isPlaying = isPlaying,
+                    pipSupported = pipSupported,
                     isLive = isLive,
                     isSameNetwork = isCastingOnSameNetwork,
                     isConnectedToInternet = playerScreenConnectivityStatus,
@@ -167,7 +170,8 @@ fun NavigationRoot(
                     onClickCarPlay = {  },
                     sleepTimerRemainingMs = uiState.value.sleepTimerRemainingMs,
                     onStartSleepTimer = { durationMs -> playerVm.startSleepTimer(durationMs) },
-                    onCancelSleepTimer = { playerVm.cancelSleepTimer() }
+                    onCancelSleepTimer = { playerVm.cancelSleepTimer() },
+                    onPipClick = onPipClick
                 )
             }
         },
@@ -185,6 +189,7 @@ private fun RadioPlayerEntry(
     isLive: Boolean,
     isSameNetwork: Boolean,
     isConnectedToInternet: Boolean,
+    pipSupported: Boolean,
     errorMessage: String?,
     volume: Float,
     onErrorDismiss: () -> Unit,
@@ -195,7 +200,8 @@ private fun RadioPlayerEntry(
     onFavouriteChange: (Boolean) -> Unit,
     sleepTimerRemainingMs: Long?,
     onStartSleepTimer: (Long) -> Unit,
-    onCancelSleepTimer: () -> Unit
+    onCancelSleepTimer: () -> Unit,
+    onPipClick: () -> Unit
 ) {
     // It is displayed on top of the screen if there is an error in playback
     TunifyErrorDialog(
@@ -210,6 +216,7 @@ private fun RadioPlayerEntry(
         isPlaying = isPlaying,
         isInPipMode = isInPipMode,
         isBuffering = isBuffering,
+        pipSupported = pipSupported,
         isLiveStream = isLive,
         isSameNetwork = isSameNetwork,
         volume = volume,
@@ -221,7 +228,8 @@ private fun RadioPlayerEntry(
         onFavouriteChange = onFavouriteChange,
         sleepTimerRemainingMs = sleepTimerRemainingMs,
         onStartSleepTimer = onStartSleepTimer,
-        onCancelSleepTimer = onCancelSleepTimer
+        onCancelSleepTimer = onCancelSleepTimer,
+        onPipClick = onPipClick
     )
 }
 

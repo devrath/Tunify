@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,6 +40,7 @@ fun PlayerScreen(
     isLiveStream: Boolean = false,
     isSameNetwork: Boolean = false,
     isConnectedToInternet: Boolean = false,
+    pipSupported: Boolean,
     volume: Float = 0.7f,
     onVolumeChange: (Float) -> Unit = {},
     onPlayPauseToggle: () -> Unit,
@@ -49,7 +49,8 @@ fun PlayerScreen(
     onFavouriteChange: (Boolean) -> Unit,
     sleepTimerRemainingMs: Long?,
     onStartSleepTimer: (Long) -> Unit,
-    onCancelSleepTimer: () -> Unit
+    onCancelSleepTimer: () -> Unit,
+    onPipClick: () -> Unit
 ) {
     val gradient = remember { randomGradientBackground() }
     val d = TunifyDimen.current
@@ -78,8 +79,10 @@ fun PlayerScreen(
                     PlayerExtensions(
                         isLiveStream = isLiveStream,
                         isBuffering = isBuffering,
+                        pipSupported = pipSupported,
                         isSameNetwork = isSameNetwork,
-                        onCastClick = onCastClick
+                        onCastClick = onCastClick,
+                        onPipClick = onPipClick
                     )
                 }
 
@@ -218,6 +221,7 @@ fun PlayerScreenPreview() {
             isPlaying = true,
             isBuffering = false,
             isLiveStream = true,
+            pipSupported = true,
             volume = 0.7f,
             onVolumeChange = {},
             onPlayPauseToggle = {},
@@ -228,7 +232,8 @@ fun PlayerScreenPreview() {
             isConnectedToInternet = true,
             sleepTimerRemainingMs = 30000L,
             onStartSleepTimer = {},
-            onCancelSleepTimer = {}
+            onCancelSleepTimer = {},
+            onPipClick = {}
         )
     }
 }

@@ -34,6 +34,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.media3.common.util.UnstableApi
 import com.istudio.tunify.appupdate.publicaccess.AppUpdateController
 import com.istudio.tunify.appupdate.ui.UpdateBanner
+import com.istudio.tunify.core.common.isPipAvailableNow
 import com.istudio.tunify.core.location.LocationPermissionRequester
 import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
 import com.istudio.tunify.core.presentation.ui.TunifyErrorScreen
@@ -92,7 +93,13 @@ class MainActivity : AppCompatActivity() {
                         when (val state = mainScreenState) {
                             is MainUiState.Idle,
                             is MainUiState.Loading -> TunifyLoader()
-                            is MainUiState.Success -> NavigationRoot(isInPipMode = isInPipMode.value)
+                            is MainUiState.Success -> {
+                                NavigationRoot(
+                                    isInPipMode = isInPipMode.value,
+                                    pipSupported = isPipAvailableNow(),
+                                    onPipClick = { enterPiPAndSyncFlag() }
+                                )
+                            }
                             is MainUiState.Error   -> DisplayError(state)
                             is MainUiState.NoConnectivity -> TunifyNoConnectivity(
                                 onRetry = { viewModel.syncData() }
@@ -244,6 +251,10 @@ class MainActivity : AppCompatActivity() {
 fun GreetingPreview() {
     TunifyAppTheme {
         // In preview there’s no system bars, but NavigationRoot() is fine
-        NavigationRoot(isInPipMode=false)
+        NavigationRoot(
+            isInPipMode = false,
+            pipSupported = true,
+            onPipClick = {}
+        )
     }
 }

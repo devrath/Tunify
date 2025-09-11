@@ -37,4 +37,8 @@
 
     <!-- (Optional) Label if you print code like "Error code: OFFLINE" -->
     <string name="err_code_label">Error code: %1$s</string>
+
+    <string name="str_pip_error_title">Picture-in-Picture unavailable</string>
+    <string name="str_pip_error_message">Your device or this app build doesn’t support Picture-in-Picture.</string>
+
 </resources>
