@@ -9,6 +9,7 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import com.istudio.tunify.core.common.TunifyConstants.PIP_ACTION__PLAY_PAUSE
 import com.istudio.tunify.core.player.playerblocks.analytics.PlayerAnalyticsListener
 import com.istudio.tunify.core.player.playerblocks.analytics.createPlaybackStatsListener
 import com.istudio.tunify.core.player.playerblocks.notification.NotificationProviderContract
@@ -77,9 +78,14 @@ class PlayerMediaSessionService : MediaSessionService() {
     private fun handlePipActions(intent: Intent?) {
         intent?.let {
             when (it.action) {
-                "PAUSE_ACTION" -> mediaSession.player.pause()
-                "PLAY_ACTION" -> mediaSession.player.play()
-                // Add other actions as needed
+                PIP_ACTION__PLAY_PAUSE -> {
+                    // Toggle play/pause state
+                    if (mediaSession.player.isPlaying) {
+                        mediaSession.player.pause()
+                    } else {
+                        mediaSession.player.play()
+                    }
+                }
             }
         }
     }

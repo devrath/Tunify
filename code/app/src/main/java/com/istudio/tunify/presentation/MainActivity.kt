@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,9 +40,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.graphics.ColorUtils
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
 import com.istudio.tunify.appupdate.publicaccess.AppUpdateController
 import com.istudio.tunify.appupdate.ui.UpdateBanner
+import com.istudio.tunify.core.common.TunifyConstants.PIP_ACTION__PLAY_PAUSE
 import com.istudio.tunify.core.common.isPipAvailableNow
 import com.istudio.tunify.core.location.LocationPermissionRequester
 import com.istudio.tunify.core.presentation.designsystem.theme.TunifyAppTheme
@@ -53,6 +56,7 @@ import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.navigation.NavigationRoot
 import com.istudio.tunify.features.radio.presentation.screens.player.PlayerViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @UnstableApi
@@ -71,14 +75,17 @@ class MainActivity : AppCompatActivity() {
 
     private val isInPipMode = mutableStateOf(false)
 
-
     private val pipActionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
-                "PAUSE_ACTION" -> playerViewModel.onPlayPauseToggle()
-                "PLAY_ACTION" -> playerViewModel.onPlayPauseToggle()
-                "STOP_ACTION" -> {
-                    //playerViewModel.stop()
+                PIP_ACTION__PLAY_PAUSE -> {
+                    playerViewModel.onPlayPauseToggle()
+                    // Update PiP actions after the state changes with a small delay
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            updatePipActions()
+                        }
+                    }, 100) // Small delay to ensure state is updated
                 }
             }
         }
@@ -89,21 +96,8 @@ class MainActivity : AppCompatActivity() {
         splashScreen()
         super.onCreate(savedInstanceState)
         tunifyEdgeToEdge()
-
-        // Register broadcast receiver for PiP actions
-        val filter = IntentFilter().apply {
-            addAction("PAUSE_ACTION")
-            addAction("PLAY_ACTION")
-            addAction("STOP_ACTION")
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // For Android 13+ (API 33+)
-            registerReceiver(pipActionReceiver, filter, RECEIVER_NOT_EXPORTED)
-        } else {
-            // For older versions
-            registerReceiver(pipActionReceiver, filter)
-        }
-
+        listenToPlayerStates()
+        registerPipBroadcast()
         // Init in-app updates
         appUpdateController.init(this, updateFlowLauncher)
 
@@ -186,8 +180,6 @@ class MainActivity : AppCompatActivity() {
         unregisterReceiver(pipActionReceiver)
     }
 
-
-
     @Composable
     private fun DisplayError(state: MainUiState.Error) {
         TunifyErrorScreen(
@@ -213,24 +205,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun onResumePipAction() {
-        val isPlaying = playerViewModel.uiState.value.isPlaying
-        if(isPlaying){
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                isInPipMode.value = isInPictureInPictureMode
-            } else {
-                isInPipMode.value = false
-            }
-        }
-    }
-
-    private fun onStopPipAction() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // When entering PiP, Activity usually doesn't stop, but some OEMs do.
-            if (isInPictureInPictureMode) isInPipMode.value = true
-        }
-    }
-
     private fun tunifyEdgeToEdge() {
         // One-liner that works pre- and post-Android 15
         val scrim = 0 // transparent; or use a subtle scrim if contrast is low
@@ -244,27 +218,6 @@ class MainActivity : AppCompatActivity() {
                 scrim, ColorUtils.setAlphaComponent(0x000000, 0)
             )
         )
-    }
-
-    private fun enterPiPAndSyncFlag() {
-
-        val isPlaying = playerViewModel.uiState.value.isPlaying
-
-        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) && (isPlaying)) {
-            isInPipMode.value = isInPictureInPictureMode
-            val params = PictureInPictureParams.Builder()
-                .setActions(getPipActions())
-                .build()
-            val entered = enterPictureInPictureMode(params)
-
-            // Fallback: some devices delay or skip the callback—sync immediately
-            if (entered) {
-                // Post to next frame so the system updates state first
-                Handler(Looper.getMainLooper()).post {
-                    isInPipMode.value = isInPictureInPictureMode
-                }
-            }
-        }
     }
 
     private fun initOnStart() {
@@ -289,59 +242,127 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private fun listenToPlayerStates() {
+        lifecycleScope.launch {
+            playerViewModel.uiState.collect {
+                observePipState()
+            }
+        }
+    }
+
+    // <------------------------------------- PIP-Setup ------------------------------------------->
+    private fun observePipState() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode) {
+            updatePipActions()
+        }
+    }
+
+    private fun enterPiPAndSyncFlag() {
+        val isPlaying = playerViewModel.uiState.value.isPlaying
+
+        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) && (isPlaying)) {
+            isInPipMode.value = isInPictureInPictureMode
+            val params = PictureInPictureParams.Builder()
+                .setActions(getPipActions(playerViewModel.uiState.value.isPlaying))
+                .build()
+            val entered = enterPictureInPictureMode(params)
+
+            // Fallback: some devices delay or skip the callback—sync immediately
+            if (entered) {
+                // Post to next frame so the system updates state first
+                Handler(Looper.getMainLooper()).post {
+                    isInPipMode.value = isInPictureInPictureMode
+                }
+            }
+        }
+    }
+
+    private fun onResumePipAction() {
+        val isPlaying = playerViewModel.uiState.value.isPlaying
+        if(isPlaying){
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                isInPipMode.value = isInPictureInPictureMode
+            } else {
+                isInPipMode.value = false
+            }
+        }
+    }
+
+    private fun onStopPipAction() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // When entering PiP, Activity usually doesn't stop, but some OEMs do.
+            if (isInPictureInPictureMode) isInPipMode.value = true
+        }
+    }
+
     @RequiresApi(Build.VERSION_CODES.O)
-    private fun getPipActions(): List<RemoteAction> {
+    private fun getPipActions(playing: Boolean): List<RemoteAction> {
         val actions = mutableListOf<RemoteAction>()
 
-        // Pause action
-        val pauseIntent = Intent("PAUSE_ACTION").apply {
+        // <-------- Action-1 ------------->
+        // Single toggle action - shows pause icon when playing, play icon when paused
+        val toggleIntent = Intent(PIP_ACTION__PLAY_PAUSE).apply {
             setPackage(packageName)
         }
-        val pausePendingIntent = PendingIntent.getBroadcast(
+        val togglePendingIntent = PendingIntent.getBroadcast(
             this,
             0,
-            pauseIntent,
+            toggleIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val pauseIcon = Icon.createWithResource(this, android.R.drawable.ic_media_pause)
-        val pauseAction = RemoteAction(
-            pauseIcon,
-            "Pause",
-            "Pause playback",
-            pausePendingIntent
-        )
-        actions.add(pauseAction)
-
-        // Play action
-        val playIntent = Intent("PLAY_ACTION").apply {
-            setPackage(packageName)
+        // CORRECTED: Show pause icon when playing, play icon when paused
+        val icon = if (playing) {
+            Icon.createWithResource(this, android.R.drawable.ic_media_pause)
+        } else {
+            Icon.createWithResource(this, android.R.drawable.ic_media_play)
         }
-        val playPendingIntent = PendingIntent.getBroadcast(
-            this,
-            0,
-            playIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
 
-        val playIcon = Icon.createWithResource(this, android.R.drawable.ic_media_play)
-        val playAction = RemoteAction(
-            playIcon,
-            "Play",
-            "Play playback",
-            playPendingIntent
+        val label = if (playing) "Pause" else "Play"
+        val description = if (playing) "Pause playback" else "Play playback"
+
+        val toggleAction = RemoteAction(
+            icon,
+            label,
+            description,
+            togglePendingIntent
         )
-        actions.add(playAction)
+        // <-------- Action-1 ------------->
+
+        actions.add(toggleAction)
 
         return actions
     }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun updatePipActions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isInPictureInPictureMode) {
+            val params = PictureInPictureParams.Builder()
+                .setActions(getPipActions(playerViewModel.uiState.value.isPlaying))
+                .build()
+            setPictureInPictureParams(params)
+        }
+    }
+
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private fun registerPipBroadcast() {
+        val pipBroadcastFilter = IntentFilter().apply { addAction(PIP_ACTION__PLAY_PAUSE) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // For Android 13+ (API 33+)
+            registerReceiver(pipActionReceiver, pipBroadcastFilter, RECEIVER_NOT_EXPORTED)
+        } else {
+            // For older versions
+            registerReceiver(pipActionReceiver, pipBroadcastFilter)
+        }
+    }
+    // <------------------------------------- PIP-Setup ------------------------------------------->
 }
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun MainPreview() {
     TunifyAppTheme {
-        // In preview there’s no system bars, but NavigationRoot() is fine
+        // In preview, there are no system bars, but NavigationRoot() is fine
         NavigationRoot(
             isInPipMode = false,
             pipSupported = true,
