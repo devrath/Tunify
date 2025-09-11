@@ -165,8 +165,11 @@ fun RadioTabHostScreen(
 
         // ALWAYS visible: tabs
         TabRow(selectedTabIndex = selectedTabIndex.intValue) {
+            val keyboardController = LocalSoftwareKeyboardController.current
             tabItems.forEachIndexed { index, item ->
                 val selected = selectedTabIndex.intValue == index
+                radioListVm.updateSearchQuery("")
+                keyboardController?.hide()
                 Tab(
                     selected = selected,
                     onClick = {
