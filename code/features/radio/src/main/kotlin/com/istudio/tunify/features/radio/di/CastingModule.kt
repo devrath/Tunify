@@ -33,9 +33,10 @@ object CastingModule {
     @Singleton
     fun provideDevicePlayerManager(
         sessionController: VideoMediaController,
-        networkMonitor: NetworkMonitor
+        networkMonitor: NetworkMonitor,
+        @ApplicationContext context: Context
     ): DevicePlayerManager {
-        return DevicePlayerManagerImpl(sessionController,networkMonitor)
+        return DevicePlayerManagerImpl(sessionController,networkMonitor,context)
     }
 
 }

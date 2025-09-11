@@ -34,6 +34,9 @@
         <!-- CASTING -->
         <activity
             android:name=".presentation.MainActivity"
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
+            android:launchMode="singleTask"
             android:exported="true"
             android:label="@string/app_name"
             android:screenOrientation="portrait"

@@ -1,7 +1,12 @@
 package com.istudio.tunify.presentation
 
 import android.annotation.SuppressLint
+import android.app.PictureInPictureParams
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
@@ -15,16 +20,18 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.graphics.ColorUtils
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.media3.common.util.UnstableApi
 import com.istudio.tunify.appupdate.publicaccess.AppUpdateController
 import com.istudio.tunify.appupdate.ui.UpdateBanner
 import com.istudio.tunify.core.location.LocationPermissionRequester
@@ -35,21 +42,25 @@ import com.istudio.tunify.core.presentation.ui.TunifyLocationPermissionRequired
 import com.istudio.tunify.core.presentation.ui.TunifyNoConnectivity
 import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.navigation.NavigationRoot
+import com.istudio.tunify.features.radio.presentation.screens.player.PlayerViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import androidx.activity.SystemBarStyle
-import androidx.core.graphics.ColorUtils
 
+@UnstableApi
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+
     private val viewModel: MainActivityVM by viewModels()
+    private val playerViewModel: PlayerViewModel by viewModels()
 
     @Inject lateinit var appUpdateController: AppUpdateController
     private val locationRequester by lazy { LocationPermissionRequester(this) }
 
     private val updateFlowLauncher: ActivityResultLauncher<IntentSenderRequest> =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { /* optional analytics */ }
+
+    private val isInPipMode = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         splashScreen()
@@ -81,7 +92,7 @@ class MainActivity : AppCompatActivity() {
                         when (val state = mainScreenState) {
                             is MainUiState.Idle,
                             is MainUiState.Loading -> TunifyLoader()
-                            is MainUiState.Success -> NavigationRoot()
+                            is MainUiState.Success -> NavigationRoot(isInPipMode = isInPipMode.value)
                             is MainUiState.Error   -> DisplayError(state)
                             is MainUiState.NoConnectivity -> TunifyNoConnectivity(
                                 onRetry = { viewModel.syncData() }
@@ -103,49 +114,30 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun tunifyEdgeToEdge() {
-        // One-liner that works pre- and post-Android 15
-        val scrim = 0 // transparent; or use a subtle scrim if contrast is low
-        val isDarkTheme = false // or read from your theme if you have a dark mode flag
-
-        enableEdgeToEdge(
-            statusBarStyle = if (isDarkTheme) SystemBarStyle.dark(scrim) else SystemBarStyle.light(
-                scrim, /* dark icons on light bg */ ColorUtils.setAlphaComponent(0x000000, 0)
-            ),
-            navigationBarStyle = if (isDarkTheme) SystemBarStyle.dark(scrim) else SystemBarStyle.light(
-                scrim, ColorUtils.setAlphaComponent(0x000000, 0)
-            )
-        )
-    }
-
     override fun onStart() {
         super.onStart()
-
-        locationRequester.initialCheck(
-            permissionGranted = { viewModel.syncData() },
-            permissionDenied = { viewModel.displayPermissionScreen() },
-            continueRequest = {
-                locationRequester.request { outcome ->
-                    when (outcome) {
-                        LocationPermissionRequester.Outcome.Granted -> {
-                            viewModel.syncData()
-                        }
-                        LocationPermissionRequester.Outcome.Denied -> {
-                            viewModel.displayPermissionScreen()
-                        }
-                        LocationPermissionRequester.Outcome.PermanentlyDenied -> {
-                            viewModel.displayPermissionScreen()
-                        }
-                    }
-                }
-            }
-        )
+        initOnStart()
     }
 
     override fun onResume() {
         super.onResume()
         appUpdateController.resumeIfNeeded()
+        onResumePipAction()
     }
+
+    // Your trigger (works for <31)
+    @SuppressLint("MissingSuperCall")
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        enterPiPAndSyncFlag()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        onStopPipAction()
+    }
+
+
 
     @Composable
     private fun DisplayError(state: MainUiState.Error) {
@@ -171,6 +163,80 @@ class MainActivity : AppCompatActivity() {
                 .start()
         }
     }
+
+    private fun onResumePipAction() {
+        val isPlaying = playerViewModel.uiState.value.isPlaying
+        if(isPlaying){
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                isInPipMode.value = isInPictureInPictureMode
+            } else {
+                isInPipMode.value = false
+            }
+        }
+    }
+
+    private fun onStopPipAction() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // When entering PiP, Activity usually doesn't stop, but some OEMs do.
+            if (isInPictureInPictureMode) isInPipMode.value = true
+        }
+    }
+
+    private fun tunifyEdgeToEdge() {
+        // One-liner that works pre- and post-Android 15
+        val scrim = 0 // transparent; or use a subtle scrim if contrast is low
+        val isDarkTheme = false // or read from your theme if you have a dark mode flag
+
+        enableEdgeToEdge(
+            statusBarStyle = if (isDarkTheme) SystemBarStyle.dark(scrim) else SystemBarStyle.light(
+                scrim, /* dark icons on light bg */ ColorUtils.setAlphaComponent(0x000000, 0)
+            ),
+            navigationBarStyle = if (isDarkTheme) SystemBarStyle.dark(scrim) else SystemBarStyle.light(
+                scrim, ColorUtils.setAlphaComponent(0x000000, 0)
+            )
+        )
+    }
+
+    private fun enterPiPAndSyncFlag() {
+
+        val isPlaying = playerViewModel.uiState.value.isPlaying
+
+        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) && (isPlaying)) {
+            isInPipMode.value = isInPictureInPictureMode
+            val params = PictureInPictureParams.Builder().build()
+            val entered = enterPictureInPictureMode(params)
+
+            // Fallback: some devices delay or skip the callback—sync immediately
+            if (entered) {
+                // Post to next frame so the system updates state first
+                Handler(Looper.getMainLooper()).post {
+                    isInPipMode.value = isInPictureInPictureMode
+                }
+            }
+        }
+    }
+
+    private fun initOnStart() {
+        locationRequester.initialCheck(
+            permissionGranted = { viewModel.syncData() },
+            permissionDenied = { viewModel.displayPermissionScreen() },
+            continueRequest = {
+                locationRequester.request { outcome ->
+                    when (outcome) {
+                        LocationPermissionRequester.Outcome.Granted -> {
+                            viewModel.syncData()
+                        }
+                        LocationPermissionRequester.Outcome.Denied -> {
+                            viewModel.displayPermissionScreen()
+                        }
+                        LocationPermissionRequester.Outcome.PermanentlyDenied -> {
+                            viewModel.displayPermissionScreen()
+                        }
+                    }
+                }
+            }
+        )
+    }
 }
 
 @Preview(showBackground = true)
@@ -178,6 +244,6 @@ class MainActivity : AppCompatActivity() {
 fun GreetingPreview() {
     TunifyAppTheme {
         // In preview there’s no system bars, but NavigationRoot() is fine
-        NavigationRoot()
+        NavigationRoot(isInPipMode=false)
     }
 }

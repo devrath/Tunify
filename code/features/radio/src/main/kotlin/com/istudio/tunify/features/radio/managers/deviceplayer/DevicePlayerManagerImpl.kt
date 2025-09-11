@@ -1,5 +1,8 @@
 package com.istudio.tunify.features.radio.managers.deviceplayer
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
@@ -15,10 +18,15 @@ import androidx.media3.common.MediaMetadata
 import androidx.core.net.toUri
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
+import com.istudio.tunify.features.radio.R
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
 
 class DevicePlayerManagerImpl @Inject constructor(
     private val sessionController: VideoMediaController,
     private val networkMonitor: NetworkMonitor,
+    @ApplicationContext private val context: Context
 ): DevicePlayerManager {
 
     private var mediaController: MediaController? = null
@@ -45,6 +53,12 @@ class DevicePlayerManagerImpl @Inject constructor(
         }
     }
 
+    fun bitmapToByteArray(bitmap: Bitmap): ByteArray {
+        val stream = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+        return stream.toByteArray()
+    }
+
     @OptIn(UnstableApi::class)
     override fun play(
         title: String,
@@ -52,8 +66,18 @@ class DevicePlayerManagerImpl @Inject constructor(
         mediaItemUrl: String,
         isLive: Boolean
     ) {
+
+        val defaultArtwork = BitmapFactory.decodeResource(
+            context.resources,
+            com.istudio.tunify.core.presentation.designsystem.R.mipmap.ic_launcher
+        )
+
         val mediaMetadata = MediaMetadata.Builder()
             .setTitle(title)
+            .setArtworkData(
+                bitmapToByteArray(defaultArtwork),
+                MediaMetadata.PICTURE_TYPE_FRONT_COVER
+            )
             .setArtworkUri(artWork.toUri())
             .build()
         val mediaItem = MediaItem.Builder()

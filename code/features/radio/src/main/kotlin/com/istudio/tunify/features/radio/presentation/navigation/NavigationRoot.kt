@@ -3,6 +3,7 @@ package com.istudio.tunify.features.radio.presentation.navigation
 import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,7 @@ const val PLAYER_HYDRATION_SYNC_TIME = 250L
 @OptIn(UnstableApi::class)
 @Composable
 fun NavigationRoot(
+    isInPipMode: Boolean,
     modifier: Modifier = Modifier
 ) {
     val backStack = remember{ mutableStateListOf<Screen>(Screen.RadioList) }
@@ -147,6 +149,7 @@ fun NavigationRoot(
                 RadioPlayerEntry(
                     radioStation = key.radioStation,
                     isBuffering = isBuffering,
+                    isInPipMode = isInPipMode,
                     isPlayerError = isPlayerError,
                     isPlaying = isPlaying,
                     isLive = isLive,
@@ -176,6 +179,7 @@ fun NavigationRoot(
 private fun RadioPlayerEntry(
     radioStation: RadioStation,
     isPlayerError: Boolean,
+    isInPipMode: Boolean,
     isBuffering: Boolean,
     isPlaying: Boolean,
     isLive: Boolean,
@@ -204,6 +208,7 @@ private fun RadioPlayerEntry(
     PlayerScreen(
         data = radioStation,
         isPlaying = isPlaying,
+        isInPipMode = isInPipMode,
         isBuffering = isBuffering,
         isLiveStream = isLive,
         isSameNetwork = isSameNetwork,

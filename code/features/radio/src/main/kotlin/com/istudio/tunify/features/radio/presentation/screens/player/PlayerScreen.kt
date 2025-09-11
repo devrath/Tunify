@@ -36,6 +36,7 @@ fun PlayerScreen(
     modifier: Modifier = Modifier,
     data: RadioStation,
     isPlaying: Boolean = true,
+    isInPipMode: Boolean = false,
     isBuffering: Boolean = false,
     isLiveStream: Boolean = false,
     isSameNetwork: Boolean = false,
@@ -73,86 +74,94 @@ fun PlayerScreen(
             ) {
                 Spacer(modifier = Modifier.height(d.dimen16))
 
-                PlayerExtensions(
-                    isLiveStream = isLiveStream,
-                    isBuffering = isBuffering,
-                    isSameNetwork = isSameNetwork,
-                    onCastClick = onCastClick
-                )
+                if(!isInPipMode){
+                    PlayerExtensions(
+                        isLiveStream = isLiveStream,
+                        isBuffering = isBuffering,
+                        isSameNetwork = isSameNetwork,
+                        onCastClick = onCastClick
+                    )
+                }
 
-                Spacer(modifier = Modifier.height(d.dimen16))
+                if(!isInPipMode){
+                    Spacer(modifier = Modifier.height(d.dimen16))
+                }
 
                 PlayerCoverArt(data)
 
-                Spacer(modifier = Modifier.height(d.dimen24))
+                if(!isInPipMode){
+                    Spacer(modifier = Modifier.height(d.dimen24))
 
-                MarqueText(
-                    stationName = data.name,
-                    textStyle = MaterialTheme.typography.headlineMedium
-                )
+                    MarqueText(
+                        stationName = data.name,
+                        textStyle = MaterialTheme.typography.headlineMedium
+                    )
 
-                RadioLanguage(data)
-                RadioLocation(data)
+                    RadioLanguage(data)
+                    RadioLocation(data)
 
-                MarqueText(
-                    stationName = data.state,
-                    textStyle = MaterialTheme.typography.labelMedium
-                )
-            }
-
-            /* -------------------- MIDDLE: Visualizer (flex, height-safe) -------------------- */
-            BoxWithConstraints(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                val safeGap = d.dimen12
-                val diameter = (minOf(maxWidth, maxHeight) - safeGap * 2).coerceAtLeast(0.dp)
-
-                Box(
-                    modifier = Modifier
-                        .size(diameter),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AudioVisualizer(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(d.dimen24)
-                            .aspectRatio(1f)
-                            .wrapContentSize(Alignment.Center),
-                        isPlaying = isPlaying,
-                        isConnectedToInternet = isConnectedToInternet
+                    MarqueText(
+                        stationName = data.state,
+                        textStyle = MaterialTheme.typography.labelMedium
                     )
                 }
             }
 
-            /* -------------------- BOTTOM: Volume + Controls -------------------- */
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Spacer(modifier = Modifier.height(d.dimen24))
+            if(!isInPipMode){
+                /* -------------------- MIDDLE: Visualizer (flex, height-safe) -------------------- */
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val safeGap = d.dimen12
+                    val diameter = (minOf(maxWidth, maxHeight) - safeGap * 2).coerceAtLeast(0.dp)
 
-                VolumeSlider(
-                    volume = volume,
-                    onVolumeChange = onVolumeChange,
-                    isConnectedToInternet = isConnectedToInternet
-                )
+                    Box(
+                        modifier = Modifier
+                            .size(diameter),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AudioVisualizer(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(d.dimen24)
+                                .aspectRatio(1f)
+                                .wrapContentSize(Alignment.Center),
+                            isPlaying = isPlaying,
+                            isConnectedToInternet = isConnectedToInternet
+                        )
+                    }
+                }
 
-                Spacer(modifier = Modifier.height(d.dimen24))
+                /* -------------------- BOTTOM: Volume + Controls -------------------- */
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Spacer(modifier = Modifier.height(d.dimen24))
 
-                PlayerControls(
-                    data = data,
-                    onPlayPauseToggle = onPlayPauseToggle,
-                    isPlaying = isPlaying,
-                    isBuffering = isBuffering,
-                    isConnectedToInternet = isConnectedToInternet,
-                    onFavouriteChange = onFavouriteChange,
-                    sleepTimerRemainingMs = sleepTimerRemainingMs,
-                    onStartSleepTimer = onStartSleepTimer,
-                    onCancelSleepTimer = onCancelSleepTimer
-                )
+                    VolumeSlider(
+                        volume = volume,
+                        onVolumeChange = onVolumeChange,
+                        isConnectedToInternet = isConnectedToInternet
+                    )
+
+                    Spacer(modifier = Modifier.height(d.dimen24))
+
+                    PlayerControls(
+                        data = data,
+                        onPlayPauseToggle = onPlayPauseToggle,
+                        isPlaying = isPlaying,
+                        isBuffering = isBuffering,
+                        isConnectedToInternet = isConnectedToInternet,
+                        onFavouriteChange = onFavouriteChange,
+                        sleepTimerRemainingMs = sleepTimerRemainingMs,
+                        onStartSleepTimer = onStartSleepTimer,
+                        onCancelSleepTimer = onCancelSleepTimer
+                    )
+                }
             }
         }
 
