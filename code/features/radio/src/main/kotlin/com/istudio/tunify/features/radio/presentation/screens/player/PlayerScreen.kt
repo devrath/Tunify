@@ -63,7 +63,12 @@ fun PlayerScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(d.dimen24),
+                .padding(
+                    top = TunifyDimen.current.dimen30,
+                    start = TunifyDimen.current.dimen20,
+                    end = TunifyDimen.current.dimen20,
+                    bottom = TunifyDimen.current.dimen40
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
