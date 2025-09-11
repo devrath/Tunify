@@ -12,16 +12,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PictureInPictureAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ripple
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.istudio.tunify.core.presentation.ui.TunifyOneActionAlert
 import com.istudio.tunify.features.radio.R
@@ -32,18 +33,26 @@ fun PipButton(
     isPipAvailable: Boolean,
     onPipClick: () -> Unit
 ) {
-    var showDialog by remember { mutableStateOf(false) }
+    val showDialog = remember { mutableStateOf(false) }
+    val pillHeight = 26.dp
+    val iconSize   = pillHeight - 4.dp
 
-    if (showDialog) {
+    // Error dialog (unchanged)
+    if (showDialog.value) {
         TunifyOneActionAlert(
-            title = stringResource(R.string.str_pip_error_title),
-            text = stringResource(R.string.str_pip_error_message),
-            actionText = stringResource(R.string.str_action_ok),
-            onConfirmButton = { showDialog = false },
-            onDismissRequest = { showDialog = false }
+            title = stringResource(id = R.string.str_pip_error_title),
+            text = stringResource(id = R.string.str_pip_error_message),
+            actionText = stringResource(id = R.string.str_action_ok),
+            onConfirmButton = {
+                showDialog.value = false
+            },
+            onDismissRequest = {
+                showDialog.value = false
+            }
         )
     }
 
+    // Premium shell colors - matching CastButton
     val outline = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.18f)
     val enabledBrush = Brush.linearGradient(
         colors = listOf(
@@ -60,38 +69,64 @@ fun PipButton(
             MaterialTheme.colorScheme.surfaceVariant
         )
     )
-    val overlayIconTint =
-        if (isPipAvailable) MaterialTheme.colorScheme.onPrimary
-        else MaterialTheme.colorScheme.onSurfaceVariant
+    // Our overlay icon tint: readable in both light & dark - matching CastButton
+    val overlayIconTint = MaterialTheme.colorScheme.onSurfaceVariant
 
     Box(
         modifier = modifier
-            .size(40.dp)
+            .size(34.dp)
             .clip(CircleShape)
-            .background(if (isPipAvailable) enabledBrush else disabledBrush, CircleShape)
+            .background(
+                Brush.horizontalGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+                    )
+                )
+            )
             .border(1.dp, outline, CircleShape)
-            .padding(6.dp)
-            .semantics { contentDescription = "Enter Picture-in-Picture" },
+            .padding(6.dp),
         contentAlignment = Alignment.Center
     ) {
-        // Full clickable area with new ripple API
+        // Simple clickable area - matching CastButton approach
         Box(
-            Modifier
+            modifier = Modifier
                 .matchParentSize()
                 .clip(CircleShape)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(bounded = true),
+                    indication = null, // No ripple effect to match CastButton
                     onClick = {
-                        if (isPipAvailable) onPipClick() else showDialog = true
+                        if (!isPipAvailable) {
+                            showDialog.value = true
+                        } else {
+                            onPipClick()
+                        }
                     }
                 )
         )
 
+        // Our overlay icon - matching CastButton style
         Icon(
             imageVector = Icons.Outlined.PictureInPictureAlt,
-            contentDescription = null,
-            tint = overlayIconTint
+            contentDescription = "Picture in Picture",
+            tint = overlayIconTint,
+            modifier = Modifier
+                .size(iconSize - 2.dp)
+                .graphicsLayer {
+                    scaleX = 1.08f
+                    scaleY = 1.08f
+                }
         )
     }
+}
+
+
+@Preview
+@Composable
+fun PipButton_preview(){
+    PipButton(
+        isPipAvailable = true,
+        onPipClick = {}
+    )
 }
