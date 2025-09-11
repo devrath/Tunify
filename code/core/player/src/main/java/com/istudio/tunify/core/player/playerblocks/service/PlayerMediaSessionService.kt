@@ -39,6 +39,8 @@ class PlayerMediaSessionService : MediaSessionService() {
             initializeSession(intent)
             setAnalytics()
         }
+        // Handle PiP actions
+        handlePipActions(intent)
         return super.onStartCommand(intent, flags, startId)
     }
 
@@ -70,5 +72,15 @@ class PlayerMediaSessionService : MediaSessionService() {
         val mediaNotificationProvider = notificationProviderContract.createMediaNotificationProvider(this)
         mediaSession.setCustomLayout(controls)
         setMediaNotificationProvider(mediaNotificationProvider)
+    }
+
+    private fun handlePipActions(intent: Intent?) {
+        intent?.let {
+            when (it.action) {
+                "PAUSE_ACTION" -> mediaSession.player.pause()
+                "PLAY_ACTION" -> mediaSession.player.play()
+                // Add other actions as needed
+            }
+        }
     }
 }

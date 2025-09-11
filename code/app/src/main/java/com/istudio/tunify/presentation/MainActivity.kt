@@ -1,7 +1,14 @@
 package com.istudio.tunify.presentation
 
 import android.annotation.SuppressLint
+import android.app.PendingIntent
 import android.app.PictureInPictureParams
+import android.app.RemoteAction
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -13,6 +20,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -63,10 +71,38 @@ class MainActivity : AppCompatActivity() {
 
     private val isInPipMode = mutableStateOf(false)
 
+
+    private val pipActionReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                "PAUSE_ACTION" -> playerViewModel.onPlayPauseToggle()
+                "PLAY_ACTION" -> playerViewModel.onPlayPauseToggle()
+                "STOP_ACTION" -> {
+                    //playerViewModel.stop()
+                }
+            }
+        }
+    }
+
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     override fun onCreate(savedInstanceState: Bundle?) {
         splashScreen()
         super.onCreate(savedInstanceState)
         tunifyEdgeToEdge()
+
+        // Register broadcast receiver for PiP actions
+        val filter = IntentFilter().apply {
+            addAction("PAUSE_ACTION")
+            addAction("PLAY_ACTION")
+            addAction("STOP_ACTION")
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // For Android 13+ (API 33+)
+            registerReceiver(pipActionReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            // For older versions
+            registerReceiver(pipActionReceiver, filter)
+        }
 
         // Init in-app updates
         appUpdateController.init(this, updateFlowLauncher)
@@ -144,6 +180,12 @@ class MainActivity : AppCompatActivity() {
         onStopPipAction()
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        // Unregister receiver
+        unregisterReceiver(pipActionReceiver)
+    }
+
 
 
     @Composable
@@ -210,7 +252,9 @@ class MainActivity : AppCompatActivity() {
 
         if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) && (isPlaying)) {
             isInPipMode.value = isInPictureInPictureMode
-            val params = PictureInPictureParams.Builder().build()
+            val params = PictureInPictureParams.Builder()
+                .setActions(getPipActions())
+                .build()
             val entered = enterPictureInPictureMode(params)
 
             // Fallback: some devices delay or skip the callback—sync immediately
@@ -243,6 +287,53 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         )
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun getPipActions(): List<RemoteAction> {
+        val actions = mutableListOf<RemoteAction>()
+
+        // Pause action
+        val pauseIntent = Intent("PAUSE_ACTION").apply {
+            setPackage(packageName)
+        }
+        val pausePendingIntent = PendingIntent.getBroadcast(
+            this,
+            0,
+            pauseIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val pauseIcon = Icon.createWithResource(this, android.R.drawable.ic_media_pause)
+        val pauseAction = RemoteAction(
+            pauseIcon,
+            "Pause",
+            "Pause playback",
+            pausePendingIntent
+        )
+        actions.add(pauseAction)
+
+        // Play action
+        val playIntent = Intent("PLAY_ACTION").apply {
+            setPackage(packageName)
+        }
+        val playPendingIntent = PendingIntent.getBroadcast(
+            this,
+            0,
+            playIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val playIcon = Icon.createWithResource(this, android.R.drawable.ic_media_play)
+        val playAction = RemoteAction(
+            playIcon,
+            "Play",
+            "Play playback",
+            playPendingIntent
+        )
+        actions.add(playAction)
+
+        return actions
     }
 }
 

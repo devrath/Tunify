@@ -98,7 +98,7 @@ object PlayerModule {
         player: ExoPlayer,
     ): MediaSession = MediaSession.Builder(context, player)
         .setSessionActivity(sessionIntent)
-        .setCallback(PlayerMediaSessionCallback(player))
+        //.setCallback(PlayerMediaSessionCallback(player))
         .build()
 
 }
