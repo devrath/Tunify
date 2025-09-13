@@ -389,9 +389,7 @@ class PlayerViewModel @Inject constructor(
 
     // Called when there's no internet connection
     private fun noConnectivityEnvironment() {
-        _uiState.update {
-            it.copy(isSystemConnectedToInternet = false)
-        }
+        _uiState.update { it.copy(isSystemConnectedToInternet = false) }
     }
 
     private suspend fun resolveFromCache(url: String): RadioStation? {
@@ -402,16 +400,7 @@ class PlayerViewModel @Inject constructor(
         }.getOrNull()
     }
 
-    private fun isSameStationPlaying(streamUrl: String): Boolean {
-        val c = devicePlayerManager.controller()
-        return if(c!=null){
-            val currentPlayingMediaUrl = c.currentMediaItem?.localConfiguration?.uri.toString()
-            streamUrl == currentPlayingMediaUrl
-        }else{
-            false
-        }
-    }
-
+    private fun isSameStationPlaying(streamUrl: String) = devicePlayerManager.isSameStationPlaying(streamUrl)
 
     /** Start sleep timer for [durationMs]. Continues to run; auto-pauses on completion. */
     fun startSleepTimer(durationMs: Long) {

@@ -132,6 +132,16 @@ class DevicePlayerManagerImpl @Inject constructor(
         }
     }
 
+    override fun isSameStationPlaying(url: String): Boolean {
+        val controller = controller()
+        return if(controller!=null){
+            val currentPlayingMediaUrl = controller.currentMediaItem?.localConfiguration?.uri.toString()
+            url == currentPlayingMediaUrl
+        }else{
+            false
+        }
+    }
+
     override fun isSameMediaCurrentlyPlaying(mediaItemUrl: String): Boolean {
         val currentlyPlayingUrl = mediaController?.currentMediaItem?.localConfiguration?.uri.toString()
         return urlsEqual(currentlyPlayingUrl,mediaItemUrl)

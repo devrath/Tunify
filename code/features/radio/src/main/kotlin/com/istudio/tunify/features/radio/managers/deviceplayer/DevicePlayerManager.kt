@@ -23,6 +23,7 @@ interface DevicePlayerManager {
     fun readyAndPlaying(): Boolean
     fun liveNow(): Boolean
     fun captionsOn(): Boolean
+    fun isSameStationPlaying(url: String): Boolean
     fun isSameMediaCurrentlyPlaying(mediaItemUrl: String): Boolean
     fun controller(): MediaController?
     fun getCurrentlyPlayingMediaItemUrl(): String?
