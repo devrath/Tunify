@@ -41,4 +41,9 @@
     <string name="str_pip_error_title">Picture-in-Picture unavailable</string>
     <string name="str_pip_error_message">Your device or this app build doesn’t support Picture-in-Picture.</string>
 
+
+    <string name="cast_to_device">Cast to device</string>
+    <string name="pip_mode">Picture-in-Picture mode</string>
+    <string name="live_radio">Live radio</string>
+    <string name="recorded_radio">Recorded radio</string>
 </resources>
