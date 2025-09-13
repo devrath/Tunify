@@ -47,6 +47,8 @@ fun PlayerScreen(
     volume: Float = 0.7f,
     onVolumeChange: (Float) -> Unit = {},
     onPlayPauseToggle: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
     onClickCarPlay: () -> Unit, // retained for API parity
     onCastClick: () -> Unit,
     onFavouriteChange: (Boolean) -> Unit,
@@ -164,6 +166,8 @@ fun PlayerScreen(
                     PlayerControls(
                         data = data,
                         onPlayPauseToggle = onPlayPauseToggle,
+                        onPrevious = onPrevious,
+                        onNext = onNext,
                         isPlaying = isPlaying,
                         isBuffering = isBuffering,
                         isConnectedToInternet = isConnectedToInternet,
@@ -241,7 +245,9 @@ fun PlayerScreenPreview() {
             sleepTimerRemainingMs = 30000L,
             onStartSleepTimer = {},
             onCancelSleepTimer = {},
-            onPipClick = {}
+            onPipClick = {},
+            onPrevious = {},
+            onNext = {}
         )
     }
 }

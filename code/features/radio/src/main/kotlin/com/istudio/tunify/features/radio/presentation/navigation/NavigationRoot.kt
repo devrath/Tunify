@@ -171,7 +171,9 @@ fun NavigationRoot(
                     sleepTimerRemainingMs = uiState.value.sleepTimerRemainingMs,
                     onStartSleepTimer = { durationMs -> playerVm.startSleepTimer(durationMs) },
                     onCancelSleepTimer = { playerVm.cancelSleepTimer() },
-                    onPipClick = onPipClick
+                    onPipClick = onPipClick,
+                    onNext = playerVm::onNext,
+                    onPrevious = playerVm::onPrevious,
                 )
             }
         },
@@ -201,7 +203,9 @@ private fun RadioPlayerEntry(
     sleepTimerRemainingMs: Long?,
     onStartSleepTimer: (Long) -> Unit,
     onCancelSleepTimer: () -> Unit,
-    onPipClick: () -> Unit
+    onPipClick: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
 ) {
     // It is displayed on top of the screen if there is an error in playback
     TunifyErrorDialog(
@@ -229,7 +233,9 @@ private fun RadioPlayerEntry(
         sleepTimerRemainingMs = sleepTimerRemainingMs,
         onStartSleepTimer = onStartSleepTimer,
         onCancelSleepTimer = onCancelSleepTimer,
-        onPipClick = onPipClick
+        onPipClick = onPipClick,
+        onPrevious = onPrevious,
+        onNext = onNext
     )
 }
 

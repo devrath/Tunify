@@ -192,6 +192,16 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    // Called when user clicks previous action
+    fun onPrevious() {
+        TODO("Not yet implemented")
+    }
+
+    // Called when user clicks next action
+    fun onNext() {
+        TODO("Not yet implemented")
+    }
+
     // Called when user adjusts volume slider
     fun onVolumeChange(volume: Float) {
         when (_uiState.value.isCasting) {

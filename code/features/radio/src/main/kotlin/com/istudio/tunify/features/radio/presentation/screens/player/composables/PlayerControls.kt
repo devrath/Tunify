@@ -26,8 +26,8 @@ import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
 /**
  * Player controls bar:
  *  - Left: Sleep timer chip
- *  - Center: Previous | [ Play/Pause with buffering ring ] | Next
- *  - Right: Favorite toggle
+ *  - Centre: Previous | [ Play/Pause with buffering ring ] | Next
+ *  - Right: Favourite toggle
  *
  * External deps you already have:
  *  - SleepTimerChip(...)
@@ -39,6 +39,8 @@ import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
 @Composable
 fun PlayerControls(
     onPlayPauseToggle: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
     data: RadioStation,
     isPlaying: Boolean,
     isBuffering: Boolean,
@@ -98,9 +100,9 @@ fun PlayerControls(
                 isPlaying = isPlaying,
                 isBuffering = isBuffering,
                 isConnectedToInternet = isConnectedToInternet,
-                onPrevious = { /* hook up if you support prev */ },
+                onPrevious = onPrevious,
                 onPlayPause = onPlayPauseToggle,
-                onNext = { /* hook up if you support next */ },
+                onNext = onNext,
                 centerButtonSize = centerButtonSize,
                 centerIconSize = centerIconSize,
                 ringDiameter = ringDiameter,
