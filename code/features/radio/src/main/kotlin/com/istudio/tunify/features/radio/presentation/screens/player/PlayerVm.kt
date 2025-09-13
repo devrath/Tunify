@@ -6,13 +6,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.session.MediaController
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.network.observers.ConnectivityObserver
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlaybackErrorHandler
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
-import com.istudio.tunify.features.radio.domain.FetchAllPagedStationsByCountryUseCase
 import com.istudio.tunify.features.radio.domain.FetchStationByUrlUseCase
 import com.istudio.tunify.features.radio.managers.casting.CastPlayerManager
 import com.istudio.tunify.features.radio.managers.deviceplayer.DevicePlayerManager
@@ -22,7 +20,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -234,18 +231,21 @@ class PlayerViewModel @Inject constructor(
     }
 
     suspend fun getCurrentRadioStation(): RadioStation? {
-        devicePlayerManager.controller()?.let { c ->
-            val mediaItem = c.currentMediaItem
-            val localConfiguration = mediaItem?.localConfiguration
-            val currentPlayingMediaUrl = localConfiguration?.uri.toString()
-            val radioStation = resolveFromCache(currentPlayingMediaUrl)
-            return radioStation
+        val mediaUrl = devicePlayerManager.getCurrentlyPlayingMediaItemUrl()
+        return when {
+            mediaUrl != null -> resolveFromCache(mediaUrl)
+            else -> null
         }
-        return null
     }
 
     fun checkCastingNetwork() {
         _uiState.update { it.copy(isCastingOnSameNetwork = castPlayerManager.isSameNetwork()) }
+    }
+
+    fun initiateHydration() = viewModelScope.launch {
+        if (isPlayerActive()) {
+            refreshFromController()
+        }
     }
 
     /*---------------------------------------------------------------------------------------------
@@ -333,36 +333,33 @@ class PlayerViewModel @Inject constructor(
 
     // Syncing the player state with the controller
     private suspend fun syncUiFromController() {
-        val c = devicePlayerManager.controller() ?: return
-        val isPlayerPlaying = c.isPlaying && (c.playbackState == Player.STATE_READY)
-        val mediaItem = c.currentMediaItem
-        val localConfiguration = mediaItem?.localConfiguration
-        val currentPlayingMediaUrl = localConfiguration?.uri.toString()
-        val playerState =
-            if (isPlayerPlaying) PlayerState.PlayerPlaying else PlayerState.PlayerPaused
-        val isLive = c.isCurrentMediaItemLive && c.isCurrentMediaItemDynamic
-        val volume = c.volume
-        val captionsEnabled = c.currentTracks.groups.any { group ->
-            // If captions enabled and of type text
-            group.isSelected && group.type == C.TRACK_TYPE_TEXT
-        }
-        val isCastingOnSameNetwork = castPlayerManager.isSameNetwork()
-        val isCasting = castPlayerManager.isPlaying
-        val isConnected = networkMonitor.isConnected()
+        devicePlayerManager.controller() ?: return
 
-        val radioStation = getCurrentRadioStation()
+        val readyAndPlaying = devicePlayerManager.readyAndPlaying()
+        val liveNow = devicePlayerManager.liveNow()
+        val captionsOn = devicePlayerManager.captionsOn()
+        val volume = devicePlayerManager.getVolume()
+
+        val isCasting = castPlayerManager.isPlaying
+        val isCastingOnSameNetwork = castPlayerManager.isSameNetwork()
+
+        val isInternetConnected = networkMonitor.isConnected()
+
+        val station = getCurrentRadioStation()
+
+        val playerState = if (readyAndPlaying) PlayerState.PlayerPlaying else PlayerState.PlayerPaused
 
         _uiState.update {
             it.copy(
-                isPlaying = isPlayerPlaying,
+                isPlaying = readyAndPlaying,
                 playerState = playerState,
                 volume = volume,
-                isLiveStream = isLive,
-                captionsEnabled = captionsEnabled,
-                radioStation = radioStation,
+                isLiveStream = liveNow,
+                captionsEnabled = captionsOn,
+                radioStation = station,
                 isCasting = isCasting,
-                isSystemConnectedToInternet = isConnected,
                 isCastingOnSameNetwork = isCastingOnSameNetwork,
+                isSystemConnectedToInternet = isInternetConnected
             )
         }
     }

@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -70,25 +71,12 @@ fun NavigationRoot(
         (ui.playerState as? PlayerState.PlayerError)?.message
             ?: stringResource(id = R.string.str_something_went_wrong)
 
+    // ---- Hydration & Post-Hydration keep them separate
     // Hydration: refresh from controller if a session already exists (e.g., launched from notification)
-    LaunchedEffect(Unit) {
-        if (playerVm.getCurrentRadioStation() != null) {
-            playerVm.refreshFromController()
-        }
-    }
-
+    playerVm.initiateHydration()
     // Post-hydration: if playback is active and we’re not on the player, push it once
-    LaunchedEffect(Unit) {
-        delay(PLAYER_HYDRATION_SYNC_MS)
-        val alreadyOnPlayer = backStack.lastOrNull() is Screen.RadioPlayer
-        val sessionActive = playerVm.isPlayerActive()
-        val station = playerVm.getCurrentRadioStation()
-
-        if (!alreadyOnPlayer && sessionActive && station != null) {
-            backStack.add(Screen.RadioPlayer(station))
-            playerVm.refreshFromController()
-        }
-    }
+    PostHydration(backStack, playerVm)
+    // ---- Hydration & Post-Hydration keep them separate
 
     NavDisplay(
         modifier = modifier,
@@ -253,3 +241,22 @@ private fun navEntryDecorators() = listOf(
     rememberViewModelStoreNavEntryDecorator(),
     rememberSceneSetupNavEntryDecorator()
 )
+
+@UnstableApi
+@Composable
+private fun PostHydration(
+    backStack: SnapshotStateList<Screen>,
+    playerVm: PlayerViewModel
+) {
+    LaunchedEffect(Unit) {
+        delay(PLAYER_HYDRATION_SYNC_MS)
+        val alreadyOnPlayer = backStack.lastOrNull() is Screen.RadioPlayer
+        val sessionActive = playerVm.isPlayerActive()
+        val station = playerVm.getCurrentRadioStation()
+
+        if (!alreadyOnPlayer && sessionActive && station != null) {
+            backStack.add(Screen.RadioPlayer(station))
+            playerVm.refreshFromController()
+        }
+    }
+}

@@ -16,6 +16,8 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import androidx.media3.common.MediaMetadata
 import androidx.core.net.toUri
+import androidx.media3.common.C
+import androidx.media3.common.Player
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
 import com.istudio.tunify.features.radio.R
@@ -53,7 +55,7 @@ class DevicePlayerManagerImpl @Inject constructor(
         }
     }
 
-    fun bitmapToByteArray(bitmap: Bitmap): ByteArray {
+    private fun bitmapToByteArray(bitmap: Bitmap): ByteArray {
         val stream = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
         return stream.toByteArray()
@@ -106,11 +108,29 @@ class DevicePlayerManagerImpl @Inject constructor(
         mediaController?.volume = volume
     }
 
+    override fun getVolume() =mediaController?.volume ?: 0.0f
+
     override fun isPlaying(): Boolean {
         return mediaController?.isPlaying == true
     }
 
     override fun isInitialized() = mediaController != null
+
+    override fun readyAndPlaying(): Boolean {
+        return (controller()?.isPlaying == true) && (controller()?.playbackState == Player.STATE_READY)
+    }
+
+    override fun liveNow(): Boolean {
+        return (controller()?.isCurrentMediaItemLive == true) && (controller()?.isCurrentMediaItemDynamic == true)
+    }
+
+    override fun captionsOn(): Boolean {
+        val controller = controller()
+        return when {
+            controller!=null -> controller.currentTracks.groups.any { it.isSelected && it.type == C.TRACK_TYPE_TEXT }
+            else -> false
+        }
+    }
 
     override fun isSameMediaCurrentlyPlaying(mediaItemUrl: String): Boolean {
         val currentlyPlayingUrl = mediaController?.currentMediaItem?.localConfiguration?.uri.toString()
@@ -119,19 +139,10 @@ class DevicePlayerManagerImpl @Inject constructor(
 
     override fun controller() = mediaController
 
+    override fun getCurrentlyPlayingMediaItemUrl() = mediaController?.currentMediaItem?.localConfiguration?.uri.toString()
+
     private fun urlsEqual(a: String?, b: String?): Boolean {
         if (a.isNullOrBlank() || b.isNullOrBlank()) return false
         return a.trim().removeSuffix("/") .equals(b.trim().removeSuffix("/"), ignoreCase = true)
-    }
-
-    private fun playerStateListener(
-        controller: MediaController,
-        networkMonitor: NetworkMonitor,
-        onStateChanged: (Boolean, Boolean) -> Unit
-    ) = PlayerStateListener(controller,networkMonitor) { _ ->
-        // Check if the current media item is live and dynamic
-        val isLive = controller.isCurrentMediaItemLive && controller.isCurrentMediaItemDynamic
-        // Notify the caller of the current state
-        onStateChanged(controller.isPlaying, isLive)
     }
 }
