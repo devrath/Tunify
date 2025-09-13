@@ -24,6 +24,9 @@ import com.istudio.tunify.features.radio.presentation.screens.player.composables
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerControls
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerCoverArt
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerExtensions
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.PremiumNextButton
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.PremiumPlayPauseButton
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.PremiumPreviousButton
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.RadioLanguage
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.RadioLocation
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.VolumeSlider
