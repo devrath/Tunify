@@ -71,10 +71,7 @@ class PlayerViewModel @Inject constructor(
     private fun observeConnectivity() {
         connectivityObserver.observeForever { isConnected ->
             if (isConnected) {
-                _uiState.value = _uiState.value.copy(
-                    playerState = PlayerState.PlayerBuffering,
-                    isSystemConnectedToInternet = true
-                )
+                uiBuffering()
                 // Reconnect and resume playback
                 startNewMedia() // Start the media playback after reconnection
             } else {
@@ -90,21 +87,11 @@ class PlayerViewModel @Inject constructor(
         when (_uiState.value.isCasting) {
             true -> {
                 castPlayerManager.pause()
-                _uiState.update {
-                    it.copy(
-                        isPlaying = false,
-                        playerState = PlayerState.PlayerPaused
-                    )
-                }
+                uiPaused()
             }
             false -> {
                 devicePlayerManager.pause()
-                _uiState.update {
-                    it.copy(
-                        isPlaying = false,
-                        playerState = PlayerState.PlayerPaused
-                    )
-                }
+                uiPaused()
             }
         }
     }
@@ -257,20 +244,10 @@ class PlayerViewModel @Inject constructor(
         val isPlaying = castPlayerManager.isPlaying
         if (isPlaying) {
             castPlayerManager.pause()
-            _uiState.update {
-                it.copy(
-                    isPlaying = false,
-                    playerState = PlayerState.PlayerPaused
-                )
-            }
+            uiPaused()
         } else {
             castPlayerManager.resume()
-            _uiState.update {
-                it.copy(
-                    isPlaying = true,
-                    playerState = PlayerState.PlayerPlaying
-                )
-            }
+            uiPlaying()
         }
     }
 
@@ -287,17 +264,11 @@ class PlayerViewModel @Inject constructor(
     // Toggle play/pause for local ExoPlayer
     private fun toggleDevicePlayback() {
         val station = _uiState.value.radioStation ?: return
-        val url = station.streamUrl
         val isLive = _uiState.value.isLiveStream
 
         if (devicePlayerManager.isPlaying()) {
             devicePlayerManager.pause()
-            _uiState.update {
-                it.copy(
-                    isPlaying = false,
-                    playerState = PlayerState.PlayerPaused
-                )
-            }
+            uiPaused()
             return
         }
 
@@ -307,12 +278,8 @@ class PlayerViewModel @Inject constructor(
             mediaItemUrl = station.streamUrl,
             isLive = isLive
         )
-        _uiState.update {
-            it.copy(
-                isPlaying = true,
-                playerState = PlayerState.PlayerPlaying
-            )
-        }
+
+        uiPlaying()
     }
 
     // Direct playback call for local player
@@ -327,7 +294,6 @@ class PlayerViewModel @Inject constructor(
 
     // Releases local player when ViewModel is cleared
     private fun stopDevicePlayer() {
-        devicePlayerManager.pause()
         devicePlayerManager.stop()
     }
 
@@ -435,6 +401,34 @@ class PlayerViewModel @Inject constructor(
         sleepTimerJob?.cancel()
         sleepTimerJob = null
         _uiState.update { it.copy(sleepTimerRemainingMs = null) }
+    }
+
+    /*---------------------------------------------------------------------------------------------
+     * UI Updates
+     *--------------------------------------------------------------------------------------------*/
+    private fun uiBuffering() {
+        _uiState.value = _uiState.value.copy(
+            playerState = PlayerState.PlayerBuffering,
+            isSystemConnectedToInternet = true
+        )
+    }
+
+    private fun uiPaused() {
+        _uiState.update {
+            it.copy(
+                isPlaying = false,
+                playerState = PlayerState.PlayerPaused
+            )
+        }
+    }
+
+    private fun uiPlaying() {
+        _uiState.update {
+            it.copy(
+                isPlaying = true,
+                playerState = PlayerState.PlayerPlaying
+            )
+        }
     }
 }
 

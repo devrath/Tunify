@@ -101,14 +101,16 @@ class DevicePlayerManagerImpl @Inject constructor(
     }
 
     override fun stop() {
-        mediaController?.release()
+        val controller = mediaController?: return
+        controller.pause()
+        controller.stop()
     }
 
     override fun setVolume(volume: Float) {
         mediaController?.volume = volume
     }
 
-    override fun getVolume() =mediaController?.volume ?: 0.0f
+    override fun getVolume() = mediaController?.volume ?: 0.0f
 
     override fun isPlaying(): Boolean {
         return mediaController?.isPlaying == true
