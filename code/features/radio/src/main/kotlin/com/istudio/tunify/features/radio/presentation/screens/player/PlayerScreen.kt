@@ -21,6 +21,7 @@ import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
 import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.AudioVisualizer
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.MarqueText
+import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerAddOns
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerControls
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerCoverArt
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.PlayerExtensions
@@ -150,10 +151,23 @@ fun PlayerScreen(
 
                 /* -------------------- BOTTOM: Volume + Controls -------------------- */
                 Column(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Spacer(modifier = Modifier.height(d.dimen24))
+
+                    PlayerAddOns(
+                        data = data,
+                        isPlaying = isPlaying,
+                        isBuffering = isBuffering,
+                        isConnectedToInternet = isConnectedToInternet,
+                        onFavouriteChange = onFavouriteChange,
+                        sleepTimerRemainingMs = sleepTimerRemainingMs,
+                        onStartSleepTimer = onStartSleepTimer,
+                        onCancelSleepTimer = onCancelSleepTimer
+                    )
+
+                    Spacer(modifier = Modifier.height(d.dimen10))
 
                     VolumeSlider(
                         volume = volume,

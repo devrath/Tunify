@@ -64,9 +64,6 @@ fun PlayerControls(
         }
 
         val d = TunifyDimen.current
-        val sideButtonSize = (d.dimen48 * scale).coerceIn(36.dp, d.dimen48)
-        val chipHeight = (d.dimen48 * scale).coerceIn(36.dp, d.dimen48)
-
         // Central play/pause target sizes
         val centerButtonSize: Dp = (d.dimen64 * scale).coerceIn(48.dp, d.dimen64)
         val centerIconSize: Dp = (d.dimen36 * scale).coerceIn(24.dp, d.dimen36)
@@ -80,22 +77,6 @@ fun PlayerControls(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Left: Sleep timer
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .wrapContentHeight(),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                SleepTimerChip(
-                    remainingMs = sleepTimerRemainingMs,
-                    onStart = onStartSleepTimer,
-                    onCancel = onCancelSleepTimer,
-                    modifier = Modifier.height(chipHeight)
-                )
-            }
-
-            // Center cluster: Previous | [ ring + play/pause ] | Next
             MediaControlsRow(
                 isPlaying = isPlaying,
                 isBuffering = isBuffering,
@@ -108,23 +89,6 @@ fun PlayerControls(
                 ringDiameter = ringDiameter,
                 ringStroke = ringStroke
             )
-
-            // Right: Favourite
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .wrapContentHeight(),
-                contentAlignment = Alignment.CenterEnd
-            ) {
-                FavoriteHeartButton(
-                    selected = fav,
-                    onToggle = { newVal ->
-                        fav = newVal
-                        onFavouriteChange(newVal)
-                    },
-                    modifier = Modifier.size(sideButtonSize)
-                )
-            }
         }
     }
 }
@@ -144,21 +108,21 @@ private fun MediaControlsRow(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.wrapContentHeight(),
+        modifier = modifier.wrapContentHeight().fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        PremiumPreviousButton(
+        /*PremiumPreviousButton(
             enabled = isConnectedToInternet,
             isBuffering = isBuffering,
             onClick = onPrevious,
             buttonSize = TunifyDimen.current.dimen52,
             iconSize = TunifyDimen.current.dimen28
-        )
+        )*/
 
         // Center stack: indeterminate spinner *around* the play/pause button
         Box(
-            modifier = Modifier.size(ringDiameter),
+            modifier = Modifier.size(ringDiameter).fillMaxWidth().weight(1f),
             contentAlignment = Alignment.Center
         ) {
             if (isBuffering) {
@@ -180,12 +144,12 @@ private fun MediaControlsRow(
             )
         }
 
-        PremiumNextButton(
+        /*PremiumNextButton(
             enabled = isConnectedToInternet,
             isBuffering = isBuffering,
             onClick = onNext,
             buttonSize = TunifyDimen.current.dimen52,
             iconSize = TunifyDimen.current.dimen28
-        )
+        )*/
     }
 }
