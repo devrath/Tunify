@@ -1,8 +1,8 @@
 package com.istudio.tunify.di
 
 import android.os.Build
-import com.istudio.tunify.core.common.MainActivityClass
-import com.istudio.tunify.core.common.OsVersionCode
+import com.istudio.tunify.core.common.scopes.qualifiers.MainActivityClass
+import com.istudio.tunify.core.common.scopes.qualifiers.OsVersionCode
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

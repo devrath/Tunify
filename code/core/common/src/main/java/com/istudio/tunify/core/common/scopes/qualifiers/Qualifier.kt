@@ -1,4 +1,4 @@
-package com.istudio.tunify.core.common
+package com.istudio.tunify.core.common.scopes.qualifiers
 
 import javax.inject.Qualifier
 

@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import android.os.SystemClock
+import com.istudio.tunify.core.player.playerblocks.timer.SleepTimerManager
 import kotlinx.coroutines.delay
 
 @UnstableApi
@@ -32,14 +33,13 @@ import kotlinx.coroutines.delay
 class PlayerViewModel @Inject constructor(
     private val devicePlayerManager: DevicePlayerManager,   // Handles local ExoPlayer audio playback
     private val castPlayerManager: CastPlayerManager,       // Handles Google Cast playback
+    private val sleepTimerManager: SleepTimerManager,
     private val errorHandler: PlaybackErrorHandler,         // Provides error handling hooks (e.g., no connectivity)
     private val networkMonitor: NetworkMonitor,             // Checks online status before playing
     private val connectivityObserver: ConnectivityObserver, // Observe connectivity changes
     private val fetchStationByUrlUseCase: FetchStationByUrlUseCase, // Fetch station by URL
     @ApplicationContext private val context: Context        // Required for Media3 or CastPlayer initialization
 ) : ViewModel() {
-
-    private var sleepTimerJob: Job? = null
 
     // Holds the entire player screen UI state
     private val _uiState = MutableStateFlow(PlayerUiState())
@@ -54,18 +54,29 @@ class PlayerViewModel @Inject constructor(
         setupErrorHandlers()       // Configure error response callbacks
         initializeCastCallbacks()  // Set Cast session lifecycle listeners
         initializePlayer()         // Initialise the player controller and start playback
+        setupTimerListeners()
     }
 
     override fun onCleared() {
-        sleepTimerJob?.cancel()
         stopDevicePlayer()         // Ensure ExoPlayer is stopped and released
         castPlayerManager.release()// Clean up Cast resources
+        sleepTimerManager.cancelTimer()
         super.onCleared()
     }
 
     /*---------------------------------------------------------------------------------------------
      * Initialization
      *--------------------------------------------------------------------------------------------*/
+
+    private fun setupTimerListeners() {
+        viewModelScope.launch {
+            updateSleepTimer()
+        }
+
+        sleepTimerManager.setOnTimerCompleteListenerMainThread {
+            onSleepTimerComplete()
+        }
+    }
 
     // Observing the connectivity changes in real time
     private fun observeConnectivity() {
@@ -200,12 +211,7 @@ class PlayerViewModel @Inject constructor(
         if(!isSameStationPlaying(it.streamUrl)){
             // <-------------- This is a new media ------------------->
             // Stop the existing media if it's playing
-            devicePlayerManager.apply {
-                if (isPlaying()) {
-                    pause()
-                    stop()
-                }
-            }
+            devicePlayerManager.stop()
             // Clear the player states
             _uiState.value = PlayerUiState()
             // Set the new radio station
@@ -301,18 +307,17 @@ class PlayerViewModel @Inject constructor(
     private suspend fun syncUiFromController() {
         devicePlayerManager.controller() ?: return
 
+        // Device Player
         val readyAndPlaying = devicePlayerManager.readyAndPlaying()
         val liveNow = devicePlayerManager.liveNow()
         val captionsOn = devicePlayerManager.captionsOn()
         val volume = devicePlayerManager.getVolume()
-
+        // Cast Player
         val isCasting = castPlayerManager.isPlaying
         val isCastingOnSameNetwork = castPlayerManager.isSameNetwork()
-
+        // Others
         val isInternetConnected = networkMonitor.isConnected()
-
         val station = getCurrentRadioStation()
-
         val playerState = if (readyAndPlaying) PlayerState.PlayerPlaying else PlayerState.PlayerPaused
 
         _uiState.update {
@@ -368,39 +373,37 @@ class PlayerViewModel @Inject constructor(
 
     private fun isSameStationPlaying(streamUrl: String) = devicePlayerManager.isSameStationPlaying(streamUrl)
 
-    /** Start sleep timer for [durationMs]. Continues to run; auto-pauses on completion. */
-    fun startSleepTimer(durationMs: Long) {
-        // cancel any existing timer
-        sleepTimerJob?.cancel()
 
-        val endAt = SystemClock.elapsedRealtime() + durationMs
-        sleepTimerJob = viewModelScope.launch {
-            while (true) {
-                val remaining = endAt - SystemClock.elapsedRealtime()
-                if (remaining > 0) {
-                    _uiState.update { it.copy(sleepTimerRemainingMs = remaining) }
-                    delay(1_000)
-                } else {
-                    _uiState.update { it.copy(sleepTimerRemainingMs = 0L) }
-                    // Pause playback when we hit zero (don't stop)
-                    when (_uiState.value.isCasting) {
-                        true  -> castPlayerManager.pause()
-                        false -> devicePlayerManager.pause()
-                    }
-                    _uiState.update {
-                        it.copy(isPlaying = false, playerState = PlayerState.PlayerPaused, sleepTimerRemainingMs = null)
-                    }
-                    break
-                }
-            }
+    /*---------------------------------------------------------------------------------------------
+     * Timer Updates
+     *--------------------------------------------------------------------------------------------*/
+
+    // START-TIMER
+    fun startSleepTimer(durationMs: Long) {
+        sleepTimerManager.startTimer(durationMs)
+    }
+
+    // UPDATE-TIMER
+    private fun updateSleepTimer() = viewModelScope.launch {
+        sleepTimerManager.remainingTimeMs.collect { remainingMs ->
+            _uiState.update { it.copy(sleepTimerRemainingMs = remainingMs) }
         }
     }
 
-    /** Cancel any running sleep timer. */
+    // CANCEL-TIMER
     fun cancelSleepTimer() {
-        sleepTimerJob?.cancel()
-        sleepTimerJob = null
-        _uiState.update { it.copy(sleepTimerRemainingMs = null) }
+        sleepTimerManager.cancelTimer()
+    }
+
+    // COMPLETE-TIMER
+    private fun onSleepTimerComplete() {
+        when (_uiState.value.isCasting) {
+            true -> castPlayerManager.pause()
+            false -> devicePlayerManager.pause()
+        }
+        _uiState.update {
+            it.copy(isPlaying = false, playerState = PlayerState.PlayerPaused)
+        }
     }
 
     /*---------------------------------------------------------------------------------------------

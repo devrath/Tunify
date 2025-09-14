@@ -10,9 +10,8 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.session.MediaSession
-import com.istudio.tunify.core.common.MainActivityClass
+import com.istudio.tunify.core.common.scopes.qualifiers.MainActivityClass
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlaybackErrorHandler
-import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerMediaSessionCallback
 import com.istudio.tunify.core.player.playerblocks.policies.CustomLoadErrorHandlingPolicy
 import dagger.Module
 import dagger.Provides
