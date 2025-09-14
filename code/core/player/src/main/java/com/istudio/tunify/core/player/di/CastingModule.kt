@@ -1,4 +1,4 @@
-package com.istudio.tunify.features.radio.di
+package com.istudio.tunify.core.player.di
 
 import android.content.Context
 import androidx.annotation.OptIn
