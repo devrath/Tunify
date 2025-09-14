@@ -1,4 +1,4 @@
-package com.istudio.tunify.core.player.playerblocks.timer
+package com.istudio.tunify.core.player.playerblocks.managers.timer
 
 import android.os.SystemClock
 import com.istudio.tunify.core.common.scopes.qualifiers.ApplicationScope

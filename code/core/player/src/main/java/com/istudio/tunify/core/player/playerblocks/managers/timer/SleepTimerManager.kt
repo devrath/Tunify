@@ -1,4 +1,4 @@
-package com.istudio.tunify.core.player.playerblocks.timer
+package com.istudio.tunify.core.player.playerblocks.managers.timer
 
 import kotlinx.coroutines.flow.StateFlow
 

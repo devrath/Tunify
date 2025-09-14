@@ -7,8 +7,8 @@ import com.istudio.tunify.core.player.playerblocks.controllers.VideoMediaControl
 import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
 import com.istudio.tunify.features.radio.managers.casting.CastPlayerManager
 import com.istudio.tunify.features.radio.managers.casting.CastPlayerManagerImpl
-import com.istudio.tunify.features.radio.managers.deviceplayer.DevicePlayerManager
-import com.istudio.tunify.features.radio.managers.deviceplayer.DevicePlayerManagerImpl
+import com.istudio.tunify.core.player.playerblocks.managers.deviceplayer.DevicePlayerManager
+import com.istudio.tunify.core.player.playerblocks.managers.deviceplayer.DevicePlayerManagerImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

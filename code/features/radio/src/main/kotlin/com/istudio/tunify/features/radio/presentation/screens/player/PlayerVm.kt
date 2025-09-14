@@ -13,7 +13,7 @@ import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
 import com.istudio.tunify.features.radio.domain.FetchStationByUrlUseCase
 import com.istudio.tunify.features.radio.managers.casting.CastPlayerManager
-import com.istudio.tunify.features.radio.managers.deviceplayer.DevicePlayerManager
+import com.istudio.tunify.core.player.playerblocks.managers.deviceplayer.DevicePlayerManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import android.os.SystemClock
-import com.istudio.tunify.core.player.playerblocks.timer.SleepTimerManager
+import com.istudio.tunify.core.player.playerblocks.managers.timer.SleepTimerManager
 import kotlinx.coroutines.delay
 
 @UnstableApi

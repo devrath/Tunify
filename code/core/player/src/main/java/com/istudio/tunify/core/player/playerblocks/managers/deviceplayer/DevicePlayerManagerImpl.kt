@@ -1,29 +1,27 @@
-package com.istudio.tunify.features.radio.managers.deviceplayer
+package com.istudio.tunify.core.player.playerblocks.managers.deviceplayer
 
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import androidx.annotation.OptIn
+import androidx.core.net.toUri
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import com.istudio.tunify.core.player.Constants.areSupportedMimeTypes
+import com.istudio.tunify.core.player.R
+import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerStateListener
 import com.istudio.tunify.core.player.playerblocks.controllers.VideoMediaController
+import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
-import androidx.media3.common.MediaMetadata
-import androidx.core.net.toUri
-import androidx.media3.common.C
-import androidx.media3.common.Player
-import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
-import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
-import com.istudio.tunify.features.radio.R
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.ByteArrayOutputStream
-import java.nio.ByteBuffer
+import javax.inject.Inject
 
 class DevicePlayerManagerImpl @Inject constructor(
     private val sessionController: VideoMediaController,
@@ -71,7 +69,7 @@ class DevicePlayerManagerImpl @Inject constructor(
 
         val defaultArtwork = BitmapFactory.decodeResource(
             context.resources,
-            com.istudio.tunify.core.presentation.designsystem.R.mipmap.ic_launcher
+            R.drawable.pip_icon
         )
 
         val mediaMetadata = MediaMetadata.Builder()

@@ -1,4 +1,4 @@
-package com.istudio.tunify.features.radio.managers.deviceplayer
+package com.istudio.tunify.core.player.playerblocks.managers.deviceplayer
 
 import androidx.media3.session.MediaController
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
