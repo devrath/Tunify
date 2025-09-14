@@ -1,4 +1,4 @@
-package com.istudio.tunify.features.radio.managers.casting
+package com.istudio.tunify.core.player.playerblocks.managers.casting
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -12,7 +12,6 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
-import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.player.Constants.areSupportedMimeTypes
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -22,17 +21,20 @@ class CastPlayerManagerImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : CastPlayerManager {
 
-    override var onCastAvailable: (RadioStation) -> Unit = {}
+    override var onCastAvailable: () -> Unit = {}
     override var onCastUnavailable: () -> Unit = {}
 
     private val castPlayer by lazy { CastPlayer(CastContext.getSharedInstance(context)) }
 
-    private var currentRadioStation: RadioStation? = null
+    private var currentStreamUrl: String = ""
+    private var currentTitle: String = ""
+    private var currentArtworkUrl: String = ""
+    private var currentArtist: String = ""
 
     init {
         castPlayer.setSessionAvailabilityListener(object : SessionAvailabilityListener {
             override fun onCastSessionAvailable() {
-                currentRadioStation?.let(onCastAvailable)
+                onCastAvailable()
             }
 
             override fun onCastSessionUnavailable() {
@@ -47,13 +49,16 @@ class CastPlayerManagerImpl @Inject constructor(
     override val isPlaying: Boolean
         get() = castPlayer.isPlaying
 
-    override fun setRadioStation(station: RadioStation) {
-        currentRadioStation = station
+    override fun setMediaInfo(streamUrl: String, title: String, artworkUrl: String, artist: String) {
+        currentStreamUrl = streamUrl
+        currentTitle = title
+        currentArtworkUrl = artworkUrl
+        currentArtist = artist
     }
 
-    override fun play(station: RadioStation) {
-        currentRadioStation = station
-        castPlayer.setMediaItem(buildMediaItem(station))
+    override fun play() {
+        val mediaItem = buildMediaItem(currentStreamUrl, currentTitle, currentArtworkUrl, currentArtist)
+        castPlayer.setMediaItem(mediaItem)
         castPlayer.prepare()
         castPlayer.play()
     }
@@ -74,39 +79,32 @@ class CastPlayerManagerImpl @Inject constructor(
         castPlayer.release()
     }
 
-    // This function checks if the device and cast player are on the same network
     override fun isSameNetwork(): Boolean {
         val castSession = getCastSession()
         val localIp = getLocalDeviceIp()
-
-        // Cast player session may not be available at the time
         val castDeviceIp = castSession?.castDevice?.inetAddress?.hostAddress
-
-        // Compare local IP and cast device IP (both are Strings now)
         return localIp == castDeviceIp
     }
 
-    private fun buildMediaItem(station: RadioStation): MediaItem {
-        val mimeType = areSupportedMimeTypes(station.streamUrl)
+    private fun buildMediaItem(streamUrl: String, title: String, artworkUrl: String, artist: String): MediaItem {
+        val mimeType = areSupportedMimeTypes(streamUrl)
         return MediaItem.Builder()
-            .setUri(station.streamUrl)
+            .setUri(streamUrl)
             .setMimeType(mimeType)
             .setMediaMetadata(
                 MediaMetadata.Builder()
-                    .setTitle(station.name)
-                    .setArtworkUri(station.favicon.toUri())
-                    .setArtist(station.country)
+                    .setTitle(title)
+                    .setArtworkUri(artworkUrl.toUri())
+                    .setArtist(artist)
                     .build()
             ).build()
     }
 
-    // Get the current CastSession from CastContext
     private fun getCastSession(): CastSession? {
         val sessionManager = CastContext.getSharedInstance(context).sessionManager
         return sessionManager.currentCastSession
     }
 
-    // Get the local device's IP address
     @SuppressLint("ServiceCast")
     private fun getLocalDeviceIp(): String? {
         val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
@@ -115,7 +113,6 @@ class CastPlayerManagerImpl @Inject constructor(
         return intToIp(ip)
     }
 
-    // Convert IP address from int to string format
     @SuppressLint("DefaultLocale")
     private fun intToIp(ipInt: Int): String {
         return String.format(

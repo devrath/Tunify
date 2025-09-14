@@ -38,6 +38,8 @@ dependencies {
     implementation(projects.core.common)
 
     implementation(libs.bundles.androidx.media3)
+    // Media Casting
+    implementation(libs.bundles.media.casting)
 
     // Guava
     implementation(libs.kotlinx.coroutines.guava)

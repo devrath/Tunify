@@ -1,19 +1,17 @@
-package com.istudio.tunify.features.radio.managers.casting
-
-import com.istudio.tunify.core.model.RadioStation
+package com.istudio.tunify.core.player.playerblocks.managers.casting
 
 interface CastPlayerManager {
     val isAvailable: Boolean
     val isPlaying: Boolean
 
-    fun setRadioStation(station: RadioStation)
-    fun play(station: RadioStation)
+    fun setMediaInfo(streamUrl: String, title: String, artworkUrl: String, artist: String)
+    fun play()
     fun pause()
     fun resume()
     fun setVolume(volume: Float)
     fun release()
     fun isSameNetwork(): Boolean
 
-    var onCastAvailable: (RadioStation) -> Unit
+    var onCastAvailable: () -> Unit
     var onCastUnavailable: () -> Unit
 }
