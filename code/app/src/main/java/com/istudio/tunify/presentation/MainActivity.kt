@@ -42,7 +42,9 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
+import com.istudio.tunify.BuildConfig
 import com.istudio.tunify.appupdate.publicaccess.AppUpdateController
+import com.istudio.tunify.appupdate.publicaccess.UpdateStrategy
 import com.istudio.tunify.appupdate.ui.UpdateBanner
 import com.istudio.tunify.core.common.TunifyConstants.PIP_ACTION__PLAY_PAUSE
 import com.istudio.tunify.core.common.isPipAvailableNow
@@ -221,6 +223,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun initOnStart() {
+
+        updateCheck()
+
         locationRequester.initialCheck(
             permissionGranted = { viewModel.syncData() },
             permissionDenied = { viewModel.displayPermissionScreen() },
@@ -240,6 +245,15 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         )
+    }
+
+    private fun updateCheck() {
+        val strategy = if (BuildConfig.DEBUG) {
+            UpdateStrategy(immediateMinPriority = 0, flexibleMinStalenessDays = 0)
+        } else {
+            UpdateStrategy(immediateMinPriority = 4, flexibleMinStalenessDays = 5)
+        }
+        appUpdateController.checkForUpdate(strategy)
     }
 
     private fun listenToPlayerStates() {
