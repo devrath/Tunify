@@ -206,7 +206,7 @@ private fun RadioPlayerEntry(
     // Display a transient error dialog over the player if playback failed
     TunifyErrorDialog(
         isPlayerError = isPlayerError,
-        errorMessage = errorMessage,
+        errorMessage = stringResource(id = R.string.str_station_not_available),
         nextActionMessage = stringResource(id = R.string.str_try_another_station),
         onDismiss = onErrorDismiss
     )
