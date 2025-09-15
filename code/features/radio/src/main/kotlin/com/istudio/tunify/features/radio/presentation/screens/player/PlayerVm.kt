@@ -28,8 +28,6 @@ import javax.inject.Inject
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
     private val playerStrategyContext: PlayerStrategyContext,
-    private val devicePlayerManager: DevicePlayerManager,
-    private val castPlayerManager: CastPlayerManager,
     private val sleepTimerManager: SleepTimerManager,
     private val errorHandler: PlaybackErrorHandler,
     private val networkMonitor: NetworkMonitor,
@@ -114,7 +112,7 @@ class PlayerViewModel @Inject constructor(
     }
 
     private suspend fun initializeDeviceController() {
-        devicePlayerManager.initializeController(
+        playerStrategyContext.initializeDeviceController(
             onStateChanged = { isPlaying, isLive ->
                 _uiState.update {
                     it.copy(
@@ -130,14 +128,16 @@ class PlayerViewModel @Inject constructor(
     }
 
     private fun initializeCastCallbacks() {
-        castPlayerManager.onCastAvailable = {
-            playerStrategyContext.selectStrategy(true)
-            _uiState.update { it.copy(isCasting = true) }
-        }
-        castPlayerManager.onCastUnavailable = {
-            playerStrategyContext.selectStrategy(false)
-            _uiState.update { it.copy(isCasting = false) }
-        }
+        playerStrategyContext.initializeCastCallbacks(
+            onCastAvailable = {
+                playerStrategyContext.selectStrategy(true)
+                _uiState.update { it.copy(isCasting = true) }
+            },
+            onCastUnavailable = {
+                playerStrategyContext.selectStrategy(false)
+                _uiState.update { it.copy(isCasting = false) }
+            }
+        )
     }
 
     /*---------------------------------------------------------------------------------------------

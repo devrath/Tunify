@@ -1,6 +1,7 @@
 package com.istudio.tunify.core.player.playerblocks.managers.strategy
 
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlaybackErrorHandler
+import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.core.player.playerblocks.managers.casting.CastPlayerManager
 import javax.inject.Inject
 
@@ -51,4 +52,19 @@ class CastPlayerStrategy @Inject constructor(
         castPlayerManager.setMediaInfo(streamUrl,title,artworkUrl,artist)
     }
 
+    override suspend fun initializeController(
+        onStateChanged: (Boolean, Boolean) -> Unit,
+        onPlayerStateChanged: (PlayerState) -> Unit
+    ) {
+        // Cast strategy might not need this, or could handle it differently
+        // For now, we'll leave it empty since casting initialization is different
+    }
+
+    override fun setCastAvailabilityCallbacks(
+        onCastAvailable: () -> Unit,
+        onCastUnavailable: () -> Unit
+    ) {
+        castPlayerManager.onCastAvailable = onCastAvailable
+        castPlayerManager.onCastUnavailable = onCastUnavailable
+    }
 }

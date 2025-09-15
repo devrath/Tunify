@@ -1,5 +1,6 @@
 package com.istudio.tunify.core.player.playerblocks.managers.strategy
 
+import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import javax.inject.Inject
 
 class PlayerStrategyContext @Inject constructor(
@@ -31,5 +32,19 @@ class PlayerStrategyContext @Inject constructor(
 
     fun setMediaInfoForCasting(streamUrl: String, title: String, artworkUrl: String, artist: String){
         castStrategy.isCastingSameNetwork()
+    }
+
+    suspend fun initializeDeviceController(
+        onStateChanged: (Boolean, Boolean) -> Unit,
+        onPlayerStateChanged: (PlayerState) -> Unit
+    ) {
+        deviceStrategy.initializeController(onStateChanged, onPlayerStateChanged)
+    }
+
+    fun initializeCastCallbacks(
+        onCastAvailable: () -> Unit,
+        onCastUnavailable: () -> Unit
+    ) {
+        castStrategy.setCastAvailabilityCallbacks(onCastAvailable, onCastUnavailable)
     }
 }

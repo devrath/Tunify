@@ -1,6 +1,7 @@
 package com.istudio.tunify.core.player.playerblocks.managers.strategy
 
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlaybackErrorHandler
+import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.core.player.playerblocks.managers.deviceplayer.DevicePlayerManager
 import javax.inject.Inject
 
@@ -55,5 +56,19 @@ class DevicePlayerStrategy @Inject constructor(
     override fun isSameStationPlaying(url: String) = devicePlayerManager.isSameStationPlaying(url)
 
     fun isInitilized() = devicePlayerManager.isInitialized()
+
+    override suspend fun initializeController(
+        onStateChanged: (Boolean, Boolean) -> Unit,
+        onPlayerStateChanged: (PlayerState) -> Unit
+    ) {
+        devicePlayerManager.initializeController(onStateChanged, onPlayerStateChanged)
+    }
+
+    override fun setCastAvailabilityCallbacks(
+        onCastAvailable: () -> Unit,
+        onCastUnavailable: () -> Unit
+    ) {
+        // Device strategy doesn't handle cast callbacks, so these can be empty
+    }
 
 }
