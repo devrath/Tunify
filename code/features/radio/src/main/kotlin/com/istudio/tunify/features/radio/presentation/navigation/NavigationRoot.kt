@@ -60,7 +60,6 @@ fun NavigationRoot(
     val isPlaying = ui.playerState is PlayerState.PlayerPlaying
     val isLive = ui.isLiveStream
     val volume = ui.volume
-    val isCastingOnSameNetwork = ui.isCastingOnSameNetwork
 
     // Connectivity
     val systemConnected = ui.isSystemConnectedToInternet
@@ -151,7 +150,6 @@ fun NavigationRoot(
                     isBuffering = isBuffering,
                     isPlaying = isPlaying,
                     isLive = isLive,
-                    isSameNetwork = isCastingOnSameNetwork,
                     isConnectedToInternet = isConnectedToInternet,
                     pipSupported = pipSupported,
                     errorMessage = errorMessage,
@@ -185,7 +183,6 @@ private fun RadioPlayerEntry(
     isBuffering: Boolean,
     isPlaying: Boolean,
     isLive: Boolean,
-    isSameNetwork: Boolean,
     isConnectedToInternet: Boolean,
     pipSupported: Boolean,
     errorMessage: String?,
@@ -218,7 +215,6 @@ private fun RadioPlayerEntry(
         isBuffering = isBuffering,
         pipSupported = pipSupported,
         isLiveStream = isLive,
-        isSameNetwork = isSameNetwork,
         volume = volume,
         isConnectedToInternet = isConnectedToInternet,
         onVolumeChange = onVolumeChange,

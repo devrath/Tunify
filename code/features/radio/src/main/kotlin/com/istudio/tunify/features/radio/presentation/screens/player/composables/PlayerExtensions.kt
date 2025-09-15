@@ -24,7 +24,6 @@ import com.istudio.tunify.features.radio.R
 fun PlayerExtensions(
     isLiveStream: Boolean,
     isBuffering: Boolean,
-    isSameNetwork: Boolean,
     pipSupported: Boolean,
     onPipClick: () -> Unit,
     onCastClick: () -> Unit
@@ -65,7 +64,6 @@ fun PlayerExtensions(
         ) {
             CastButton(
                 modifier = Modifier.size(32.dp),
-                isSameNetwork = isSameNetwork,
                 onCastClick = onCastClick
             )
         }

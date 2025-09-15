@@ -42,7 +42,6 @@ fun PlayerScreen(
     isInPipMode: Boolean = false,
     isBuffering: Boolean = false,
     isLiveStream: Boolean = false,
-    isSameNetwork: Boolean = false,
     isConnectedToInternet: Boolean = false,
     pipSupported: Boolean,
     volume: Float = 0.7f,
@@ -91,7 +90,6 @@ fun PlayerScreen(
                         isLiveStream = isLiveStream,
                         isBuffering = isBuffering,
                         pipSupported = pipSupported,
-                        isSameNetwork = isSameNetwork,
                         onCastClick = onCastClick,
                         onPipClick = onPipClick
                     )
@@ -254,7 +252,6 @@ fun PlayerScreenPreview() {
             onClickCarPlay = {},
             onCastClick = {},
             onFavouriteChange = {},
-            isSameNetwork = true,
             isConnectedToInternet = true,
             sleepTimerRemainingMs = 30000L,
             onStartSleepTimer = {},

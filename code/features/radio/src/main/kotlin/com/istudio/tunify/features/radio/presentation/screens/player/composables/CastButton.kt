@@ -34,26 +34,8 @@ import com.istudio.tunify.features.radio.R
 @Composable
 fun CastButton(
     modifier: Modifier = Modifier,
-    isSameNetwork: Boolean,
     onCastClick: () -> Unit
 ) {
-    val showDialog = remember { mutableStateOf(false) }
-
-    // Error dialog (unchanged)
-    if (showDialog.value) {
-        TunifyOneActionAlert(
-            title = stringResource(id = R.string.str_casting_error_title),
-            text = stringResource(id = R.string.str_casting_error_message),
-            actionText = stringResource(id = R.string.str_action_ok),
-            onConfirmButton = {
-                showDialog.value = false
-            },
-            onDismissRequest = {
-                showDialog.value = false
-            }
-        )
-    }
-
     // Premium shell colors
     val outline = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.18f)
     val enabledBrush = Brush.linearGradient(
@@ -71,16 +53,12 @@ fun CastButton(
             MaterialTheme.colorScheme.surfaceVariant
         )
     )
-    // Our overlay icon tint: readable in both light & dark
-    val overlayIconTint =
-        if (isSameNetwork) MaterialTheme.colorScheme.onPrimary
-        else MaterialTheme.colorScheme.onSurfaceVariant
 
     Box(
         modifier = modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(if (isSameNetwork) enabledBrush else disabledBrush, CircleShape)
+            .background(disabledBrush, CircleShape)
             .border(1.dp, outline, CircleShape)
             .padding(6.dp),
         contentAlignment = Alignment.Center
@@ -103,11 +81,7 @@ fun CastButton(
                     routeSelector = selector
 
                     setOnClickListener {
-                        if (!isSameNetwork) {
-                            showDialog.value = true
-                        } else {
-                            onCastClick()
-                        }
+                        onCastClick()
                     }
 
                     // Hide the native icon so we can draw our own with correct contrast
@@ -131,7 +105,6 @@ fun CastButton(
         Icon(
             imageVector = Icons.Outlined.Cast,
             contentDescription = "Casting",
-            tint = overlayIconTint
         )
     }
 }
