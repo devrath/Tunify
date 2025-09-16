@@ -7,7 +7,6 @@ import android.net.wifi.WifiManager
 import androidx.core.net.toUri
 import androidx.media3.cast.CastPlayer
 import androidx.media3.cast.SessionAvailabilityListener
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
@@ -72,46 +71,19 @@ class CastPlayerManagerImpl @Inject constructor(
         castPlayer.play()
     }
 
-    override fun stop() {
-        castPlayer.pause()
-        castPlayer.stop()
-    }
-
     override fun setVolume(volume: Float) {
         castPlayer.volume = volume
     }
 
-    override fun getVolume() = castPlayer.volume
-
     override fun release() {
         castPlayer.release()
     }
-
-    override fun readyAndPlaying() = castPlayer.isPlaying
 
     override fun isSameNetwork(): Boolean {
         val castSession = getCastSession()
         val localIp = getLocalDeviceIp()
         val castDeviceIp = castSession?.castDevice?.inetAddress?.hostAddress
         return localIp == castDeviceIp
-    }
-
-    override fun isSameStationPlaying(url: String): Boolean {
-        val currentPlayingUrl = getCurrentlyPlayingMediaItemUrl()
-        return urlsEqual(currentPlayingUrl, url)
-    }
-
-    override fun liveNow() = castPlayer.isCurrentMediaItemLive && castPlayer.isCurrentMediaItemDynamic
-
-    override fun captionsOn() = castPlayer.currentTracks.groups.any { it.isSelected && it.type == C.TRACK_TYPE_TEXT }
-
-    override fun getCurrentlyPlayingMediaItemUrl(): String {
-        return castPlayer.currentMediaItem?.localConfiguration?.uri?.toString() ?: ""
-    }
-
-    private fun urlsEqual(a: String?, b: String?): Boolean {
-        if (a.isNullOrBlank() || b.isNullOrBlank()) return false
-        return a.trim().removeSuffix("/").equals(b.trim().removeSuffix("/"), ignoreCase = true)
     }
 
     private fun buildMediaItem(streamUrl: String, title: String, artworkUrl: String, artist: String): MediaItem {

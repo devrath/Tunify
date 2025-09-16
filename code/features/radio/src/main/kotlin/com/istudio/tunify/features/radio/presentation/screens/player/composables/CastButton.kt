@@ -34,6 +34,7 @@ import com.istudio.tunify.features.radio.R
 @Composable
 fun CastButton(
     modifier: Modifier = Modifier,
+    isSameNetwork: Boolean,
     onCastClick: () -> Unit
 ) {
     // Premium shell colors
@@ -53,12 +54,16 @@ fun CastButton(
             MaterialTheme.colorScheme.surfaceVariant
         )
     )
+    // Our overlay icon tint: readable in both light & dark
+    val overlayIconTint =
+        if (isSameNetwork) MaterialTheme.colorScheme.onPrimary
+        else MaterialTheme.colorScheme.onSurfaceVariant
 
     Box(
         modifier = modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(disabledBrush, CircleShape)
+            .background(if (isSameNetwork) enabledBrush else disabledBrush, CircleShape)
             .border(1.dp, outline, CircleShape)
             .padding(6.dp),
         contentAlignment = Alignment.Center
@@ -105,6 +110,7 @@ fun CastButton(
         Icon(
             imageVector = Icons.Outlined.Cast,
             contentDescription = "Casting",
+            tint = overlayIconTint
         )
     }
 }
