@@ -1,16 +1,16 @@
 [versions]
 # Kotlin and AGP
-agp = "8.13.2"
+agp = "9.2.1"
 appUpdate = "2.1.0"
 appUpdateKtx = "2.1.0"
 foundation = "1.8.3"
-kotlin = "2.0.21"
-ksp = "2.0.21-1.0.28"
+kotlin = "2.2.10"
+ksp = "2.2.10-2.0.2"
 jetbrainsKotlinJvm = "2.0.21"
 org-jetbrains-kotlin-jvm = "1.9.22"
 
 # Hilt
-hilt = "2.51.1"
+hilt = "2.60"
 lifecycleViewmodelCompose = "2.8.0"
 hiltNavigationComposeVersion = "1.2.0"
 
@@ -29,7 +29,7 @@ materialIconsExtended = "1.6.3"
 material3-window-size = "1.1.1"
 
 # Room
-room = "2.6.1"
+room = "2.7.2"
 
 # Paging
 pagingCompose = "3.3.6"
