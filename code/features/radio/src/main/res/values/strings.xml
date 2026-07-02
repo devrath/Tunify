@@ -5,6 +5,8 @@
     <string name="str_action_ok">OK</string>
     <string name="str_action_play">Play</string>
     <string name="str_action_pause">Pause</string>
+    <string name="str_action_previous">Previous</string>
+    <string name="str_action_next">Next</string>
     <string name="str_language">Language</string>
     <string name="str_location">Location</string>
     <string name="str_flag">flag</string>

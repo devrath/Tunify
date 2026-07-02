@@ -48,7 +48,6 @@ dependencies {
     implementation(projects.core.presentation.ui)
     implementation(projects.core.network)
     implementation(projects.core.model)
-    implementation(projects.core.domain)
     implementation(projects.core.database)
     implementation(projects.core.logger)
     implementation(projects.core.preferences)
@@ -82,6 +81,7 @@ dependencies {
 
     // Testing
     testImplementation(libs.junit)
+    testImplementation(libs.bundles.serialization)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }

@@ -1,9 +1,18 @@
 package com.istudio.tunify.core.database.entities
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "radio_stations")
+@Entity(
+    tableName = "radio_stations",
+    indices = [
+        Index("country"),
+        Index("language"),
+        Index("streamUrl"),
+        Index("isFavourite")
+    ]
+)
 data class RadioStationEntity(
     @PrimaryKey val id: String,
     val name: String,

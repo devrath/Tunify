@@ -33,11 +33,13 @@ android {
     kotlinOptions {
         jvmTarget = libs.versions.jvmTarget.get()
     }
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 dependencies {
     // Project
-    implementation(projects.core.domain)
     implementation(projects.core.preferences)
     implementation(projects.core.common)
 

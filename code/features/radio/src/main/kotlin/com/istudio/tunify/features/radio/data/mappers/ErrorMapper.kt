@@ -1,6 +1,7 @@
 package com.istudio.tunify.features.radio.data.mappers
 
 import android.content.Context
+import com.istudio.tunify.core.common.error.AppErrorException
 import com.istudio.tunify.features.radio.R
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -13,6 +14,11 @@ data class UiError(
 )
 
 fun Throwable.toUiError(ctx: Context): UiError = when (this) {
+    is AppErrorException -> UiError(
+        code = appError.code,
+        message = appError.userMessage,
+        details = appError.cause?.localizedMessage
+    )
     is UnknownHostException -> UiError(
         code = ctx.getString(R.string.err_offline_code),
         message = ctx.getString(R.string.err_offline_message),

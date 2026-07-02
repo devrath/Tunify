@@ -17,7 +17,7 @@ data class RadioStationDto(
     val tags: String,
     val country: String,
     @SerialName("countrycode") val countryCode: String,
-    @SerialName("iso_3166_2") val isoRegionCode: String,
+    @SerialName("iso_3166_2") val isoRegionCode: String?,
     val state: String,
     val language: String,
     @SerialName("languagecodes") val languageCodes: String,

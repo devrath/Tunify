@@ -11,6 +11,9 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "0.10.0"
+}
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
@@ -25,7 +28,6 @@ include(":app")
 include(":features:radio")
 include(":core:presentation:designsystem")
 include(":core:presentation:ui")
-include(":core:domain")
 include(":core:database")
 include(":core:network")
 include(":core:model")

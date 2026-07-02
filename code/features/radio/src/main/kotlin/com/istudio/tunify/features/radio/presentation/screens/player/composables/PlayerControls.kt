@@ -11,16 +11,10 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
 
 /**
@@ -41,19 +35,14 @@ fun PlayerControls(
     onPlayPauseToggle: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
-    data: RadioStation,
     isPlaying: Boolean,
     isBuffering: Boolean,
     isConnectedToInternet: Boolean,
-    onFavouriteChange: (Boolean) -> Unit,
     sleepTimerRemainingMs: Long?,
     onStartSleepTimer: (Long) -> Unit,
     onCancelSleepTimer: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var fav by rememberSaveable(data.id) { mutableStateOf(data.isFavourite) }
-    LaunchedEffect(data.isFavourite) { fav = data.isFavourite }
-
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         // Width-aware scaling to keep controls comfy on compact widths
         val scale = when {

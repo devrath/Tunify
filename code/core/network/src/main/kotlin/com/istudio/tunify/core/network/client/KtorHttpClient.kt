@@ -10,6 +10,7 @@ import io.ktor.client.request.header
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.json.Json
+import com.istudio.tunify.core.network.BuildConfig
 import java.io.IOException
 
 object KtorHttpClient {
@@ -59,7 +60,7 @@ object KtorHttpClient {
 
             install(Logging) {
                 logger = Logger.DEFAULT
-                level = LogLevel.ALL
+                level = if (BuildConfig.DEBUG) LogLevel.ALL else LogLevel.NONE
             }
         }
     }
