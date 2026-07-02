@@ -178,14 +178,12 @@ fun PlayerScreen(
                     Spacer(modifier = Modifier.height(d.dimen24))
 
                     PlayerControls(
-                        data = data,
                         onPlayPauseToggle = onPlayPauseToggle,
                         onPrevious = onPrevious,
                         onNext = onNext,
                         isPlaying = isPlaying,
                         isBuffering = isBuffering,
                         isConnectedToInternet = isConnectedToInternet,
-                        onFavouriteChange = onFavouriteChange,
                         sleepTimerRemainingMs = sleepTimerRemainingMs,
                         onStartSleepTimer = onStartSleepTimer,
                         onCancelSleepTimer = onCancelSleepTimer

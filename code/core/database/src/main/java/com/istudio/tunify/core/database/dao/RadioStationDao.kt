@@ -63,4 +63,10 @@ interface RadioStationDao {
 
     @Query("UPDATE radio_stations SET isFavourite = CASE WHEN :isFavourite THEN 1 ELSE 0 END WHERE id = :id")
     suspend fun setFavourite(id: String, isFavourite: Boolean): Int
+
+    @Query("SELECT id FROM radio_stations WHERE isFavourite = 1")
+    suspend fun getFavouriteStationIds(): List<String>
+
+    @Query("UPDATE radio_stations SET isFavourite = 1 WHERE id IN (:ids)")
+    suspend fun markFavourites(ids: List<String>)
 }

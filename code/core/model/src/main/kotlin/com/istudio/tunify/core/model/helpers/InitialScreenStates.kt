@@ -8,35 +8,10 @@ data class InitialScreenStates(
     val canWeDisplayScreen: Boolean
         get() = !isLoading && !isConnectivityErrorDisplayed && !isGenericErrorDisplayed
 
-    fun offlineState() : InitialScreenStates {
-        return InitialScreenStates(
-            isLoading = false,
-            isConnectivityErrorDisplayed = true,
-            isGenericErrorDisplayed = false
-        )
-    }
-
-    fun loadingState() : InitialScreenStates {
-        return InitialScreenStates(
-            isLoading = true,
-            isConnectivityErrorDisplayed = false,
-            isGenericErrorDisplayed = false
-        )
-    }
-
-    fun errorState() : InitialScreenStates {
-        return InitialScreenStates(
-            isLoading = false,
-            isConnectivityErrorDisplayed = false,
-            isGenericErrorDisplayed = true
-        )
-    }
-
-    fun successState() : InitialScreenStates {
-        return InitialScreenStates(
-            isLoading = false,
-            isConnectivityErrorDisplayed = false,
-            isGenericErrorDisplayed = false
-        )
+    companion object {
+        val Offline = InitialScreenStates(isConnectivityErrorDisplayed = true)
+        val Loading = InitialScreenStates(isLoading = true)
+        val Error = InitialScreenStates(isGenericErrorDisplayed = true)
+        val Success = InitialScreenStates()
     }
 }

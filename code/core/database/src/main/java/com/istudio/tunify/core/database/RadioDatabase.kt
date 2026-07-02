@@ -11,7 +11,7 @@ import com.istudio.tunify.core.database.entities.RadioStationEntity
 
 @Database(
     entities = [RadioStationEntity::class, CountryEntity::class, LanguagesEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class RadioDatabase : RoomDatabase() {

@@ -40,9 +40,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
+import com.istudio.tunify.features.radio.R
 import kotlin.math.min
 
 enum class MediaButtonKind { PlayPause, Previous, Next }
@@ -132,9 +134,11 @@ fun PremiumMediaButton(
         MediaButtonKind.Next -> icons.next
     }
     val contentDescription: String = when (kind) {
-        MediaButtonKind.PlayPause -> if (isPlaying) "Pause" else "Play"
-        MediaButtonKind.Previous -> "Previous"
-        MediaButtonKind.Next -> "Next"
+        MediaButtonKind.PlayPause -> stringResource(
+            if (isPlaying) R.string.str_action_pause else R.string.str_action_play
+        )
+        MediaButtonKind.Previous -> stringResource(R.string.str_action_previous)
+        MediaButtonKind.Next -> stringResource(R.string.str_action_next)
     }
 
     Box(

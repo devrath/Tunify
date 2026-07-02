@@ -114,8 +114,6 @@ class DevicePlayerManagerImpl @Inject constructor(
         return mediaController?.isPlaying == true
     }
 
-    override fun isInitialized() = mediaController != null
-
     override fun readyAndPlaying(): Boolean {
         return (controller()?.isPlaying == true) && (controller()?.playbackState == Player.STATE_READY)
     }
@@ -142,17 +140,7 @@ class DevicePlayerManagerImpl @Inject constructor(
         }
     }
 
-    override fun isSameMediaCurrentlyPlaying(mediaItemUrl: String): Boolean {
-        val currentlyPlayingUrl = mediaController?.currentMediaItem?.localConfiguration?.uri.toString()
-        return urlsEqual(currentlyPlayingUrl,mediaItemUrl)
-    }
-
     override fun controller() = mediaController
 
     override fun getCurrentlyPlayingMediaItemUrl() = mediaController?.currentMediaItem?.localConfiguration?.uri.toString()
-
-    private fun urlsEqual(a: String?, b: String?): Boolean {
-        if (a.isNullOrBlank() || b.isNullOrBlank()) return false
-        return a.trim().removeSuffix("/") .equals(b.trim().removeSuffix("/"), ignoreCase = true)
-    }
 }

@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
@@ -210,7 +211,8 @@ class MainActivity : AppCompatActivity() {
     private fun tunifyEdgeToEdge() {
         // One-liner that works pre- and post-Android 15
         val scrim = 0 // transparent; or use a subtle scrim if contrast is low
-        val isDarkTheme = false // or read from your theme if you have a dark mode flag
+        val isDarkTheme = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
 
         enableEdgeToEdge(
             statusBarStyle = if (isDarkTheme) SystemBarStyle.dark(scrim) else SystemBarStyle.light(

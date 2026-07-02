@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.util.UnstableApi
 import com.istudio.tunify.core.model.RadioStation
-import com.istudio.tunify.core.network.observers.ConnectivityObserver
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlaybackErrorHandler
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
@@ -31,7 +30,6 @@ class PlayerViewModel @Inject constructor(
     private val sleepTimerManager: SleepTimerManager,
     private val errorHandler: PlaybackErrorHandler,
     private val networkMonitor: NetworkMonitor,
-    private val connectivityObserver: ConnectivityObserver,
     private val fetchStationByUrlUseCase: FetchStationByUrlUseCase,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
@@ -52,9 +50,9 @@ class PlayerViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        stopDevicePlayer()
-        castPlayerManager.release()
-        sleepTimerManager.cancelTimer()
+        // Playback, casting, and the sleep timer are backed by app-scoped singletons
+        // (MediaSessionService-driven playback continues after this screen closes),
+        // so none of them are torn down here - only this screen's own state goes away.
         super.onCleared()
     }
 
@@ -73,13 +71,15 @@ class PlayerViewModel @Inject constructor(
     }
 
     private fun observeConnectivity() {
-        connectivityObserver.observeForever { isConnected ->
-            if (isConnected) {
-                uiBuffering()
-                startNewMedia()
-            } else {
-                _uiState.value = _uiState.value.copy(isSystemConnectedToInternet = false)
-                pausePlayerOnDisconnect()
+        viewModelScope.launch {
+            networkMonitor.isOnline.collect { isConnected ->
+                if (isConnected) {
+                    uiBuffering()
+                    startNewMedia()
+                } else {
+                    _uiState.value = _uiState.value.copy(isSystemConnectedToInternet = false)
+                    pausePlayerOnDisconnect()
+                }
             }
         }
     }
@@ -275,10 +275,6 @@ class PlayerViewModel @Inject constructor(
             mediaItemUrl = radioStation.streamUrl,
             isLive = _uiState.value.isLiveStream
         )
-    }
-
-    private fun stopDevicePlayer() {
-        devicePlayerManager.stop()
     }
 
     private suspend fun syncUiFromController() {

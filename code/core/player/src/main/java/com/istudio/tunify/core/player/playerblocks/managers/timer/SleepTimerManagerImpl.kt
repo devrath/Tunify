@@ -61,48 +61,7 @@ class SleepTimerManagerImpl @Inject constructor(
         _remainingTimeMs.value = null
     }
 
-    override fun isTimerActive(): Boolean {
-        return timerJob?.isActive == true
-    }
-
-    override fun getFormattedRemainingTime(): String {
-        val remaining = _remainingTimeMs.value ?: return ""
-        val minutes = (remaining / 1000) / 60
-        val seconds = (remaining / 1000) % 60
-        return String.format("%02d:%02d", minutes, seconds)
-    }
-
-    override fun getRemainingMinutes(): Int {
-        val remaining = _remainingTimeMs.value ?: return 0
-        return ((remaining / 1000) / 60).toInt()
-    }
-
-    override fun getRemainingSeconds(): Int {
-        val remaining = _remainingTimeMs.value ?: return 0
-        return ((remaining / 1000) % 60).toInt()
-    }
-
     companion object {
         private const val UPDATE_INTERVAL_MS = 1000L
     }
-}
-
-// Extension properties
-val SleepTimerManager.isRunning: Boolean get() = this.isTimerActive()
-
-val SleepTimerManager.remainingMinutes: Int get() = this.getRemainingMinutes()
-
-val SleepTimerManager.remainingSeconds: Int get() = this.getRemainingSeconds()
-
-val SleepTimerManager.formattedTime: String get() = this.getFormattedRemainingTime()
-
-// Extension function for formatted time with prefix
-fun SleepTimerManager.getFormattedTimeWithPrefix(prefix: String = "Time left: "): String {
-    val time = this.getFormattedRemainingTime()
-    return if (time.isNotEmpty()) "$prefix$time" else ""
-}
-
-// Extension function to check if timer has specific time remaining
-fun SleepTimerManager.hasLessThan(minutes: Int): Boolean {
-    return this.getRemainingMinutes() < minutes && this.isTimerActive()
 }

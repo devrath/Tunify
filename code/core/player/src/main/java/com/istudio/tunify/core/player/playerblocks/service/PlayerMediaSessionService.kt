@@ -5,13 +5,12 @@ import androidx.annotation.OptIn
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.session.DefaultMediaNotificationProvider
-import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.istudio.tunify.core.common.TunifyConstants.PIP_ACTION__PLAY_PAUSE
 import com.istudio.tunify.core.player.playerblocks.analytics.PlayerAnalyticsListener
 import com.istudio.tunify.core.player.playerblocks.analytics.createPlaybackStatsListener
+import com.istudio.tunify.core.player.playerblocks.managers.casting.CastPlayerManager
 import com.istudio.tunify.core.player.playerblocks.notification.NotificationProviderContract
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -23,16 +22,9 @@ class PlayerMediaSessionService : MediaSessionService() {
     @Inject lateinit var exoPlayer: ExoPlayer
     @Inject lateinit var notificationProviderContract: NotificationProviderContract
     @Inject lateinit var mediaSession: MediaSession
-    private lateinit var notificationProvider: MediaNotification.Provider
+    @Inject lateinit var castPlayerManager: CastPlayerManager
 
     private var hasInitialized = false
-
-    override fun onCreate() {
-        super.onCreate()
-        // Provide PiP + lock screen controls
-        notificationProvider = DefaultMediaNotificationProvider.Builder(this)
-            .build()
-    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!hasInitialized) {
@@ -65,6 +57,7 @@ class PlayerMediaSessionService : MediaSessionService() {
             }
         }
         exoPlayer.release()
+        castPlayerManager.release()
         super.onDestroy()
     }
 

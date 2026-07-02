@@ -1,6 +1,6 @@
 [versions]
 # Kotlin and AGP
-agp = "8.10.1"
+agp = "8.13.2"
 appUpdate = "2.1.0"
 appUpdateKtx = "2.1.0"
 foundation = "1.8.3"

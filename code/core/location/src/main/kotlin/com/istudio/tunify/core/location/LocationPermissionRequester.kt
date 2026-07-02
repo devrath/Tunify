@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.location.LocationManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -126,19 +125,6 @@ class LocationPermissionRequester(
             Uri.fromParts("package", ctx.packageName, null)
         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ctx.startActivity(intent)
-    }
-
-    /** Open system Location settings (to turn GPS/Network providers on). */
-    fun openLocationServicesSettings() {
-        activity?.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
-    }
-
-    /** Are device location services enabled (independent of runtime perms)? */
-    fun isLocationServicesEnabled(): Boolean {
-        val ctx = activity ?: return false
-        val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return false
-        return lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
-                lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
     }
 
     private fun isGranted(permission: String): Boolean {

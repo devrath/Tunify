@@ -129,7 +129,7 @@ class PlayerStateListener(
 
     override fun onEvents(player: Player, events: Player.Events) {
         if (events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED)) {
-            Log.e(APP_TAG, "OnEvents: EVENT_PLAYBACK_STATE_CHANGED")
+            Log.d(APP_TAG, "OnEvents: EVENT_PLAYBACK_STATE_CHANGED")
         }
     }
 }

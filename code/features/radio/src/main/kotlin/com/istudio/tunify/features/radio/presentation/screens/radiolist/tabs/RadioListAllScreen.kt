@@ -61,19 +61,19 @@ fun RadioListAllScreen(
 
     // Offline + no cache: show connectivity error immediately
     if (!isOnline && !hasItems && !isInitialLoading) {
-        initialScreenStates(InitialScreenStates().offlineState())
+        initialScreenStates(InitialScreenStates.Offline)
         TunifyNoConnectivity(onRetry = { radioStations.retry() })
         return
     }
 
     when (val state = radioStations.loadState.refresh) {
         is LoadState.Loading -> {
-            initialScreenStates(InitialScreenStates().loadingState())
+            initialScreenStates(InitialScreenStates.Loading)
             TunifyLoader()
         }
 
         is LoadState.Error -> {
-            initialScreenStates(InitialScreenStates().errorState())
+            initialScreenStates(InitialScreenStates.Error)
             val ui = state.error.toUiError(LocalContext.current)
             TunifyErrorScreen(
                 title = stringResource(id = R.string.str_something_went_wrong),
@@ -87,7 +87,7 @@ fun RadioListAllScreen(
         }
 
         is LoadState.NotLoading -> {
-            initialScreenStates(InitialScreenStates().successState())
+            initialScreenStates(InitialScreenStates.Success)
             if(radioStations.itemCount==0){
                 NoStations(modifier)
             }else{
