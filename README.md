@@ -5,7 +5,8 @@ Tunify is your all-in-one radio companion, bringing you the best of music, talk 
 
 
 # Demo 📷
-https://github.com/user-attachments/assets/c45c97ea-a37d-428b-a2ed-2e28f0e5756a
+https://github.com/user-attachments/assets/cf975f59-7166-482a-9ea0-7c31b33062f7
+
 
 
 
