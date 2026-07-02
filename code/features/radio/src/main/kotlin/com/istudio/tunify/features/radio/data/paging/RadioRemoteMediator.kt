@@ -89,8 +89,13 @@ class RadioRemoteMediator @Inject constructor(
             is DataResult.Success -> {
                 val entities = res.data.map { it.toEntity() }
                 database.withTransaction {
-                    database.radioStationDao().clearAll()
-                    database.radioStationDao().insertAll(entities)
+                    val dao = database.radioStationDao()
+                    val favouriteIds = dao.getFavouriteStationIds()
+                    dao.clearAll()
+                    dao.insertAll(entities)
+                    if (favouriteIds.isNotEmpty()) {
+                        dao.markFavourites(favouriteIds)
+                    }
                 }
                 userPreferences.updateLastFetchTimestamp(now)
                 logger.d("RadioRemoteMediator: Fetch + Cache completed")

@@ -13,7 +13,6 @@ import com.istudio.tunify.core.player.Constants.CHANNEL_NAME
 import com.istudio.tunify.core.player.Constants.NOTIFICATION_ID
 import com.istudio.tunify.core.player.Constants.PLAYBACK_CHANNEL_ID
 import com.istudio.tunify.core.player.R
-import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerMediaSessionCallback
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
