@@ -96,7 +96,7 @@ google-services = "4.4.3"
 # Firebase
 firebase-bom-version = "34.0.0"
 firebase-crashlytics = "18.6.1"
-firebase-crashlytics-plugin = "2.9.9"
+firebase-crashlytics-plugin = "3.0.7"
 
 # Project info
 projectApplicationId = "com.istudio.tunify"
