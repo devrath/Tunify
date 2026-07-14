@@ -53,6 +53,9 @@ fun PlayerScreen(
     onClickCarPlay: () -> Unit, // retained for API parity
     onCastClick: () -> Unit,
     onFavouriteChange: (Boolean) -> Unit,
+    voteCount: Int = 0,
+    hasVoted: Boolean = false,
+    onVoteClick: () -> Unit = {},
     sleepTimerRemainingMs: Long?,
     onStartSleepTimer: (Long) -> Unit,
     onCancelSleepTimer: () -> Unit,
@@ -162,6 +165,9 @@ fun PlayerScreen(
                         isBuffering = isBuffering,
                         isConnectedToInternet = isConnectedToInternet,
                         onFavouriteChange = onFavouriteChange,
+                        voteCount = voteCount,
+                        hasVoted = hasVoted,
+                        onVoteClick = onVoteClick,
                         sleepTimerRemainingMs = sleepTimerRemainingMs,
                         onStartSleepTimer = onStartSleepTimer,
                         onCancelSleepTimer = onCancelSleepTimer

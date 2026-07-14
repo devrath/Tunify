@@ -25,6 +25,7 @@ import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.screens.player.PlayerScreen
 import com.istudio.tunify.features.radio.presentation.screens.player.PlayerViewModel
 import com.istudio.tunify.features.radio.presentation.screens.player.composables.TunifyErrorDialog
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.DiscoverScreenVm
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListCountriesScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListLanguageScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.RadioListScreenVm
@@ -49,6 +50,7 @@ fun NavigationRoot(
     // ViewModels
     val parentOwner = LocalViewModelStoreOwner.current ?: error(VM_OWNER_ERROR)
     val radioListVm: RadioListScreenVm = hiltViewModel(parentOwner)
+    val discoverVm: DiscoverScreenVm = hiltViewModel(parentOwner)
     val playerVm: PlayerViewModel = hiltViewModel(parentOwner)
 
     // UI State
@@ -87,6 +89,7 @@ fun NavigationRoot(
             entry<Screen.RadioList> {
                 RadioTabHostScreen(
                     radioListVm = radioListVm,
+                    discoverVm = discoverVm,
                     isPlaying = isPlaying,
                     isBuffering = isBuffering,
                     currentPlayingStation = currentStation,
@@ -161,6 +164,9 @@ fun NavigationRoot(
                     onFavouriteChange = { fav ->
                         radioListVm.onFavouriteChange(fav, key.radioStation)
                     },
+                    voteCount = ui.voteCount,
+                    hasVoted = ui.hasVoted,
+                    onVoteClick = playerVm::onVoteClick,
                     onClickCarPlay = { /* TODO */ },
                     sleepTimerRemainingMs = ui.sleepTimerRemainingMs,
                     onStartSleepTimer = { durationMs -> playerVm.startSleepTimer(durationMs) },
@@ -193,6 +199,9 @@ private fun RadioPlayerEntry(
     onClickCarPlay: () -> Unit,
     onCastClick: () -> Unit,
     onFavouriteChange: (Boolean) -> Unit,
+    voteCount: Int,
+    hasVoted: Boolean,
+    onVoteClick: () -> Unit,
     sleepTimerRemainingMs: Long?,
     onStartSleepTimer: (Long) -> Unit,
     onCancelSleepTimer: () -> Unit,
@@ -222,6 +231,9 @@ private fun RadioPlayerEntry(
         onClickCarPlay = onClickCarPlay,
         onCastClick = onCastClick,
         onFavouriteChange = onFavouriteChange,
+        voteCount = voteCount,
+        hasVoted = hasVoted,
+        onVoteClick = onVoteClick,
         sleepTimerRemainingMs = sleepTimerRemainingMs,
         onStartSleepTimer = onStartSleepTimer,
         onCancelSleepTimer = onCancelSleepTimer,

@@ -7,6 +7,8 @@ import com.istudio.tunify.core.network.error.safeNetworkCall
 import com.istudio.tunify.core.network.models.CountryDto
 import com.istudio.tunify.core.network.models.LanguageDto
 import com.istudio.tunify.core.network.models.RadioStationDto
+import com.istudio.tunify.core.network.models.StationActionResponseDto
+import com.istudio.tunify.core.network.models.TagDto
 import com.istudio.tunify.core.network.providers.route.RouteProvider
 import com.istudio.tunify.core.network.providers.url.BaseUrlProvider
 import com.istudio.tunify.core.preferences.service.UserPreferences
@@ -17,11 +19,6 @@ import io.ktor.client.request.parameter
 import io.ktor.client.request.url
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.pow
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 class RadioServiceImpl @Inject constructor(
     private val client: HttpClient,
@@ -36,6 +33,12 @@ class RadioServiceImpl @Inject constructor(
         const val PARAM_REVERSE = "reverse"
         const val PARAM_HAS_GEO_INFO = "has_geo_info"
         const val PARAM_HLS = "hls"
+        const val PARAM_ORDER = "order"
+        const val PARAM_LIMIT = "limit"
+        const val PARAM_TAG = "tag"
+        const val ORDER_CLICK_COUNT = "clickcount"
+        const val ORDER_VOTES = "votes"
+        const val ORDER_STATION_COUNT = "stationcount"
         val SUPPORTED_FORMATS = MimeTypeUtils.SUPPORTED_FORMATS
     }
 
@@ -78,4 +81,63 @@ class RadioServiceImpl @Inject constructor(
             }
         })
     }
+
+    override suspend fun getTopClickedStations(limit: Int): DataResult<List<RadioStationDto>> =
+        safeNetworkCall {
+            val url = baseUrlProvider.getRadioBaseUrl() +
+                routeProvider.getTopClickedStationsRoute(limit)
+            client.get {
+                url(url)
+                parameter(PARAM_HIDE_BROKEN, true)
+            }.body()
+        }
+
+    override suspend fun getTopVotedStations(limit: Int): DataResult<List<RadioStationDto>> =
+        safeNetworkCall {
+            val url = baseUrlProvider.getRadioBaseUrl() +
+                routeProvider.getTopVotedStationsRoute(limit)
+            client.get {
+                url(url)
+                parameter(PARAM_HIDE_BROKEN, true)
+            }.body()
+        }
+
+    override suspend fun getTags(limit: Int): DataResult<List<TagDto>> = safeNetworkCall {
+        val url = baseUrlProvider.getRadioBaseUrl() + routeProvider.getTagsRoute()
+        client.get {
+            url(url)
+            parameter(PARAM_ORDER, ORDER_STATION_COUNT)
+            parameter(PARAM_REVERSE, true)
+            parameter(PARAM_LIMIT, limit)
+            parameter(PARAM_HIDE_BROKEN, true)
+        }.body()
+    }
+
+    override suspend fun getStationsByTag(
+        tag: String,
+        limit: Int,
+        orderByVotes: Boolean
+    ): DataResult<List<RadioStationDto>> = safeNetworkCall {
+        val url = baseUrlProvider.getRadioBaseUrl() + routeProvider.getStationsRoute()
+        client.get {
+            url(url)
+            parameter(PARAM_TAG, tag)
+            parameter(PARAM_ORDER, if (orderByVotes) ORDER_VOTES else ORDER_CLICK_COUNT)
+            parameter(PARAM_REVERSE, true)
+            parameter(PARAM_LIMIT, limit)
+            parameter(PARAM_HIDE_BROKEN, true)
+        }.body()
+    }
+
+    override suspend fun voteForStation(stationUuid: String): DataResult<StationActionResponseDto> =
+        safeNetworkCall {
+            val url = baseUrlProvider.getRadioBaseUrl() + routeProvider.getVoteRoute(stationUuid)
+            client.get(url).body()
+        }
+
+    override suspend fun registerStationClick(stationUuid: String): DataResult<StationActionResponseDto> =
+        safeNetworkCall {
+            val url = baseUrlProvider.getRadioBaseUrl() + routeProvider.getClickRoute(stationUuid)
+            client.get(url).body()
+        }
 }

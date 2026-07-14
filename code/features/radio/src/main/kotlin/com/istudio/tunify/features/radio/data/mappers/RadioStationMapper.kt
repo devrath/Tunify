@@ -30,6 +30,18 @@ fun RadioStationEntity.toDomain(): RadioStation = RadioStation(
 )
 
 /**
+ * Mapping the network object straight to the domain object. Used for API-ordered
+ * lists (Discover) where the ranking and click statistics from the server must
+ * survive, unlike the Room round-trip which re-sorts and drops them.
+ */
+fun RadioStationDto.toDomain(isFavourite: Boolean = false): RadioStation =
+    toEntity().toDomain().copy(
+        clickCount = clickCount,
+        clickTrend = clickTrend,
+        isFavourite = isFavourite
+    )
+
+/**
  * Mapping the network object to the database object for storing in the database
  */
 fun RadioStationDto.toEntity(): RadioStationEntity {

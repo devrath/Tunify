@@ -26,11 +26,12 @@ import com.istudio.tunify.core.presentation.designsystem.theme.dimen.TunifyDimen
 /**
  * Player controls bar:
  *  - Left: Sleep timer chip
- *  - Centre: Previous | [ Play/Pause with buffering ring ] | Next
+ *  - Centre: Vote pill (Radio Browser community votes)
  *  - Right: Favourite toggle
  *
  * External deps you already have:
  *  - SleepTimerChip(...)
+ *  - VoteButton(...)
  *  - FavoriteHeartButton(...)
  *  - PremiumPlayPauseButton(...)
  *  - PremiumPreviousButton(...)
@@ -43,6 +44,9 @@ fun PlayerAddOns(
     isBuffering: Boolean,
     isConnectedToInternet: Boolean,
     onFavouriteChange: (Boolean) -> Unit,
+    voteCount: Int,
+    hasVoted: Boolean,
+    onVoteClick: () -> Unit,
     sleepTimerRemainingMs: Long?,
     onStartSleepTimer: (Long) -> Unit,
     onCancelSleepTimer: () -> Unit,
@@ -79,6 +83,20 @@ fun PlayerAddOns(
                     onStart = onStartSleepTimer,
                     onCancel = onCancelSleepTimer,
                     modifier = Modifier.height(chipHeight)
+                )
+            }
+
+            // Centre: Community vote
+            Box(
+                modifier = Modifier
+                    .wrapContentHeight().weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                VoteButton(
+                    voteCount = voteCount,
+                    hasVoted = hasVoted,
+                    isEnabled = isConnectedToInternet,
+                    onVoteClick = onVoteClick
                 )
             }
 

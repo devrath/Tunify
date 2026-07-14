@@ -20,6 +20,10 @@ data class RadioStation(
     val votes: Int,
     val latitude: Double?,
     val longitude: Double?,
-    val isFavourite: Boolean
+    val isFavourite: Boolean,
+    // Populated only for stations fetched straight from the API (Discover);
+    // stations read back from the Room cache default to 0.
+    val clickCount: Int = 0,
+    val clickTrend: Int = 0
 )
 

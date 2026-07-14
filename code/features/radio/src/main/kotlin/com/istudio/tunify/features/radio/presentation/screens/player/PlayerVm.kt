@@ -4,11 +4,14 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.util.UnstableApi
+import com.istudio.tunify.core.common.error.DataResult
 import com.istudio.tunify.core.model.RadioStation
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlaybackErrorHandler
 import com.istudio.tunify.core.player.playerblocks.callbacks.PlayerState
 import com.istudio.tunify.core.player.playerblocks.network.NetworkMonitor
 import com.istudio.tunify.features.radio.domain.FetchStationByUrlUseCase
+import com.istudio.tunify.features.radio.domain.RegisterStationClickUseCase
+import com.istudio.tunify.features.radio.domain.VoteForStationUseCase
 import com.istudio.tunify.core.player.playerblocks.managers.casting.CastPlayerManager
 import com.istudio.tunify.core.player.playerblocks.managers.deviceplayer.DevicePlayerManager
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,8 +34,15 @@ class PlayerViewModel @Inject constructor(
     private val errorHandler: PlaybackErrorHandler,
     private val networkMonitor: NetworkMonitor,
     private val fetchStationByUrlUseCase: FetchStationByUrlUseCase,
+    private val voteForStationUseCase: VoteForStationUseCase,
+    private val registerStationClickUseCase: RegisterStationClickUseCase,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
+
+    // Station id whose listen click has already been reported to the Radio
+    // Browser directory in this session, to avoid double counting on
+    // reconnects and pause/resume cycles.
+    private var clickRegisteredStationId: String? = null
 
     private val _uiState = MutableStateFlow(PlayerUiState())
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
@@ -159,7 +169,14 @@ class PlayerViewModel @Inject constructor(
     }
 
     fun setRadioStation(radioStation: RadioStation) {
-        _uiState.update { it.copy(radioStation = radioStation) }
+        _uiState.update {
+            val isSameStation = it.radioStation?.id == radioStation.id
+            it.copy(
+                radioStation = radioStation,
+                voteCount = if (isSameStation) it.voteCount else radioStation.votes,
+                hasVoted = if (isSameStation) it.hasVoted else false
+            )
+        }
         // Update cast player with stream URL and metadata
         val station = _uiState.value.radioStation
         station?.let {
@@ -176,6 +193,25 @@ class PlayerViewModel @Inject constructor(
         when (_uiState.value.isCasting) {
             true -> toggleCastPlayback()
             false -> toggleDevicePlayback()
+        }
+    }
+
+    fun onVoteClick() {
+        val state = _uiState.value
+        val station = state.radioStation ?: return
+        if (state.hasVoted || state.isVoting) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isVoting = true) }
+            val result = voteForStationUseCase(station.id)
+            val accepted = result is DataResult.Success && result.data.accepted
+            _uiState.update {
+                it.copy(
+                    isVoting = false,
+                    hasVoted = accepted || it.hasVoted,
+                    voteCount = if (accepted) it.voteCount + 1 else it.voteCount
+                )
+            }
         }
     }
 
@@ -291,6 +327,7 @@ class PlayerViewModel @Inject constructor(
         val playerState = if (readyAndPlaying) PlayerState.PlayerPlaying else PlayerState.PlayerPaused
 
         _uiState.update {
+            val isSameStation = it.radioStation?.id == station?.id
             it.copy(
                 isPlaying = readyAndPlaying,
                 playerState = playerState,
@@ -300,7 +337,9 @@ class PlayerViewModel @Inject constructor(
                 radioStation = station,
                 isCasting = isCasting,
                 isCastingOnSameNetwork = isCastingOnSameNetwork,
-                isSystemConnectedToInternet = isInternetConnected
+                isSystemConnectedToInternet = isInternetConnected,
+                voteCount = if (isSameStation) it.voteCount else (station?.votes ?: 0),
+                hasVoted = if (isSameStation) it.hasVoted else false
             )
         }
     }
@@ -322,8 +361,22 @@ class PlayerViewModel @Inject constructor(
                 castPlayerManager.isAvailable -> playInCastingRadioStation()
                 else -> playInDeviceRadioStation(station)
             }
+            registerListenClick(station)
         } catch (ex: Exception) {
             ex.printStackTrace()
+        }
+    }
+
+    /**
+     * Radio Browser API etiquette: report a click once per station when the
+     * listener actually starts the stream, so directory popularity stats
+     * (click count / trending) stay meaningful.
+     */
+    private fun registerListenClick(station: RadioStation) {
+        if (clickRegisteredStationId == station.id) return
+        clickRegisteredStationId = station.id
+        viewModelScope.launch {
+            runCatching { registerStationClickUseCase(station.id) }
         }
     }
 
@@ -407,5 +460,8 @@ data class PlayerUiState(
     val isCasting: Boolean = false,
     val isCastingOnSameNetwork: Boolean = false,
     val isSystemConnectedToInternet: Boolean = true,
-    val sleepTimerRemainingMs: Long? = null
+    val sleepTimerRemainingMs: Long? = null,
+    val voteCount: Int = 0,
+    val hasVoted: Boolean = false,
+    val isVoting: Boolean = false
 )

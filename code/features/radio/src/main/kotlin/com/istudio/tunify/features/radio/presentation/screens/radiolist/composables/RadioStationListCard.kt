@@ -38,7 +38,8 @@ fun RadioStationListCard(
     stationName: String,
     stationIconUrl: String?,
     countryName: String?,
-    isPlaying: Boolean = false
+    isPlaying: Boolean = false,
+    metaText: String? = null
 ) {
     Row(
         modifier = modifier
@@ -86,6 +87,15 @@ fun RadioStationListCard(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            metaText?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

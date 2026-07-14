@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -54,6 +55,7 @@ import com.istudio.tunify.features.radio.R
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.composables.AnimatedRadioTitle
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListAllScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListCountryScreen
+import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListDiscoverScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListFavouritesScreen
 import com.istudio.tunify.features.radio.presentation.screens.radiolist.tabs.RadioListLanguageScreen
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +64,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 @Composable
 fun RadioTabHostScreen(
     radioListVm: RadioListScreenVm,
+    discoverVm: DiscoverScreenVm,
     isPlaying: Boolean,
     isBuffering: Boolean,
     currentPlayingStation: RadioStation?,
@@ -71,6 +74,7 @@ fun RadioTabHostScreen(
 ) {
     val tabItems = listOf(
         TabItem(Icons.Filled.Radio, stringResource(id = R.string.str_all_stations)),
+        TabItem(Icons.Filled.Whatshot, stringResource(id = R.string.str_discover)),
         TabItem(Icons.Filled.Public, stringResource(id = R.string.str_countries)),
         TabItem(Icons.Filled.Language, stringResource(id = R.string.str_languages)),
         TabItem(Icons.Filled.Favorite, stringResource(id = R.string.str_favourites))
@@ -200,17 +204,25 @@ fun RadioTabHostScreen(
                 } // keep this for the list area ONLY
             )
 
-            1 -> RadioListCountryScreen(
+            1 -> RadioListDiscoverScreen(
+                viewModel = discoverVm,
+                isPlaying = isPlaying,
+                isBuffering = isBuffering,
+                currentPlayingStation = currentPlayingStation,
+                onStationClick = onStationSelected
+            )
+
+            2 -> RadioListCountryScreen(
                 viewModel = radioListVm,
                 onCountryClick = onCountrySelected
             )
 
-            2 -> RadioListLanguageScreen(
+            3 -> RadioListLanguageScreen(
                 viewModel = radioListVm,
                 onLanguageClick = onLanguageSelected
             )
 
-            3 -> RadioListFavouritesScreen(
+            4 -> RadioListFavouritesScreen(
                 viewModel = radioListVm,
                 isPlaying = isPlaying,
                 isBuffering = isBuffering,

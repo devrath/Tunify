@@ -125,9 +125,10 @@ class RadioListScreenVm @Inject constructor(
     private fun invokeSearch() {
         when (selectedTab.value) {
             0 -> fetchRadioStations() // Fetch all radio stations
-            1 -> fetchCountries()     // Fetch countries
-            2 -> fetchLanguages()     // Fetch languages
-            3 -> fetchFavouriteRadioStations() // Fetch all favourite radio stations
+            1 -> Unit                 // Discover tab is API-ranked; search does not apply
+            2 -> fetchCountries()     // Fetch countries
+            3 -> fetchLanguages()     // Fetch languages
+            4 -> fetchFavouriteRadioStations() // Fetch all favourite radio stations
         }
     }
     /**************************** Search Logic (Fetch Data) *********************************/
