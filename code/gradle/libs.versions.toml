@@ -101,7 +101,7 @@ firebase-crashlytics-plugin = "3.0.7"
 # Project info
 projectApplicationId = "com.istudio.tunify"
 projectVersionName = "1.0"
-projectVersionCode = "14"
+projectVersionCode = "15"
 projectMinSdkVersion = "24"
 projectTargetSdkVersion = "36"
 projectCompileSdkVersion = "36"
